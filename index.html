@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="旅の英語">
+<meta name="theme-color" content="#f6f4ef">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>旅の英語カンペ</title>
+<style>
+:root{
+  --bg:#f6f4ef; --card:#fff; --ink:#1c1c1e; --sub:#6b6b70; --line:#e4e1d9;
+  --accent:#0b6e69; --accent-soft:#e3f1ef; --listen:#c8641e; --listen-soft:#fbeee3; --star:#e0a100;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Segoe UI",sans-serif;-webkit-text-size-adjust:100%}
+button,select,input{font:inherit;color:inherit}
+header{position:sticky;top:0;z-index:5;background:var(--bg);
+  padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;border-bottom:1px solid var(--line)}
+header h1{font-size:17px;margin:0 0 8px;font-weight:700;letter-spacing:.02em}
+#q{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:16px}
+main{padding:12px 16px calc(env(safe-area-inset-bottom) + 90px);max-width:720px;margin:0 auto}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;background:rgba(255,255,255,.96);
+  border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav a{flex:1;text-align:center;padding:8px 0 6px;color:var(--sub);text-decoration:none;font-size:11px}
+nav a span{display:block;font-size:21px;line-height:1.2}
+nav a.on{color:var(--accent);font-weight:700}
+
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.scene{display:flex;flex-direction:column;gap:4px;padding:14px;background:var(--card);border:1px solid var(--line);
+  border-radius:14px;text-decoration:none;color:var(--ink);min-height:92px}
+.scene:active{background:var(--accent-soft)}
+.scene .ic{font-size:26px}
+.scene .nm{font-weight:700;font-size:15px}
+.scene .ct{font-size:12px;color:var(--sub)}
+
+.bar{display:flex;align-items:center;gap:8px;margin:2px 0 10px}
+.bar h2{font-size:18px;margin:0;flex:1}
+.back{background:none;border:0;color:var(--accent);font-size:16px;padding:6px 8px 6px 0;text-decoration:none;cursor:pointer}
+.note{color:var(--sub);font-size:13px;margin:0 0 10px;line-height:1.5}
+.from{font-size:12px;color:var(--sub);margin:14px 0 4px}
+h3{font-size:15px;margin:22px 0 8px}
+
+.card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:14px;
+  padding:12px 44px 12px 14px;margin-bottom:10px;cursor:pointer}
+.card:active{background:var(--accent-soft)}
+.card .ja{font-size:13px;color:var(--sub);line-height:1.4}
+.card .en{font-size:20px;line-height:1.35;margin:4px 0 2px;font-weight:500}
+.card .ipa{font-size:14px;color:var(--sub);letter-spacing:.01em}
+.en b,.pen b{color:var(--accent);font-weight:800}
+.card.t-q{border-left:4px solid var(--listen)}
+.card.t-q .en b{color:var(--listen)}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:1px 6px;border-radius:6px;margin-right:6px;
+  background:var(--listen-soft);color:var(--listen)}
+.t-w .tag{background:#eceae4;color:var(--sub)}
+.fav{position:absolute;top:6px;right:4px;width:38px;height:38px;border:0;background:none;
+  font-size:22px;color:#bdb9ae;cursor:pointer}
+.fav.on{color:var(--star)}
+.play{position:absolute;right:14px;bottom:12px;font-size:12px;color:var(--accent);opacity:.7}
+
+.empty{text-align:center;color:var(--sub);padding:40px 10px;line-height:1.7}
+.field{display:block;margin:0 0 14px}
+.field span{display:block;font-size:13px;color:var(--sub);margin-bottom:6px}
+.field select{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:16px}
+.btn{display:block;width:100%;padding:14px;border-radius:12px;border:1px solid var(--line);background:#fff;
+  font-size:16px;font-weight:600;margin-bottom:10px;cursor:pointer}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn small{display:block;font-weight:400;font-size:12px;opacity:.8;margin-top:2px}
+.row{display:flex;gap:10px}
+.row .btn{flex:1}
+
+.pcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px 18px;
+  min-height:240px;display:flex;flex-direction:column;justify-content:center;gap:10px;margin-bottom:14px;position:relative}
+.pja{font-size:22px;font-weight:700;line-height:1.4}
+.pen{font-size:24px;line-height:1.35}
+.pipa{color:var(--sub);font-size:15px}
+.psub{color:var(--sub);font-size:14px}
+.hint{color:var(--sub);font-size:13px}
+.bigplay{align-self:center;width:96px;height:96px;border-radius:50%;border:0;background:var(--accent);color:#fff;
+  font-size:34px;cursor:pointer}
+</style>
+</head>
+<body>
+<header>
+  <h1>旅の英語カンペ</h1>
+  <input id="q" type="search" placeholder="日本語か英語で検索" autocomplete="off">
+</header>
+<main id="view"></main>
+<nav>
+  <a href="#/" data-tab="home"><span>🗂️</span>シーン</a>
+  <a href="#/fav" data-tab="fav"><span>★</span>お気に入り</a>
+  <a href="#/practice" data-tab="practice"><span>🎯</span>練習</a>
+  <a href="#/settings" data-tab="settings"><span>⚙️</span>設定</a>
+</nav>
+<script src="phrases.js"></script>
+<script src="app.js"></script>
+<script>
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  navigator.serviceWorker.register('sw.js');
+}
+</script>
+</body>
+</html>
