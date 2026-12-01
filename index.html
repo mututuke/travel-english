@@ -6,11 +6,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="旅の英語">
+<meta name="apple-mobile-web-app-title" content="英語カンペ">
 <meta name="theme-color" content="#f6f4ef">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
-<title>旅の英語カンペ</title>
+<title>英語カンペ</title>
 <style>
 :root{
   --bg:#f6f4ef; --card:#fff; --ink:#1c1c1e; --sub:#6b6b70; --line:#e4e1d9;
@@ -31,6 +31,9 @@ nav a{flex:1;text-align:center;padding:8px 0 6px;color:var(--sub);text-decoratio
 nav a span{display:block;font-size:21px;line-height:1.2}
 nav a.on{color:var(--accent);font-weight:700}
 
+.seg{display:flex;background:#e9e6de;border-radius:12px;padding:3px;margin-bottom:12px}
+.seg button{flex:1;border:0;background:none;padding:9px 0;border-radius:9px;font-size:15px;font-weight:600;color:var(--sub);cursor:pointer}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .scene{display:flex;flex-direction:column;gap:4px;padding:14px;background:var(--card);border:1px solid var(--line);
   border-radius:14px;text-decoration:none;color:var(--ink);min-height:92px}
@@ -87,7 +90,7 @@ h3{font-size:15px;margin:22px 0 8px}
 </head>
 <body>
 <header>
-  <h1>旅の英語カンペ</h1>
+  <h1>英語カンペ</h1>
   <input id="q" type="search" placeholder="日本語か英語で検索" autocomplete="off">
 </header>
 <main id="view"></main>

@@ -3,8 +3,11 @@ const $ = s => document.querySelector(s);
 const view = $('#view');
 const qInput = $('#q');
 const FAV_KEY = 'fav-v1';
-const VOICE_KEY = 'voice-v1';
+const MODE_KEY = 'mode-v1';
 const TAG = { q: '聞かれる', w: '単語' };
+const MODES = { travel: '✈️ 旅行', work: '💼 仕事' };
+const modeOf = sc => sc.mode || 'travel';
+let mode = localStorage.getItem(MODE_KEY) === 'work' ? 'work' : 'travel';
 
 const ALL = [];
 SCENES.forEach(sc => sc.items.forEach(([t, ja, en, ipa]) => ALL.push({ t, ja, en, ipa, sc })));
@@ -18,44 +21,29 @@ const fmt = en => esc(en).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
 const plain = en => en.replace(/\*\*/g, '');
 
 // ---------- 音声 ----------
+// 録音済みの音声ファイルを優先し、無いときだけ端末の読み上げを使う
+// ファイル名は英文のFNV-1aハッシュ。tools/make-audio.js と同じ計算にそろえること
+function audioName(en) {
+  const s = plain(en);
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+  return h.toString(16).padStart(8, '0');
+}
+const player = new Audio();
 const synth = window.speechSynthesis;
-let voice = null;
-
-function englishVoices() {
-  return synth ? synth.getVoices().filter(v => /^en/i.test(v.lang)) : [];
-}
-// iOSには効果音用の英語ボイス（Bubbles等）も混ざるので除外し、高品質・米国英語を優先する
-const NOVELTY = /Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Deranged|Good News|Hysterical|Jester|Junior|Kathy|Organ|Superstar|Trinoids|Whisper|Wobble|Zarvox|Fred|Ralph|Grandma|Grandpa|Eddy|Flo|Reed|Rocko|Sandy|Shelley/i;
-function score(v) {
-  let s = 0;
-  if (/^en[-_]US/i.test(v.lang)) s += 10;
-  if (/premium|プレミアム/i.test(v.name)) s += 8;
-  else if (/enhanced|拡張/i.test(v.name)) s += 5;
-  if (/Siri/i.test(v.name)) s += 3;
-  if (/Ava|Samantha|Zoe|Allison|Evan|Nathan|Tom/i.test(v.name)) s += 2;
-  if (NOVELTY.test(v.name)) s -= 30;
-  return s;
-}
-function pickVoice() {
-  const vs = englishVoices();
-  if (!vs.length) return;
-  const saved = localStorage.getItem(VOICE_KEY);
-  voice = vs.find(v => v.name === saved) || vs.slice().sort((a, b) => score(b) - score(a))[0];
-  if (location.hash === '#/settings') render();
-}
-if (synth) {
-  pickVoice();
-  if (synth.addEventListener) synth.addEventListener('voiceschanged', pickVoice);
-  else synth.onvoiceschanged = pickVoice;
-}
-function speak(en) {
+function ttsSpeak(en) {
   if (!synth) return;
   synth.cancel();
   const u = new SpeechSynthesisUtterance(plain(en));
-  u.lang = voice ? voice.lang : 'en-US';
-  if (voice) u.voice = voice;
-  u.rate = 0.95;
+  u.lang = 'en-US';
   synth.speak(u);
+}
+function speak(en) {
+  if (synth) synth.cancel();
+  player.pause();
+  player.onerror = () => ttsSpeak(en);
+  player.src = 'audio/' + audioName(en) + '.mp3';
+  player.play().catch(e => { if (e.name !== 'AbortError') ttsSpeak(en); });
 }
 
 // ---------- 表示部品 ----------
@@ -84,7 +72,9 @@ function home() {
       : `<div class="empty">見つかりませんでした</div>`;
     return;
   }
-  view.innerHTML = `<div class="grid">${SCENES.map(sc =>
+  const seg = Object.entries(MODES).map(([k, label]) =>
+    `<button class="${k === mode ? 'on' : ''}" data-act="mode" data-m="${k}">${label}</button>`).join('');
+  view.innerHTML = `<div class="seg">${seg}</div><div class="grid">${SCENES.filter(sc => modeOf(sc) === mode).map(sc =>
     `<a class="scene" href="#/s/${sc.id}"><span class="ic">${sc.icon}</span><span class="nm">${esc(sc.name)}</span><span class="ct">${sc.items.length}文</span></a>`
   ).join('')}</div>`;
 }
@@ -106,31 +96,35 @@ function favView() {
 
 // 練習
 let P = null;
-let lastScope = 'all';
+let lastScope = null;
 function shuffle(a) {
   for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
   return a;
 }
-function startPractice(mode) {
+function startPractice(pmode) {
   const scope = $('#pScope').value;
   lastScope = scope;
-  let list = scope === 'all' ? ALL : scope === 'fav' ? ALL.filter(it => favs.has(it.en)) : ALL.filter(it => it.sc.id === scope);
+  let list = scope.startsWith('all-') ? ALL.filter(it => modeOf(it.sc) === scope.slice(4))
+    : scope === 'fav' ? ALL.filter(it => favs.has(it.en))
+    : ALL.filter(it => it.sc.id === scope);
   // 「聞かれる」文は自分が言う文ではないので、言う練習からは外す
-  if (mode === 'say') list = list.filter(it => it.t !== 'q');
+  if (pmode === 'say') list = list.filter(it => it.t !== 'q');
   if (!list.length) { $('#pMsg').textContent = '練習する文がありません'; return; }
-  P = { mode, list: shuffle(list.slice()), i: 0, shown: false };
+  P = { mode: pmode, list: shuffle(list.slice()), i: 0, shown: false };
   practice();
 }
 function practice() {
   if (!P) {
-    const opts = [`<option value="all">すべてのシーン</option>`, `<option value="fav">★ お気に入り</option>`]
-      .concat(SCENES.map(sc => `<option value="${sc.id}">${sc.icon} ${esc(sc.name)}</option>`)).join('');
+    const group = m => `<optgroup label="${MODES[m]}"><option value="all-${m}">${MODES[m]}：すべて</option>`
+      + SCENES.filter(sc => modeOf(sc) === m).map(sc => `<option value="${sc.id}">${sc.icon} ${esc(sc.name)}</option>`).join('')
+      + `</optgroup>`;
+    const opts = `<option value="fav">★ お気に入り</option>` + group('travel') + group('work');
     view.innerHTML = `<div class="bar"><h2>🎯 練習</h2></div>
       <label class="field"><span>練習する範囲</span><select id="pScope">${opts}</select></label>
       <button class="btn primary" data-act="say">言う練習<small>日本語を見て、英語を声に出す</small></button>
       <button class="btn" data-act="listen">聞く練習<small>英語を聞いて、意味を考える</small></button>
       <p class="note" id="pMsg"></p>`;
-    $('#pScope').value = lastScope;
+    $('#pScope').value = lastScope || 'all-' + mode;
     return;
   }
   if (P.i >= P.list.length) {
@@ -162,15 +156,10 @@ function practice() {
 }
 
 function settings() {
-  const vs = englishVoices();
-  const opts = vs.map(v => `<option value="${esc(v.name)}"${voice && v.name === voice.name ? ' selected' : ''}>${esc(v.name)}（${esc(v.lang)}）</option>`).join('');
   view.innerHTML = `<div class="bar"><h2>⚙️ 設定</h2></div>
-    <h3>読み上げの声</h3>
-    ${vs.length
-      ? `<label class="field"><select id="voiceSel">${opts}</select></label>
-         <button class="btn" data-act="vtest">▶ 試しに聞く</button>`
-      : `<p class="note">英語の声が見つかりません。少し待ってから開き直してください。</p>`}
-    <p class="note">もっと自然な声にしたいとき：iPhoneの「設定」→「アクセシビリティ」→「読み上げコンテンツ」→「声」→「英語」で、「Ava（プレミアム）」などをダウンロードしてから、ここで選び直してください。</p>
+    <h3>音声</h3>
+    <p class="note">全部の文に、録音した男性の声が入っています。ネットなしでも再生できます。</p>
+    <button class="btn" data-act="vtest">▶ 試しに聞く</button>
     <p class="note">声が出ないときは、iPhoneの消音スイッチと音量を確認してください。</p>
     <h3>表示の見方</h3>
     <p class="note"><b style="color:var(--accent)">太字</b>は強く読む単語。<span class="tag">聞かれる</span>は相手に言われる文、<span class="tag" style="background:#eceae4;color:var(--sub)">単語</span>は聞き取り用の単語です。</p>
@@ -199,19 +188,16 @@ qInput.addEventListener('input', () => {
   else home();
 });
 
-view.addEventListener('change', e => {
-  if (e.target.id === 'voiceSel') {
-    localStorage.setItem(VOICE_KEY, e.target.value);
-    pickVoice();
-    speak('Hi, nice to meet you.');
-  }
-});
-
 view.addEventListener('click', e => {
   const actEl = e.target.closest('[data-act]');
   if (actEl) {
     const act = actEl.dataset.act;
-    if (act === 'say' || act === 'listen') {
+    if (act === 'mode') {
+      mode = actEl.dataset.m;
+      localStorage.setItem(MODE_KEY, mode);
+      lastScope = null;
+      home();
+    } else if (act === 'say' || act === 'listen') {
       startPractice(act);
       if (P && act === 'listen') speak(P.list[0].en);
     } else if (act === 'show') {
@@ -230,7 +216,7 @@ view.addEventListener('click', e => {
     } else if (act === 'end') {
       P = null; practice();
     } else if (act === 'vtest') {
-      speak('Hi, nice to meet you.');
+      speak('Nice to **meet** you.');
     }
     return;
   }

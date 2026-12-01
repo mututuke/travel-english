@@ -1,6 +1,6 @@
 {
-  "name": "旅の英語カンペ",
-  "short_name": "旅の英語",
+  "name": "英語カンペ",
+  "short_name": "英語カンペ",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
