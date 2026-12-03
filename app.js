@@ -22,6 +22,39 @@ if (!ranks) {
   JSON.parse(localStorage.getItem('fav-v1') || '[]').forEach(k => { ranks[k] = 3; });
   localStorage.setItem(RANK_KEY, JSON.stringify(ranks));
 }
+// 1語違いの文を1つにまとめたので、消した文の重要度はまとめ先へ移す（高い方を残す）
+const MERGED = {
+  "Can I have an **aisle** seat?": "Can I have a **window** seat?",
+  "Where is gate **twenty-five**?": "Where is **baggage claim**?",
+  "Where is an **ATM**?": "Where is **baggage claim**?",
+  "**Fish**, please.": "**Chicken**, please.",
+  "Can I have a **blanket**?": "Can I have some **water**?",
+  "To the **convention center**, please.": "To this **hotel**, please.",
+  "Where is Hall **five**?": "Where is the **restroom**?",
+  "Where is the **loading** area?": "Where is the **restroom**?",
+  "Can I take a **look**?": "Can I take a **picture**?",
+  "Can I take a **video**?": "Can I take a **picture**?",
+  "Can I have the **bill**?": "Can I have the **menu**?",
+  "**Still** water, please.": "A **beer**, please.",
+  "I lost my **wallet**.": "I lost my **passport**.",
+  "Thirteen **euros** fifty.": "Twenty-five **euros**.",
+  "Nine fif**teen**.": "Ten **thirty**.",
+  "This isn't **urgent**.": "This is **urgent**.",
+  "Can you make it a little **darker**?": "Can you make it a little **brighter**?",
+  "Can you make it a little **softer**?": "Can you make it a little **brighter**?",
+  "Can you make the color a little **warmer**?": "Can you make it a little **brighter**?",
+  "Can you make it a little **bigger**?": "Can you make it a little **brighter**?",
+  "Can you make it a little **smaller**?": "Can you make it a little **brighter**?",
+  "I think the shadows are too **strong**.": "I think it's a little too **bright**.",
+};
+if (Object.keys(MERGED).some(k => k in ranks)) {
+  for (const [from, to] of Object.entries(MERGED)) {
+    if (!(from in ranks)) continue;
+    ranks[to] = Math.max(ranks[to] || 0, ranks[from]);
+    delete ranks[from];
+  }
+  localStorage.setItem(RANK_KEY, JSON.stringify(ranks));
+}
 const rankOf = it => ranks[it.en] || 0;
 function setRank(key, n) {
   if (n) ranks[key] = n; else delete ranks[key];
@@ -45,16 +78,18 @@ function audioName(en) {
 }
 const player = new Audio();
 const synth = window.speechSynthesis;
-function ttsSpeak(en) {
-  if (!synth) return;
+function ttsSpeak(en, done) {
+  if (!synth) { if (done) done(); return; }
   synth.cancel();
   const u = new SpeechSynthesisUtterance(plain(en));
   u.lang = 'en-US';
+  if (done) u.onend = u.onerror = done;
   synth.speak(u);
 }
 function speak(en) {
   if (synth) synth.cancel();
   player.pause();
+  player.onended = null;
   player.onerror = () => ttsSpeak(en);
   player.src = 'audio/' + audioName(en) + '.mp3';
   player.play().catch(e => { if (e.name !== 'AbortError') ttsSpeak(en); });
@@ -160,19 +195,114 @@ function shuffle(a) {
   for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
   return a;
 }
-function startPractice(pmode) {
+function scopeList() {
   const scope = $('#pScope').value;
   lastScope = scope;
-  let list = scope.startsWith('all-') ? ALL.filter(it => modeOf(it.sc) === scope.slice(4))
+  return scope.startsWith('all-') ? ALL.filter(it => modeOf(it.sc) === scope.slice(4))
     : scope.startsWith('rank-') ? ALL.filter(it => rankOf(it) >= Number(scope.slice(5)))
     : ALL.filter(it => it.sc.id === scope);
+}
+function startPractice(pmode) {
+  let list = scopeList();
   // 「聞かれる」文は自分が言う文ではないので、言う練習からは外す
   if (pmode === 'say') list = list.filter(it => it.t !== 'q');
   if (!list.length) { $('#pMsg').textContent = '練習する文がありません'; return; }
   P = { mode: pmode, list: shuffle(list.slice()), i: 0, shown: false };
   practice();
 }
+// 聞き流し：英語（録音）と日本語（端末の読み上げ）を自動で順に流す
+const FLOW_KEY = 'flow-v1';
+const ORDERS = { ej: '英→日', je: '日→英', e: '英語だけ' };
+let flowOpt = Object.assign({ order: 'ej', reps: 2 }, JSON.parse(localStorage.getItem(FLOW_KEY) || '{}'));
+let F = null;
+let wakeLock = null;
+
+// 待ちの途中で止めたときに、待っている Promise をすぐ解決できるようにする
+const flowWait = fn => new Promise(res => { F.cancel = res; fn(res); });
+const rest = ms => flowWait(res => setTimeout(res, ms));
+const playEn = en => flowWait(res => {
+  player.pause();
+  player.onended = res;
+  player.onerror = () => ttsSpeak(en, res);
+  player.src = 'audio/' + audioName(en) + '.mp3';
+  player.play().catch(e => { if (e.name !== 'AbortError') ttsSpeak(en, res); });
+});
+const sayJa = ja => flowWait(res => {
+  const text = ja.replace(/（[^）]*）/g, '');
+  if (!synth || !text) return res();
+  synth.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'ja-JP';
+  u.onend = u.onerror = res;
+  // iOS では onend が来ないことがあるので、長さに応じた上限で先へ進める
+  setTimeout(res, 3000 + text.length * 400);
+  synth.speak(u);
+});
+
+async function flowLoop(token) {
+  const alive = () => F && F.token === token && F.playing;
+  while (alive()) {
+    const it = F.list[F.i];
+    flowView();
+    const en = [];
+    for (let r = 0; r < flowOpt.reps; r++) en.push(() => playEn(it.en), () => rest(900));
+    const steps = flowOpt.order === 'je' ? [() => sayJa(it.ja), () => rest(2500), ...en]
+      : flowOpt.order === 'ej' ? [...en, () => sayJa(it.ja)]
+      : en;
+    for (const step of [...steps, () => rest(1200)]) {
+      await step();
+      if (!alive()) return;
+    }
+    F.i = (F.i + 1) % F.list.length;
+  }
+}
+function stopAudio() {
+  if (F && F.cancel) F.cancel();
+  player.pause();
+  if (synth) synth.cancel();
+}
+async function requestWake() {
+  try { if (navigator.wakeLock) wakeLock = await navigator.wakeLock.request('screen'); } catch (e) { wakeLock = null; }
+}
+function releaseWake() {
+  if (wakeLock) wakeLock.release().catch(() => {});
+  wakeLock = null;
+}
+function flowPlay() {
+  F.playing = true;
+  F.token++;
+  // 日本語から始めると最初の英語がタップの外で鳴るため、iOS で止められないよう先に音声を解錠しておく
+  if (flowOpt.order === 'je') {
+    player.muted = true;
+    player.src = 'audio/' + audioName(F.list[F.i].en) + '.mp3';
+    player.play().then(() => { player.pause(); player.muted = false; }).catch(() => { player.muted = false; });
+  }
+  requestWake();
+  flowLoop(F.token);
+}
+function flowStop() {
+  if (!F) return;
+  F.playing = false;
+  F.token++;
+  stopAudio();
+  releaseWake();
+}
+function flowView() {
+  const it = F.list[F.i];
+  const seg = (act, opts, cur) => `<div class="seg">${opts.map(([v, label]) =>
+    `<button class="${String(v) === String(cur) ? 'on' : ''}" data-act="${act}" data-v="${v}">${label}</button>`).join('')}</div>`;
+  view.innerHTML = `<div class="bar"><button class="back" data-act="end">‹ やめる</button><h2>聞き流し　${F.i + 1} / ${F.list.length}</h2></div>
+    <div class="pcard"><div class="pja">${esc(it.ja)}</div><div class="pen">${fmt(it.en)}</div><div class="pipa">/${esc(it.ipa)}/</div></div>
+    <div class="row"><button class="btn" data-act="fprev">⏮ 前</button>
+      <button class="btn primary" data-act="fplay">${F.playing ? '⏸ 止める' : '▶ 再生'}</button>
+      <button class="btn" data-act="fnext">次 ⏭</button></div>
+    <div class="field"><span>順番</span>${seg('forder', Object.entries(ORDERS), flowOpt.order)}</div>
+    <div class="field"><span>英語をくり返す回数</span>${seg('freps', [[1, '1回'], [2, '2回'], [3, '3回']], flowOpt.reps)}</div>
+    <p class="note">最後まで行くと最初に戻って続きます。画面はつけたままにしてください（自動で暗くならないようにしています）。日本語は端末の読み上げ音声です。</p>`;
+}
+
 function practice() {
+  if (F) { flowView(); return; }
   if (!P) {
     const group = m => `<optgroup label="${MODES[m]}"><option value="all-${m}">${MODES[m]}：すべて</option>`
       + SCENES.filter(sc => modeOf(sc) === m).map(sc => `<option value="${sc.id}">${sc.icon} ${esc(sc.name)}</option>`).join('')
@@ -184,6 +314,7 @@ function practice() {
       <label class="field"><span>練習する範囲</span><select id="pScope">${rankOpts}${group('travel')}${group('work')}</select></label>
       <button class="btn primary" data-act="say">言う練習<small>日本語を見て、英語を声に出す</small></button>
       <button class="btn" data-act="listen">聞く練習<small>英語を聞いて、意味を考える</small></button>
+      <button class="btn" data-act="flow">聞き流し<small>手がふさがっていてもOK。英語と日本語を自動で流す</small></button>
       <p class="note" id="pMsg"></p>`;
     $('#pScope').value = lastScope || 'all-' + mode;
     return;
@@ -242,6 +373,7 @@ function settings() {
 // ---------- ルーティング ----------
 function render() {
   const h = location.hash || '#/';
+  if (F && h !== '#/practice') { flowStop(); F = null; }
   let tab = 'home';
   if (h.startsWith('#/s/')) scene(h.slice(4));
   else if (h === '#/rank' || h === '#/fav') { tab = 'rank'; rankView(); }
@@ -308,7 +440,24 @@ view.addEventListener('click', e => {
     } else if (act === 'again') {
       P = { ...P, list: shuffle(P.list.slice()), i: 0, shown: false }; practice();
       if (P.mode === 'listen') speak(P.list[0].en);
+    } else if (act === 'flow') {
+      const list = scopeList();
+      if (!list.length) { $('#pMsg').textContent = '流す文がありません'; return; }
+      F = { list, i: 0, playing: false, token: 0 };
+      flowPlay();
+    } else if (act === 'fplay') {
+      if (F.playing) { flowStop(); flowView(); } else flowPlay();
+    } else if (act === 'fnext' || act === 'fprev') {
+      const was = F.playing;
+      flowStop();
+      F.i = (F.i + (act === 'fnext' ? 1 : F.list.length - 1)) % F.list.length;
+      if (was) flowPlay(); else flowView();
+    } else if (act === 'forder' || act === 'freps') {
+      if (act === 'forder') flowOpt.order = actEl.dataset.v; else flowOpt.reps = Number(actEl.dataset.v);
+      localStorage.setItem(FLOW_KEY, JSON.stringify(flowOpt));
+      flowView();
     } else if (act === 'end') {
+      flowStop(); F = null;
       P = null; practice();
     } else if (act === 'vtest') {
       speak('Nice to **meet** you.');
@@ -319,6 +468,11 @@ view.addEventListener('click', e => {
   if (!cardEl || e.target.closest('.gloss')) return;
   const it = byKey.get(cardEl.dataset.k);
   if (it) speak(it.en);
+});
+
+// 画面の常時点灯は、アプリを裏に回すと解除されるので戻ったときに取り直す
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && F && F.playing) requestWake();
 });
 
 render();
