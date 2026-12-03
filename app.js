@@ -2,19 +2,33 @@
 const $ = s => document.querySelector(s);
 const view = $('#view');
 const qInput = $('#q');
-const FAV_KEY = 'fav-v1';
+const RANK_KEY = 'rank-v1';
 const MODE_KEY = 'mode-v1';
+const SORT_KEY = 'sort-v1';
 const TAG = { q: '聞かれる', w: '単語' };
 const MODES = { travel: '✈️ 旅行', work: '💼 仕事' };
 const modeOf = sc => sc.mode || 'travel';
 let mode = localStorage.getItem(MODE_KEY) === 'work' ? 'work' : 'travel';
+let sortByRank = localStorage.getItem(SORT_KEY) === '1';
 
 const ALL = [];
 SCENES.forEach(sc => sc.items.forEach(([t, ja, en, ipa]) => ALL.push({ t, ja, en, ipa, sc })));
 const byKey = new Map(ALL.map(it => [it.en, it]));
 
-let favs = new Set(JSON.parse(localStorage.getItem(FAV_KEY) || '[]'));
-const saveFavs = () => localStorage.setItem(FAV_KEY, JSON.stringify([...favs]));
+// 重要度（1〜5、0=未設定）。旧バージョンのお気に入りは重要度3として引き継ぐ
+let ranks = JSON.parse(localStorage.getItem(RANK_KEY) || 'null');
+if (!ranks) {
+  ranks = {};
+  JSON.parse(localStorage.getItem('fav-v1') || '[]').forEach(k => { ranks[k] = 3; });
+  localStorage.setItem(RANK_KEY, JSON.stringify(ranks));
+}
+const rankOf = it => ranks[it.en] || 0;
+function setRank(key, n) {
+  if (n) ranks[key] = n; else delete ranks[key];
+  localStorage.setItem(RANK_KEY, JSON.stringify(ranks));
+}
+// 並び替えは安定ソートなので、同じ重要度の中では元の順が保たれる
+const byRank = list => list.slice().sort((a, b) => rankOf(b) - rankOf(a));
 
 const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const fmt = en => esc(en).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
@@ -47,28 +61,39 @@ function speak(en) {
 }
 
 // ---------- 表示部品 ----------
+function rankRow(it) {
+  const r = rankOf(it);
+  let stars = '';
+  for (let n = 1; n <= 5; n++) stars += `<button data-r="${n}" class="${n <= r ? 'on' : ''}" aria-label="重要度${n}">★</button>`;
+  return `<div class="rank" data-k="${esc(it.en)}"><span>重要度</span>${stars}</div>`;
+}
 function card(it) {
-  const on = favs.has(it.en);
   return `<div class="card t-${it.t}" data-k="${esc(it.en)}">
     <div class="ja">${it.t !== 's' ? `<span class="tag">${TAG[it.t]}</span>` : ''}${esc(it.ja)}</div>
     <div class="en">${fmt(it.en)}</div>
     <div class="ipa">/${esc(it.ipa)}/</div>
-    <button class="fav${on ? ' on' : ''}" aria-label="お気に入り">${on ? '★' : '☆'}</button>
+    ${rankRow(it)}
     <span class="play" aria-hidden="true">▶</span>
   </div>`;
 }
-function toggleFav(key) {
-  favs.has(key) ? favs.delete(key) : favs.add(key);
-  saveFavs();
+function refreshRank(key) {
+  const it = byKey.get(key);
+  document.querySelectorAll('.rank').forEach(row => {
+    if (row.dataset.k === key) row.outerHTML = rankRow(it);
+  });
 }
+const sortButton = () =>
+  `<button class="sortbtn" data-act="sort">${sortByRank ? '★ 重要度順' : '↕ 元の順'}</button>`;
 
 // ---------- 画面 ----------
 function home() {
   const q = qInput.value.trim().toLowerCase();
   if (q) {
-    const r = ALL.filter(it => it.ja.toLowerCase().includes(q) || plain(it.en).toLowerCase().includes(q));
+    let r = ALL.filter(it => it.ja.toLowerCase().includes(q) || plain(it.en).toLowerCase().includes(q));
+    if (sortByRank) r = byRank(r);
     view.innerHTML = r.length
-      ? `<p class="note">${r.length}件</p>` + r.map(it => `<div class="from">${it.sc.icon} ${esc(it.sc.name)}</div>` + card(it)).join('')
+      ? `<div class="bar"><p class="note" style="flex:1;margin:0">${r.length}件</p>${sortButton()}</div>`
+        + r.map(it => `<div class="from">${it.sc.icon} ${esc(it.sc.name)}</div>` + card(it)).join('')
       : `<div class="empty">見つかりませんでした</div>`;
     return;
   }
@@ -82,16 +107,23 @@ function home() {
 function scene(id) {
   const sc = SCENES.find(s => s.id === id);
   if (!sc) { location.hash = '#/'; return; }
-  view.innerHTML = `<div class="bar"><a href="#/" class="back">‹ 戻る</a><h2>${sc.icon} ${esc(sc.name)}</h2></div>`
+  let list = ALL.filter(it => it.sc === sc);
+  if (sortByRank) list = byRank(list);
+  view.innerHTML = `<div class="bar"><a href="#/" class="back">‹ 戻る</a><h2>${sc.icon} ${esc(sc.name)}</h2>${sortButton()}</div>`
     + (sc.note ? `<p class="note">${esc(sc.note)}</p>` : '')
-    + ALL.filter(it => it.sc === sc).map(card).join('');
+    + list.map(card).join('');
 }
 
-function favView() {
-  const list = ALL.filter(it => favs.has(it.en));
-  view.innerHTML = `<div class="bar"><h2>★ お気に入り</h2></div>` + (list.length
-    ? list.map(it => `<div class="from">${it.sc.icon} ${esc(it.sc.name)}</div>` + card(it)).join('')
-    : `<div class="empty">まだありません。<br>文の右上の ☆ を押すと、ここに集まります。</div>`);
+function rankView() {
+  let html = '';
+  for (let n = 5; n >= 1; n--) {
+    const list = ALL.filter(it => rankOf(it) === n);
+    if (!list.length) continue;
+    html += `<h3 class="rankhead">${'★'.repeat(n)}<span>${list.length}文</span></h3>`
+      + list.map(it => `<div class="from">${it.sc.icon} ${esc(it.sc.name)}</div>` + card(it)).join('');
+  }
+  view.innerHTML = `<div class="bar"><h2>★ 重要度順</h2></div>` + (html
+    || `<div class="empty">まだありません。<br>文の下の ★ を押して、重要度（1〜5）をつけてください。<br>重要度の高い順にここに並びます。</div>`);
 }
 
 // 練習
@@ -105,7 +137,7 @@ function startPractice(pmode) {
   const scope = $('#pScope').value;
   lastScope = scope;
   let list = scope.startsWith('all-') ? ALL.filter(it => modeOf(it.sc) === scope.slice(4))
-    : scope === 'fav' ? ALL.filter(it => favs.has(it.en))
+    : scope.startsWith('rank-') ? ALL.filter(it => rankOf(it) >= Number(scope.slice(5)))
     : ALL.filter(it => it.sc.id === scope);
   // 「聞かれる」文は自分が言う文ではないので、言う練習からは外す
   if (pmode === 'say') list = list.filter(it => it.t !== 'q');
@@ -118,9 +150,11 @@ function practice() {
     const group = m => `<optgroup label="${MODES[m]}"><option value="all-${m}">${MODES[m]}：すべて</option>`
       + SCENES.filter(sc => modeOf(sc) === m).map(sc => `<option value="${sc.id}">${sc.icon} ${esc(sc.name)}</option>`).join('')
       + `</optgroup>`;
-    const opts = `<option value="fav">★ お気に入り</option>` + group('travel') + group('work');
+    const rankOpts = `<optgroup label="★ 重要度">`
+      + [[5, '★5 だけ'], [4, '★4 以上'], [3, '★3 以上'], [1, '重要度をつけた文すべて']]
+        .map(([n, label]) => `<option value="rank-${n}">${label}</option>`).join('') + `</optgroup>`;
     view.innerHTML = `<div class="bar"><h2>🎯 練習</h2></div>
-      <label class="field"><span>練習する範囲</span><select id="pScope">${opts}</select></label>
+      <label class="field"><span>練習する範囲</span><select id="pScope">${rankOpts}${group('travel')}${group('work')}</select></label>
       <button class="btn primary" data-act="say">言う練習<small>日本語を見て、英語を声に出す</small></button>
       <button class="btn" data-act="listen">聞く練習<small>英語を聞いて、意味を考える</small></button>
       <p class="note" id="pMsg"></p>`;
@@ -135,7 +169,6 @@ function practice() {
     return;
   }
   const it = P.list[P.i];
-  const on = favs.has(it.en);
   const title = P.mode === 'say' ? '言う練習' : '聞く練習';
   let body;
   if (P.mode === 'say') {
@@ -148,11 +181,23 @@ function practice() {
       : `<div class="hint" style="text-align:center">意味を考えてから、答えを見る</div>`);
   }
   view.innerHTML = `<div class="bar"><button class="back" data-act="end">‹ やめる</button><h2>${title}　${P.i + 1} / ${P.list.length}</h2></div>
-    <div class="pcard">${body}
-      <button class="fav${on ? ' on' : ''}" data-act="pfav" aria-label="お気に入り">${on ? '★' : '☆'}</button></div>
+    <div class="pcard">${body}${rankRow(it)}</div>
     ${P.shown
       ? `<div class="row"><button class="btn" data-act="prev">前へ</button><button class="btn primary" data-act="next">次へ</button></div>`
       : `<button class="btn primary" data-act="show">答えを見る</button>`}`;
+}
+
+function grammarView() {
+  const q = qInput.value.trim().toLowerCase();
+  const hit = it => !q || it.join(' ').replace(/\*\*/g, '').toLowerCase().includes(q);
+  const secs = GRAMMAR.map(sec => ({ ...sec, items: sec.items.filter(hit) })).filter(sec => sec.items.length);
+  const chips = q ? '' : `<div class="chips">${GRAMMAR.map(sec => `<button data-act="jump" data-id="${sec.id}">${esc(sec.name)}</button>`).join('')}</div>`;
+  view.innerHTML = `<div class="bar"><h2>📖 文法用語</h2></div>` + chips + (secs.length
+    ? secs.map(sec => `<h3 id="g-${sec.id}">${esc(sec.name)}</h3>` + sec.items.map(([term, alias, mean, ex, exJa]) =>
+      `<div class="gcard"><div class="gterm">${esc(term)}${alias ? `<span>${esc(alias)}</span>` : ''}</div>
+        <div class="gmean">${esc(mean)}</div>
+        <div class="gex"><span class="en">${fmt(ex)}</span>${exJa ? `<small>${esc(exJa)}</small>` : ''}</div></div>`).join('')).join('')
+    : `<div class="empty">見つかりませんでした</div>`);
 }
 
 function settings() {
@@ -162,7 +207,8 @@ function settings() {
     <button class="btn" data-act="vtest">▶ 試しに聞く</button>
     <p class="note">声が出ないときは、iPhoneの消音スイッチと音量を確認してください。</p>
     <h3>表示の見方</h3>
-    <p class="note"><b style="color:var(--accent)">太字</b>は強く読む単語。<span class="tag">聞かれる</span>は相手に言われる文、<span class="tag" style="background:#eceae4;color:var(--sub)">単語</span>は聞き取り用の単語です。</p>
+    <p class="note"><b style="color:var(--accent)">太字</b>は強く読む単語。<span class="tag">聞かれる</span>は相手に言われる文、<span class="tag tag-w">単語</span>は聞き取り用の単語です。</p>
+    <p class="note">文の下の ★ で重要度（1〜5）をつけられます。同じ ★ をもう一度押すと消えます。</p>
     <p class="note">全${ALL.length}文 ・ 一度開けばネットなしで使えます</p>`;
 }
 
@@ -171,9 +217,10 @@ function render() {
   const h = location.hash || '#/';
   let tab = 'home';
   if (h.startsWith('#/s/')) scene(h.slice(4));
-  else if (h === '#/fav') { tab = 'fav'; favView(); }
+  else if (h === '#/rank' || h === '#/fav') { tab = 'rank'; rankView(); }
   else if (h === '#/practice') { tab = 'practice'; practice(); }
   else if (h === '#/settings') { tab = 'settings'; settings(); }
+  else if (h === '#/grammar') { tab = 'grammar'; grammarView(); }
   else home();
   document.querySelectorAll('nav a').forEach(a => a.classList.toggle('on', a.dataset.tab === tab));
 }
@@ -184,15 +231,32 @@ window.addEventListener('hashchange', () => {
 });
 
 qInput.addEventListener('input', () => {
-  if (location.hash && location.hash !== '#/') location.hash = '#/';
+  if (location.hash === '#/grammar') grammarView();
+  else if (location.hash && location.hash !== '#/') location.hash = '#/';
   else home();
 });
 
 view.addEventListener('click', e => {
+  const star = e.target.closest('[data-r]');
+  if (star) {
+    const key = star.closest('.rank').dataset.k;
+    const n = Number(star.dataset.r);
+    setRank(key, ranks[key] === n ? 0 : n);
+    if (location.hash === '#/rank' || location.hash === '#/fav') rankView();
+    else refreshRank(key);
+    return;
+  }
   const actEl = e.target.closest('[data-act]');
   if (actEl) {
     const act = actEl.dataset.act;
-    if (act === 'mode') {
+    if (act === 'jump') {
+      const target = document.getElementById('g-' + actEl.dataset.id);
+      if (target) window.scrollTo(0, target.getBoundingClientRect().top + window.scrollY - $('header').offsetHeight - 8);
+    } else if (act === 'sort') {
+      sortByRank = !sortByRank;
+      localStorage.setItem(SORT_KEY, sortByRank ? '1' : '0');
+      render();
+    } else if (act === 'mode') {
       mode = actEl.dataset.m;
       localStorage.setItem(MODE_KEY, mode);
       lastScope = null;
@@ -208,8 +272,6 @@ view.addEventListener('click', e => {
       if (P.mode === 'listen' && P.i < P.list.length) speak(P.list[P.i].en);
     } else if (act === 'replay') {
       speak(P.list[P.i].en);
-    } else if (act === 'pfav') {
-      toggleFav(P.list[P.i].en); practice();
     } else if (act === 'again') {
       P = { ...P, list: shuffle(P.list.slice()), i: 0, shown: false }; practice();
       if (P.mode === 'listen') speak(P.list[0].en);
@@ -222,17 +284,7 @@ view.addEventListener('click', e => {
   }
   const cardEl = e.target.closest('.card');
   if (!cardEl) return;
-  const key = cardEl.dataset.k;
-  if (e.target.closest('.fav')) {
-    toggleFav(key);
-    const on = favs.has(key);
-    const b = cardEl.querySelector('.fav');
-    b.classList.toggle('on', on);
-    b.textContent = on ? '★' : '☆';
-    if (location.hash === '#/fav' && !on) favView();
-    return;
-  }
-  const it = byKey.get(key);
+  const it = byKey.get(cardEl.dataset.k);
   if (it) speak(it.en);
 });
 

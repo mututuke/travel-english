@@ -1,9 +1,9 @@
 // 文を追加・修正したら VERSION を上げる（上げないと iPhone に古い内容が残る）
-const VERSION = 'v2';
+const VERSION = 'v4';
 const CACHE = 'tabi-eigo-' + VERSION;
 // audio-list.js は make-audio.js が音声と一緒に書き出す（AUDIO_FILES を定義）
 importScripts('audio-list.js');
-const FILES = ['./', './index.html', './app.js', './phrases.js', './manifest.webmanifest', './icon-180.png', './icon-512.png', './audio-list.js']
+const FILES = ['./', './index.html', './app.js', './phrases.js', './grammar.js','./manifest.webmanifest', './icon-180.png', './icon-512.png', './audio-list.js']
   .concat(self.AUDIO_FILES);
 
 self.addEventListener('install', e => {

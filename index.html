@@ -5,35 +5,38 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="英語カンペ">
-<meta name="theme-color" content="#f6f4ef">
+<meta name="theme-color" content="#121417">
+<meta name="color-scheme" content="dark">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>英語カンペ</title>
 <style>
 :root{
-  --bg:#f6f4ef; --card:#fff; --ink:#1c1c1e; --sub:#6b6b70; --line:#e4e1d9;
-  --accent:#0b6e69; --accent-soft:#e3f1ef; --listen:#c8641e; --listen-soft:#fbeee3; --star:#e0a100;
+  --bg:#121417; --card:#1c1f24; --card-2:#252930; --ink:#ebe9e4; --sub:#9aa0a8; --line:#2d3239;
+  --accent:#4fc1b6; --accent-soft:#1b3431; --on-accent:#0d1f1d;
+  --listen:#f0a35e; --listen-soft:#3a2b1d; --star:#f2c14e; --star-off:#3d424a;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--bg);color:var(--ink);
+html,body{margin:0;background:var(--bg);color:var(--ink);color-scheme:dark;
   font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Segoe UI",sans-serif;-webkit-text-size-adjust:100%}
 button,select,input{font:inherit;color:inherit}
 header{position:sticky;top:0;z-index:5;background:var(--bg);
   padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;border-bottom:1px solid var(--line)}
 header h1{font-size:17px;margin:0 0 8px;font-weight:700;letter-spacing:.02em}
-#q{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:16px}
+#q{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:16px}
+#q::placeholder{color:var(--sub)}
 main{padding:12px 16px calc(env(safe-area-inset-bottom) + 90px);max-width:720px;margin:0 auto}
-nav{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;background:rgba(255,255,255,.96);
+nav{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;background:rgba(18,20,23,.96);
   border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 nav a{flex:1;text-align:center;padding:8px 0 6px;color:var(--sub);text-decoration:none;font-size:11px}
 nav a span{display:block;font-size:21px;line-height:1.2}
 nav a.on{color:var(--accent);font-weight:700}
 
-.seg{display:flex;background:#e9e6de;border-radius:12px;padding:3px;margin-bottom:12px}
+.seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:3px;margin-bottom:12px}
 .seg button{flex:1;border:0;background:none;padding:9px 0;border-radius:9px;font-size:15px;font-weight:600;color:var(--sub);cursor:pointer}
-.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.seg button.on{background:var(--card-2);color:var(--ink)}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .scene{display:flex;flex-direction:column;gap:4px;padding:14px;background:var(--card);border:1px solid var(--line);
   border-radius:14px;text-decoration:none;color:var(--ink);min-height:92px}
@@ -45,14 +48,17 @@ nav a.on{color:var(--accent);font-weight:700}
 .bar{display:flex;align-items:center;gap:8px;margin:2px 0 10px}
 .bar h2{font-size:18px;margin:0;flex:1}
 .back{background:none;border:0;color:var(--accent);font-size:16px;padding:6px 8px 6px 0;text-decoration:none;cursor:pointer}
+.sortbtn{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 11px;font-size:12px;cursor:pointer;white-space:nowrap}
 .note{color:var(--sub);font-size:13px;margin:0 0 10px;line-height:1.5}
 .from{font-size:12px;color:var(--sub);margin:14px 0 4px}
 h3{font-size:15px;margin:22px 0 8px}
+.rankhead{color:var(--star);letter-spacing:2px}
+.rankhead span{color:var(--sub);font-size:12px;font-weight:400;letter-spacing:0;margin-left:8px}
 
 .card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:14px;
-  padding:12px 44px 12px 14px;margin-bottom:10px;cursor:pointer}
+  padding:12px 14px 8px;margin-bottom:10px;cursor:pointer}
 .card:active{background:var(--accent-soft)}
-.card .ja{font-size:13px;color:var(--sub);line-height:1.4}
+.card .ja{font-size:13px;color:var(--sub);line-height:1.4;padding-right:20px}
 .card .en{font-size:20px;line-height:1.35;margin:4px 0 2px;font-weight:500}
 .card .ipa{font-size:14px;color:var(--sub);letter-spacing:.01em}
 .en b,.pen b{color:var(--accent);font-weight:800}
@@ -60,19 +66,29 @@ h3{font-size:15px;margin:22px 0 8px}
 .card.t-q .en b{color:var(--listen)}
 .tag{display:inline-block;font-size:11px;font-weight:700;padding:1px 6px;border-radius:6px;margin-right:6px;
   background:var(--listen-soft);color:var(--listen)}
-.t-w .tag{background:#eceae4;color:var(--sub)}
-.fav{position:absolute;top:6px;right:4px;width:38px;height:38px;border:0;background:none;
-  font-size:22px;color:#bdb9ae;cursor:pointer}
-.fav.on{color:var(--star)}
-.play{position:absolute;right:14px;bottom:12px;font-size:12px;color:var(--accent);opacity:.7}
+.t-w .tag,.tag-w{background:var(--card-2);color:var(--sub)}
+.play{position:absolute;right:14px;top:12px;font-size:12px;color:var(--accent);opacity:.8}
+.rank{display:flex;align-items:center;margin-top:4px}
+.rank span{font-size:11px;color:var(--sub);margin-right:2px}
+.rank button{border:0;background:none;padding:4px 5px;font-size:19px;line-height:1;color:var(--star-off);cursor:pointer}
+.rank button.on{color:var(--star)}
+.pcard .rank{justify-content:center;margin-top:6px}
 
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 4px}
+.chips button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 11px;font-size:13px;cursor:pointer}
+.gcard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.gterm{font-weight:700;font-size:16px}
+.gterm span{font-weight:400;font-size:12px;color:var(--sub);margin-left:8px}
+.gmean{font-size:14px;line-height:1.5;margin:3px 0 6px}
+.gex{background:var(--accent-soft);border-radius:8px;padding:6px 9px;font-size:15px}
+.gex small{display:block;color:var(--sub);font-size:12px;margin-top:2px}
 .empty{text-align:center;color:var(--sub);padding:40px 10px;line-height:1.7}
 .field{display:block;margin:0 0 14px}
 .field span{display:block;font-size:13px;color:var(--sub);margin-bottom:6px}
-.field select{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:16px}
-.btn{display:block;width:100%;padding:14px;border-radius:12px;border:1px solid var(--line);background:#fff;
+.field select{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:16px}
+.btn{display:block;width:100%;padding:14px;border-radius:12px;border:1px solid var(--line);background:var(--card);
   font-size:16px;font-weight:600;margin-bottom:10px;cursor:pointer}
-.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 .btn small{display:block;font-weight:400;font-size:12px;opacity:.8;margin-top:2px}
 .row{display:flex;gap:10px}
 .row .btn{flex:1}
@@ -84,7 +100,7 @@ h3{font-size:15px;margin:22px 0 8px}
 .pipa{color:var(--sub);font-size:15px}
 .psub{color:var(--sub);font-size:14px}
 .hint{color:var(--sub);font-size:13px}
-.bigplay{align-self:center;width:96px;height:96px;border-radius:50%;border:0;background:var(--accent);color:#fff;
+.bigplay{align-self:center;width:96px;height:96px;border-radius:50%;border:0;background:var(--accent);color:var(--on-accent);
   font-size:34px;cursor:pointer}
 </style>
 </head>
@@ -96,11 +112,13 @@ h3{font-size:15px;margin:22px 0 8px}
 <main id="view"></main>
 <nav>
   <a href="#/" data-tab="home"><span>🗂️</span>シーン</a>
-  <a href="#/fav" data-tab="fav"><span>★</span>お気に入り</a>
+  <a href="#/rank" data-tab="rank"><span>★</span>重要度</a>
   <a href="#/practice" data-tab="practice"><span>🎯</span>練習</a>
+  <a href="#/grammar" data-tab="grammar"><span>📖</span>文法</a>
   <a href="#/settings" data-tab="settings"><span>⚙️</span>設定</a>
 </nav>
 <script src="phrases.js"></script>
+<script src="grammar.js"></script>
 <script src="app.js"></script>
 <script>
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
