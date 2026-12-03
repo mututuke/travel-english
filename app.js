@@ -67,12 +67,39 @@ function rankRow(it) {
   for (let n = 1; n <= 5; n++) stars += `<button data-r="${n}" class="${n <= r ? 'on' : ''}" aria-label="重要度${n}">★</button>`;
   return `<div class="rank" data-k="${esc(it.en)}"><span>重要度</span>${stars}</div>`;
 }
+// 文を単語に分け、LEX の「ひとまとまり」（最長5語）を優先して意味を当てる
+function glossList(en) {
+  const toks = plain(en).match(/[A-Za-z0-9'-]+/g) || [];
+  const low = toks.map(t => t.toLowerCase());
+  const out = [], seen = new Set();
+  for (let i = 0; i < toks.length;) {
+    let hit = null;
+    for (let n = Math.min(5, toks.length - i); n >= 2 && !hit; n--) {
+      const k = low.slice(i, i + n).join(' ');
+      if (LEX[k]) { hit = [toks.slice(i, i + n).join(' '), LEX[k]]; i += n; }
+    }
+    if (!hit) { hit = [toks[i], LEX[low[i]] || '']; i++; }
+    const key = hit[0].toLowerCase();
+    if (!seen.has(key)) { seen.add(key); out.push(hit); }
+  }
+  return out;
+}
+function glossHTML(it) {
+  const words = glossList(it.en).map(([w, m]) =>
+    `<div class="gw"><b>${esc(w)}</b><span>${esc(m)}</span></div>`).join('');
+  const v = VARY[plain(it.en)];
+  const vary = v ? `<div class="gh">入れ替え例<span>${esc(v[0])}</span></div>` + v[1].map(([en, ja]) =>
+    `<div class="gv"><div class="gven">${fmt(en)}</div><div class="gvja">${esc(ja)}</div></div>`).join('') : '';
+  return `<div class="gloss"><div class="gh">単語</div>${words}${vary}</div>`;
+}
+const wordsBtn = it => it.t === 'w' ? '' : `<button class="wbtn" data-act="words">詳細 ▾</button>`;
+
 function card(it) {
   return `<div class="card t-${it.t}" data-k="${esc(it.en)}">
     <div class="ja">${it.t !== 's' ? `<span class="tag">${TAG[it.t]}</span>` : ''}${esc(it.ja)}</div>
     <div class="en">${fmt(it.en)}</div>
     <div class="ipa">/${esc(it.ipa)}/</div>
-    ${rankRow(it)}
+    <div class="foot">${rankRow(it)}${wordsBtn(it)}</div>
     <span class="play" aria-hidden="true">▶</span>
   </div>`;
 }
@@ -181,7 +208,7 @@ function practice() {
       : `<div class="hint" style="text-align:center">意味を考えてから、答えを見る</div>`);
   }
   view.innerHTML = `<div class="bar"><button class="back" data-act="end">‹ やめる</button><h2>${title}　${P.i + 1} / ${P.list.length}</h2></div>
-    <div class="pcard">${body}${rankRow(it)}</div>
+    <div class="pcard" data-k="${esc(it.en)}">${body}<div class="foot">${rankRow(it)}${P.shown ? wordsBtn(it) : ''}</div></div>
     ${P.shown
       ? `<div class="row"><button class="btn" data-act="prev">前へ</button><button class="btn primary" data-act="next">次へ</button></div>`
       : `<button class="btn primary" data-act="show">答えを見る</button>`}`;
@@ -249,7 +276,13 @@ view.addEventListener('click', e => {
   const actEl = e.target.closest('[data-act]');
   if (actEl) {
     const act = actEl.dataset.act;
-    if (act === 'jump') {
+    if (act === 'words') {
+      const box = actEl.closest('.card, .pcard');
+      const open = box.querySelector('.gloss');
+      if (open) open.remove();
+      else box.insertAdjacentHTML('beforeend', glossHTML(byKey.get(box.dataset.k)));
+      actEl.textContent = open ? '詳細 ▾' : '詳細 ▴';
+    } else if (act === 'jump') {
       const target = document.getElementById('g-' + actEl.dataset.id);
       if (target) window.scrollTo(0, target.getBoundingClientRect().top + window.scrollY - $('header').offsetHeight - 8);
     } else if (act === 'sort') {
@@ -283,7 +316,7 @@ view.addEventListener('click', e => {
     return;
   }
   const cardEl = e.target.closest('.card');
-  if (!cardEl) return;
+  if (!cardEl || e.target.closest('.gloss')) return;
   const it = byKey.get(cardEl.dataset.k);
   if (it) speak(it.en);
 });

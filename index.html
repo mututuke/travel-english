@@ -68,11 +68,25 @@ h3{font-size:15px;margin:22px 0 8px}
   background:var(--listen-soft);color:var(--listen)}
 .t-w .tag,.tag-w{background:var(--card-2);color:var(--sub)}
 .play{position:absolute;right:14px;top:12px;font-size:12px;color:var(--accent);opacity:.8}
-.rank{display:flex;align-items:center;margin-top:4px}
+.foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px}
+.rank{display:flex;align-items:center}
 .rank span{font-size:11px;color:var(--sub);margin-right:2px}
 .rank button{border:0;background:none;padding:4px 5px;font-size:19px;line-height:1;color:var(--star-off);cursor:pointer}
 .rank button.on{color:var(--star)}
-.pcard .rank{justify-content:center;margin-top:6px}
+.pcard .foot{justify-content:center;gap:16px;margin-top:6px}
+.wbtn{border:1px solid var(--line);background:var(--card-2);border-radius:999px;padding:4px 11px;font-size:12px;color:var(--sub);cursor:pointer;white-space:nowrap}
+.gloss{margin-top:8px;border-top:1px solid var(--line);padding-top:8px;cursor:default;text-align:left}
+.gh{font-size:11px;font-weight:700;color:var(--sub);letter-spacing:.05em;margin:10px 0 4px}
+.gh:first-child{margin-top:0}
+.gh span{margin-left:8px;font-size:13px;font-weight:500;color:var(--ink);letter-spacing:0}
+.gw{display:flex;gap:10px;padding:3px 0;font-size:13px;line-height:1.45}
+.gw b{flex:0 0 34%;color:var(--accent);font-weight:600}
+.gw span{flex:1;color:var(--ink)}
+.gv{padding:5px 0;border-top:1px dashed var(--line)}
+.gv:first-of-type{border-top:0}
+.gven{font-size:15px;line-height:1.4}
+.gven b{color:var(--star);font-weight:700}
+.gvja{font-size:12px;color:var(--sub);margin-top:1px}
 
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 4px}
 .chips button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 11px;font-size:13px;cursor:pointer}
@@ -119,6 +133,8 @@ h3{font-size:15px;margin:22px 0 8px}
 </nav>
 <script src="phrases.js"></script>
 <script src="grammar.js"></script>
+<script src="words.js"></script>
+<script src="vary.js"></script>
 <script src="app.js"></script>
 <script>
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
