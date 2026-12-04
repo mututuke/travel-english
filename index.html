@@ -148,7 +148,17 @@ h3{font-size:15px;margin:22px 0 8px}
 <script src="app.js"></script>
 <script>
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-  navigator.serviceWorker.register('sw.js');
+  // iPhone のホーム画面アプリは開き直しても前の画面の続きになることが多いので、表に戻るたびに更新を確かめる
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => {
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update(); });
+  });
+  // 新しい版が有効になったらその場で読み直す。聞き流しの途中は止めないよう読み直さない
+  let reloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (reloaded || (typeof F !== 'undefined' && F && F.playing)) return;
+    reloaded = true;
+    location.reload();
+  });
 }
 </script>
 </body>

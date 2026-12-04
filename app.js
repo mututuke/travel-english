@@ -400,7 +400,11 @@ function settings() {
     <h3>表示の見方</h3>
     <p class="note">英文の色は文型の役割（S 主語・V 動詞・O 目的語・C 補語・M 修飾語）。色のない文は主語や動詞を省いた短い言い方です。<u>下線</u>と<b style="color:var(--accent)">太字</b>は強く読む単語。<span class="tag">聞かれる</span>は相手に言われる文、<span class="tag tag-w">単語</span>は聞き取り用の単語です。</p>
     <p class="note">文の下の ★ で重要度（0〜5）をつけられます。最初はどの文も★1です。★1をもう一度押すと★0（消す候補）になり、練習と聞き流しに出なくなります。</p>
-    <p class="note">全${ALL.length}文 ・ 一度開けばネットなしで使えます</p>`;
+    <p class="note">全${ALL.length}文 ・ 一度開けばネットなしで使えます<span id="ver"></span></p>`;
+  if (window.caches) caches.keys().then(keys => {
+    const v = keys.filter(k => k.startsWith('tabi-eigo-')).map(k => k.slice(10)).join(' / ');
+    if (v && $('#ver')) $('#ver').textContent = ' ・ 版 ' + v;
+  });
 }
 
 // ---------- ルーティング ----------
