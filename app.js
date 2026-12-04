@@ -15,7 +15,7 @@ const ALL = [];
 SCENES.forEach(sc => sc.items.forEach(([t, ja, en, ipa]) => ALL.push({ t, ja, en, ipa, sc })));
 const byKey = new Map(ALL.map(it => [it.en, it]));
 
-// 重要度（1〜5、0=未設定）。旧バージョンのお気に入りは重要度3として引き継ぐ
+// 重要度（0〜5）。何もつけていない文は1、0は消す候補。旧バージョンのお気に入りは重要度3として引き継ぐ
 let ranks = JSON.parse(localStorage.getItem(RANK_KEY) || 'null');
 if (!ranks) {
   ranks = {};
@@ -55,9 +55,9 @@ if (Object.keys(MERGED).some(k => k in ranks)) {
   }
   localStorage.setItem(RANK_KEY, JSON.stringify(ranks));
 }
-const rankOf = it => ranks[it.en] || 0;
+const rankOf = it => ranks[it.en] ?? 1;
 function setRank(key, n) {
-  if (n) ranks[key] = n; else delete ranks[key];
+  if (n === 1) delete ranks[key]; else ranks[key] = n;
   localStorage.setItem(RANK_KEY, JSON.stringify(ranks));
 }
 // 並び替えは安定ソートなので、同じ重要度の中では元の順が保たれる
@@ -100,7 +100,7 @@ function rankRow(it) {
   const r = rankOf(it);
   let stars = '';
   for (let n = 1; n <= 5; n++) stars += `<button data-r="${n}" class="${n <= r ? 'on' : ''}" aria-label="重要度${n}">★</button>`;
-  return `<div class="rank" data-k="${esc(it.en)}"><span>重要度</span>${stars}</div>`;
+  return `<div class="rank${r ? '' : ' zero'}" data-k="${esc(it.en)}"><span>${r ? '重要度' : '★0'}</span>${stars}</div>`;
 }
 // 文を単語に分け、LEX の「ひとまとまり」（最長5語）を優先して意味を当てる
 function glossList(en) {
@@ -176,16 +176,33 @@ function scene(id) {
     + list.map(card).join('');
 }
 
+// ★1 は何もつけていない文なので一覧にはせず、数だけ出す
 function rankView() {
   let html = '';
-  for (let n = 5; n >= 1; n--) {
+  for (const n of [5, 4, 3, 2, 1, 0]) {
     const list = ALL.filter(it => rankOf(it) === n);
+    if (n === 1) { html += `<h3 class="rankhead">★<span>${list.length}文（何もつけていない文）</span></h3>`; continue; }
     if (!list.length) continue;
-    html += `<h3 class="rankhead">${'★'.repeat(n)}<span>${list.length}文</span></h3>`
+    html += `<h3 class="rankhead">${n ? '★'.repeat(n) : '★0 消す候補'}<span>${list.length}文</span>`
+      + `<button class="sortbtn" data-act="copy" data-n="${n}">コピー</button></h3>`
       + list.map(it => `<div class="from">${it.sc.icon} ${esc(it.sc.name)}</div>` + card(it)).join('');
   }
-  view.innerHTML = `<div class="bar"><h2>★ 重要度順</h2></div>` + (html
-    || `<div class="empty">まだありません。<br>文の下の ★ を押して、重要度（1〜5）をつけてください。<br>重要度の高い順にここに並びます。</div>`);
+  view.innerHTML = `<div class="bar"><h2>★ 重要度順</h2></div>`
+    + `<p class="note">最初はどの文も★1です。いらない文は★1をもう一度押して★0にし、「コピー」してチャットに貼ってください。</p>` + html;
+}
+// iOS の古い版では clipboard API が無いことがあるので、選択してコピーする方法も用意する
+function copyText(text) {
+  if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.setAttribute('readonly', '');
+  ta.style.cssText = 'position:fixed;top:0;opacity:0';
+  document.body.appendChild(ta);
+  ta.select();
+  ta.setSelectionRange(0, text.length);
+  const ok = document.execCommand('copy');
+  ta.remove();
+  return ok ? Promise.resolve() : Promise.reject();
 }
 
 // 練習
@@ -198,9 +215,10 @@ function shuffle(a) {
 function scopeList() {
   const scope = $('#pScope').value;
   lastScope = scope;
-  return scope.startsWith('all-') ? ALL.filter(it => modeOf(it.sc) === scope.slice(4))
+  const list = scope.startsWith('all-') ? ALL.filter(it => modeOf(it.sc) === scope.slice(4))
     : scope.startsWith('rank-') ? ALL.filter(it => rankOf(it) >= Number(scope.slice(5)))
     : ALL.filter(it => it.sc.id === scope);
+  return list.filter(it => rankOf(it) > 0);
 }
 function startPractice(pmode) {
   let list = scopeList();
@@ -308,7 +326,7 @@ function practice() {
       + SCENES.filter(sc => modeOf(sc) === m).map(sc => `<option value="${sc.id}">${sc.icon} ${esc(sc.name)}</option>`).join('')
       + `</optgroup>`;
     const rankOpts = `<optgroup label="★ 重要度">`
-      + [[5, '★5 だけ'], [4, '★4 以上'], [3, '★3 以上'], [1, '重要度をつけた文すべて']]
+      + [[5, '★5 だけ'], [4, '★4 以上'], [3, '★3 以上'], [2, '★2 以上']]
         .map(([n, label]) => `<option value="rank-${n}">${label}</option>`).join('') + `</optgroup>`;
     view.innerHTML = `<div class="bar"><h2>🎯 練習</h2></div>
       <label class="field"><span>練習する範囲</span><select id="pScope">${rankOpts}${group('travel')}${group('work')}</select></label>
@@ -366,7 +384,7 @@ function settings() {
     <p class="note">声が出ないときは、iPhoneの消音スイッチと音量を確認してください。</p>
     <h3>表示の見方</h3>
     <p class="note"><b style="color:var(--accent)">太字</b>は強く読む単語。<span class="tag">聞かれる</span>は相手に言われる文、<span class="tag tag-w">単語</span>は聞き取り用の単語です。</p>
-    <p class="note">文の下の ★ で重要度（1〜5）をつけられます。同じ ★ をもう一度押すと消えます。</p>
+    <p class="note">文の下の ★ で重要度（0〜5）をつけられます。最初はどの文も★1です。★1をもう一度押すと★0（消す候補）になり、練習と聞き流しに出なくなります。</p>
     <p class="note">全${ALL.length}文 ・ 一度開けばネットなしで使えます</p>`;
 }
 
@@ -400,7 +418,7 @@ view.addEventListener('click', e => {
   if (star) {
     const key = star.closest('.rank').dataset.k;
     const n = Number(star.dataset.r);
-    setRank(key, ranks[key] === n ? 0 : n);
+    setRank(key, n === 1 && rankOf(byKey.get(key)) === 1 ? 0 : n);
     if (location.hash === '#/rank' || location.hash === '#/fav') rankView();
     else refreshRank(key);
     return;
@@ -459,6 +477,12 @@ view.addEventListener('click', e => {
     } else if (act === 'end') {
       flowStop(); F = null;
       P = null; practice();
+    } else if (act === 'copy') {
+      const n = Number(actEl.dataset.n);
+      const lines = ALL.filter(it => rankOf(it) === n).map(it => `${plain(it.en)}（${it.ja}）`);
+      copyText(`★${n}\n` + lines.join('\n'))
+        .then(() => { actEl.textContent = 'コピーしました'; })
+        .catch(() => { actEl.textContent = 'コピーできませんでした'; });
     } else if (act === 'vtest') {
       speak('Nice to **meet** you.');
     }

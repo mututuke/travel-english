@@ -17,6 +17,7 @@ const SCENES = [
       ["s", "少々お待ちください", "Just a **moment**, please.", "dʒʌst ə ˈmoʊmənt, pliːz"],
       ["s", "わかりません", "I don't **understand**.", "aɪ doʊnt ˌʌndɚˈstænd"],
       ["s", "英語は少しだけ話せます", "I speak a **little** English.", "aɪ spiːk ə ˈlɪtəl ˈɪŋɡlɪʃ"],
+      ["s", "この発音で通じる？", "Is my pronunciation **okay**?", "ɪz maɪ prəˌnʌnsiˈeɪʃən oʊˈkeɪ"],
     ],
   },
   {
@@ -47,6 +48,9 @@ const SCENES = [
       ["s", "手荷物受取所はどこですか？", "Where is **baggage claim**?", "wɛr ɪz ˈbæɡɪdʒ kleɪm"],
       ["q", "パスポートを見せてください", "**Passport**, please.", "ˈpæspɔːrt, pliːz"],
       ["q", "荷物はいくつ預けますか？", "How many **bags** are you checking?", "haʊ ˈmɛni bæɡz ɑːr ju ˈtʃɛkɪŋ"],
+      ["q", "窓側と通路側、どちらにしますか？", "Window or **aisle**?", "ˈwɪndoʊ ɔːr aɪl"],
+      ["q", "パソコンを（カバンから）出してください", "Take your **laptop** out, please.", "teɪk jɚ ˈlæptɑːp aʊt, pliːz"],
+      ["q", "搭乗口は25番です", "Your gate is **twenty-five**.", "jɚ ɡeɪt ɪz ˌtwɛnti ˈfaɪv"],
     ],
   },
   {
@@ -58,6 +62,7 @@ const SCENES = [
       ["s", "水をもらえますか？", "Can I have some **water**?", "kən aɪ hæv səm ˈwɔːtɚ"],
       ["q", "チキンと魚、どちらにしますか？", "**Chicken** or **fish**?", "ˈtʃɪkɪn ɔːr fɪʃ"],
       ["q", "何か飲みますか？", "Anything to **drink**?", "ˈɛniθɪŋ tə drɪŋk"],
+      ["q", "シートベルトを締めてください", "Please fasten your **seatbelt**.", "pliːz ˈfæsən jɚ ˈsiːtbɛlt"],
     ],
   },
   {
@@ -74,6 +79,8 @@ const SCENES = [
       ["s", "同僚と一緒です", "I'm with my **coworkers**.", "aɪm wɪð maɪ ˈkoʊˌwɝːkɚz"],
       ["s", "帰りの航空券はあります", "I have a **return** ticket.", "aɪ hæv ə rɪˈtɝːn ˈtɪkɪt"],
       ["s", "申告するものはありません", "I have **nothing** to declare.", "aɪ hæv ˈnʌθɪŋ tə dɪˈklɛr"],
+      ["q", "初めての訪問ですか？", "Is this your first **visit**?", "ɪz ðɪs jɚ fɝːst ˈvɪzɪt"],
+      ["q", "帰りの航空券はありますか？", "Do you have a return **ticket**?", "də ju hæv ə rɪˈtɝːn ˈtɪkɪt"],
     ],
   },
   {
@@ -90,6 +97,8 @@ const SCENES = [
       ["s", "切符はどこで買えますか？", "Where can I buy a **ticket**?", "wɛr kən aɪ baɪ ə ˈtɪkɪt"],
       ["s", "この電車は空港に行きますか？", "Does this train go to the **airport**?", "dʌz ðɪs treɪn ɡoʊ tə ði ˈɛrpɔːrt"],
       ["s", "歩いて行けますか？", "Can I **walk** there?", "kən aɪ wɔːk ðɛr"],
+      ["q", "どちらまで？", "Where **to**?", "wɛr tuː"],
+      ["q", "どのターミナルですか？", "Which **terminal**?", "wɪtʃ ˈtɝːmɪnəl"],
     ],
   },
   {
@@ -106,6 +115,10 @@ const SCENES = [
       ["s", "タオルをもう少しもらえますか？", "Can I have more **towels**?", "kən aɪ hæv mɔːr ˈtaʊəlz"],
       ["s", "タクシーを呼んでもらえますか？", "Can you call a **taxi** for me?", "kən ju kɔːl ə ˈtæksi fɚ mi"],
       ["s", "チェックアウトをお願いします", "I'd like to **check out**.", "aɪd laɪk tə tʃɛk aʊt"],
+      ["q", "お名前をいただけますか？", "Can I have your **name**?", "kən aɪ hæv jɚ neɪm"],
+      ["q", "何泊ですか？", "How many **nights**?", "haʊ ˈmɛni naɪts"],
+      ["q", "朝食は7時からです", "Breakfast is from **seven**.", "ˈbrɛkfəst ɪz frəm ˈsɛvən"],
+      ["q", "チェックアウトは12時です", "Checkout is at **twelve**.", "ˈtʃɛkaʊt ɪz æt twɛlv"],
     ],
   },
   {
@@ -120,6 +133,7 @@ const SCENES = [
       ["s", "すぐ終わります", "It'll be **quick**.", "ˈɪtəl bi kwɪk"],
       ["s", "トイレはどこですか？", "Where is the **restroom**?", "wɛr ɪz ðə ˈrɛstruːm"],
       ["q", "バッジを見せてください", "Can I see your **badge**?", "kən aɪ siː jɚ bædʒ"],
+      ["q", "ここはスタッフ専用です", "This area is **staff only**.", "ðɪs ˈɛriə ɪz stæf ˈoʊnli"],
     ],
   },
   {
@@ -141,6 +155,10 @@ const SCENES = [
       ["s", "資料はありますか？", "Do you have a **brochure**?", "də ju hæv ə broʊˈʃʊr"],
       ["s", "すごいですね", "That's **amazing**.", "ðæts əˈmeɪzɪŋ"],
       ["s", "ありがとう、とても参考になりました", "Thanks, that was really **helpful**.", "θæŋks, ðæt wəz ˈrɪli ˈhɛlpfəl"],
+      ["q", "試してみますか？", "Would you like to **try** it?", "wʊd ju laɪk tə traɪ ɪt"],
+      ["q", "どちらの会社の方ですか？", "Which **company** are you with?", "wɪtʃ ˈkʌmpəni ɑːr ju wɪð"],
+      ["q", "来年発売予定です", "It'll be available **next year**.", "ˈɪtəl bi əˈveɪləbəl nɛkst jɪr"],
+      ["q", "何か質問はありますか？", "Do you have any **questions**?", "də ju hæv ˈɛni ˈkwɛstʃənz"],
     ],
   },
   {
@@ -175,6 +193,10 @@ const SCENES = [
       ["s", "おいしかったです", "It was **delicious**.", "ɪt wəz dɪˈlɪʃəs"],
       ["q", "店内ですか、持ち帰りですか？", "For **here** or **to go**?", "fɚ hɪr ɔːr tə ɡoʊ"],
       ["q", "他にご注文は？", "Anything **else**?", "ˈɛniθɪŋ ɛls"],
+      ["q", "何名様ですか？", "How many **people**?", "haʊ ˈmɛni ˈpiːpəl"],
+      ["q", "ご注文はお決まりですか？", "Are you ready to **order**?", "ɑːr ju ˈrɛdi tu ˈɔːrdɚ"],
+      ["q", "炭酸なしと炭酸入り、どちらにしますか？", "Still or **sparkling**?", "stɪl ɔːr ˈspɑːrklɪŋ"],
+      ["q", "お料理はいかがですか？", "How is **everything**?", "haʊ ɪz ˈɛvriθɪŋ"],
     ],
   },
   {
@@ -188,6 +210,10 @@ const SCENES = [
       ["s", "免税にできますか？", "Can I get a **tax refund**?", "kən aɪ ɡɛt ə ˈtæks ˌriːfʌnd"],
       ["s", "袋をもらえますか？", "Can I have a **bag**?", "kən aɪ hæv ə bæɡ"],
       ["q", "袋は要りますか？", "Do you need a **bag**?", "də ju niːd ə bæɡ"],
+      ["q", "何かお探しですか？", "Can I **help** you?", "kən aɪ hɛlp ju"],
+      ["q", "サイズは？", "What **size**?", "wʌt saɪz"],
+      ["q", "現金ですか、カードですか？", "**Cash** or card?", "kæʃ ɔːr kɑːrd"],
+      ["q", "レシートは要りますか？", "Would you like a **receipt**?", "wʊd ju laɪk ə rɪˈsiːt"],
     ],
   },
   {
@@ -202,6 +228,9 @@ const SCENES = [
       ["s", "写真を撮ってもらえますか？", "Can you take a **picture** of us?", "kən ju teɪk ə ˈpɪktʃɚ əv ʌs"],
       ["s", "このボタンを押すだけです", "Just press **this** button.", "dʒʌst prɛs ðɪs ˈbʌtən"],
       ["s", "この辺においしいお店はありますか？", "Any good **restaurants** around here?", "ˈɛni ɡʊd ˈrɛstərɑːnts əˈraʊnd hɪr"],
+      ["q", "まっすぐ行って、左に曲がってください", "Go straight and turn **left**.", "ɡoʊ streɪt ænd tɝːn lɛft"],
+      ["q", "歩いて10分くらいです", "It's about ten minutes on **foot**.", "ɪts əˈbaʊt tɛn ˈmɪnəts ɑːn fʊt"],
+      ["q", "予約はありますか？", "Do you have a **reservation**?", "də ju hæv ə ˌrɛzɚˈveɪʃən"],
     ],
   },
   {
@@ -216,6 +245,8 @@ const SCENES = [
       ["s", "体調が悪いです", "I don't feel **well**.", "aɪ doʊnt fiːl wɛl"],
       ["s", "頭が痛いです", "I have a **headache**.", "aɪ hæv ə ˈhɛdeɪk"],
       ["s", "薬局はどこですか？", "Where is a **pharmacy**?", "wɛr ɪz ə ˈfɑːrməsi"],
+      ["q", "大丈夫ですか？", "Are you **okay**?", "ɑːr ju oʊˈkeɪ"],
+      ["q", "何がありましたか？", "What **happened**?", "wʌt ˈhæpənd"],
     ],
   },
   {
@@ -231,6 +262,7 @@ const SCENES = [
       ["s", "25ユーロ", "Twenty-five **euros**.", "ˌtwɛnti faɪv ˈjʊroʊz"],
       ["s", "10時30分", "Ten **thirty**.", "tɛn ˈθɝːti"],
       ["s", "今何時ですか？", "What **time** is it?", "wʌt taɪm ɪz ɪt"],
+      ["q", "12ユーロ50セントです", "That's **twelve** fifty.", "ðæts twɛlv ˈfɪfti"],
     ],
   },
 
@@ -277,6 +309,8 @@ const SCENES = [
       ["s", "自分なら、もう少し暗くするかな", "I would make it a little **darker**.", "aɪ wʊd meɪk ɪt ə ˈlɪtəl ˈdɑːrkɚ"],
       ["s", "どう思う？", "What do you **think**?", "wʌt də ju θɪŋk"],
       ["s", "AとB、どっちがいいと思う？", "Which one do you **like**, A or B?", "wɪtʃ wʌn də ju laɪk, eɪ ɔːr biː"],
+      ["s", "ここを変えたい", "I wanna change **this** part.", "aɪ ˈwɑːnə tʃeɪndʒ ðɪs pɑːrt"],
+      ["s", "ここが薄すぎる", "This part is too **thin**.", "ðɪs pɑːrt ɪz tuː θɪn"],
     ],
   },
   {
@@ -291,6 +325,7 @@ const SCENES = [
       ["s", "いい仕事だね", "Nice **work**.", "naɪs wɝːk"],
       ["s", "ありがとう、すごく助かった", "Thanks, that **helps** a lot.", "θæŋks, ðæt hɛlps ə lɑːt"],
       ["s", "急がなくていいよ", "Take your **time**.", "teɪk jɚ taɪm"],
+      ["s", "前より良くなった", "It's **better** than before.", "ɪts ˈbɛtɚ ðæn bɪˈfɔːr"],
     ],
   },
   {
@@ -326,6 +361,7 @@ const SCENES = [
       ["s", "3つとも伝わった？", "Did you get all **three**?", "dɪd ju ɡɛt ɔːl θriː"],
       ["s", "1つ目は終わった？", "Did you finish the **first** one?", "dɪd ju ˈfɪnɪʃ ðə fɝːst wʌn"],
       ["q", "2つ目は何でしたっけ？", "What was the **second** one?", "wʌt wəz ðə ˈsɛkənd wʌn"],
+      ["s", "FBが5つあります", "I have five **comments**.", "aɪ hæv faɪv ˈkɑːmɛnts"],
     ],
   },
   {
@@ -364,31 +400,6 @@ const SCENES = [
       ["s", "その件はあとで話そう", "Let's talk about it **later**.", "lɛts tɔːk əˈbaʊt ɪt ˈleɪtɚ"],
       ["q", "ファイルを送りました", "I sent you a **file**.", "aɪ sɛnt ju ə faɪl"],
       ["q", "ちょっと話せますか？", "Can we **talk**?", "kən wi tɔːk"],
-    ],
-  },
-  {
-    id: "w-terms", mode: "work", icon: "🧩", name: "CG用語",
-    note: "指示の中で入れ替えて使う単語。",
-    items: [
-      ["w", "ヘアカード", "**hair** card", "ˈhɛr kɑːrd"],
-      ["w", "ライティング", "**lighting**", "ˈlaɪtɪŋ"],
-      ["w", "影", "**shadow**", "ˈʃædoʊ"],
-      ["w", "GI（グローバルイルミネーション）", "G**I**", "ˌdʒiː ˈaɪ"],
-      ["w", "テクスチャ", "**texture**", "ˈtɛkstʃɚ"],
-      ["w", "マテリアル", "ma**te**rial", "məˈtɪriəl"],
-      ["w", "スキンシェーダー", "**skin** shader", "skɪn ˈʃeɪdɚ"],
-      ["w", "ラフネス", "**rough**ness", "ˈrʌfnəs"],
-      ["w", "ノーマルマップ", "**normal** map", "ˈnɔːrməl mæp"],
-      ["w", "露出", "ex**po**sure", "ɪkˈspoʊʒɚ"],
-      ["w", "背景・環境", "en**vi**ronment", "ɪnˈvaɪrənmənt"],
-      ["w", "アンリアルエンジン", "Un**real** Engine", "ʌnˈriːəl ˈɛndʒɪn"],
-      ["w", "レンダリングする", "**ren**der", "ˈrɛndɚ"],
-      ["w", "ポリゴン数", "**pol**ygon count", "ˈpɑːliɡɑːn kaʊnt"],
-      ["w", "リグ", "**rig**", "rɪɡ"],
-      ["w", "参考資料", "**ref**erence", "ˈrɛfərəns"],
-      ["w", "締め切り", "**dead**line", "ˈdɛdlaɪn"],
-      ["w", "アバター", "**av**atar", "ˈævətɑːr"],
-      ["w", "バーチャル", "**vir**tual", "ˈvɝːtʃuəl"],
     ],
   },
 ];
