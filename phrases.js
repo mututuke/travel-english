@@ -358,7 +358,6 @@ const SCENES = [
       ["s", "順番にやってもらえる？", "Can you do them in **order**?", "kən ju duː ðɛm ɪn ˈɔːrdɚ"],
       ["s", "チャットにリストで送るね", "I'll send you a **list** on chat.", "aɪl sɛnd ju ə lɪst ɑːn tʃæt"],
       ["s", "1番の話に戻るけど", "Back to number **one**.", "bæk tə ˈnʌmbɚ wʌn"],
-      ["s", "3つとも伝わった？", "Did you get all **three**?", "dɪd ju ɡɛt ɔːl θriː"],
       ["s", "1つ目は終わった？", "Did you finish the **first** one?", "dɪd ju ˈfɪnɪʃ ðə fɝːst wʌn"],
       ["q", "2つ目は何でしたっけ？", "What was the **second** one?", "wʌt wəz ðə ˈsɛkənd wʌn"],
       ["s", "FBが5つあります", "I have five **comments**.", "aɪ hæv faɪv ˈkɑːmɛnts"],

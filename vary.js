@@ -231,7 +231,6 @@ const VARY = {
   "Can you do them in order?": ["Can you do ＿?", [["Can you do **number one first**?", "1番を先にやってもらえる？"], ["Can you do **them all today**?", "全部今日やれる？"], ["Can you do **the easy ones first**?", "簡単なものから先にやってもらえる？"]]],
   "I'll send you a list on chat.": ["I'll send you ＿ on chat.", [["I'll send you **the points** on chat.", "要点をチャットで送るね"], ["I'll send you a list **by email**.", "リストをメールで送るね"], ["I'll **write** a list on chat.", "チャットにリストを書くね"]]],
   "Back to number one.": ["Back to ＿.", [["Back to number **three**.", "3番の話に戻るけど"], ["Back to **the first point**.", "最初の話に戻るけど"], ["Back to **work**.", "仕事に戻ろう"]]],
-  "Did you get all three?": ["Did you get ＿?", [["Did you get **everything**?", "全部伝わった？"], ["Did you get **all of it**?", "全部わかった？"], ["Did you get **number two**?", "2番はわかった？"]]],
   "Did you finish the first one?": ["Did you finish ＿?", [["Did you finish the **second** one?", "2つ目は終わった？"], ["Did you finish **all of them**?", "全部終わった？"], ["Did you finish **number three**?", "3番は終わった？"]]],
   "What was the second one?": ["What was ＿?", [["What was the **first** one?", "1つ目は何でしたっけ？"], ["What was the **last** one?", "最後のは何でしたっけ？"], ["What was **number three**?", "3番は何でしたっけ？"]]],
 

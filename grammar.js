@@ -1,23 +1,39 @@
 // [用語, 別名・英語名, 意味, 例文（**〜** が該当部分）, 例文の補足]
 const GRAMMAR = [
   {
-    id: "parts", name: "文の部品（S・V・O・C・M）",
+    id: "parts", name: "文の部品（S・V・O・C・M）", legend: true,
     items: [
-      ["S 主語", "Subject", "「〜は・〜が」にあたる。動作をする人や物", "**I** like this.", "私はこれが好き"],
-      ["V 動詞", "Verb", "「〜する・〜だ」にあたる部分", "I **like** this.", "好き"],
-      ["O 目的語", "Object", "動詞の相手。「〜を・〜に」にあたる", "I like **this**.", "これを"],
-      ["C 補語", "Complement", "S や O が「何か・どんな状態か」を説明する。S＝C、O＝C の関係", "It's **dark**.", "それ＝暗い"],
-      ["M 修飾語", "Modifier", "付け足しの飾り（時・場所など）。なくても文は成り立つ", "I'm gonna do it **next week**.", "来週"],
+      ["S 主語", "Subject", "「〜は・〜が」にあたる。動作をする人や物", "{S|I} {V|like} {O|this}.", "私は（S）"],
+      ["V 動詞", "Verb", "「〜する・〜だ」にあたる部分", "{S|I} {V|like} {O|this}.", "好き（V）"],
+      ["O 目的語", "Object", "動詞の相手。「〜を・〜に」にあたる", "{S|I} {V|like} {O|this}.", "これを（O）"],
+      ["C 補語", "Complement", "S や O が「何か・どんな状態か」を説明する。S＝C、O＝C の関係", "{S|It}{V|'s} {C|dark}.", "それ＝暗い"],
+      ["M 修飾語", "Modifier", "付け足しの飾り（時・場所など）。なくても文は成り立つ", "{S|I}{V|'m gonna do} {O|it} {M|next week}.", "来週（M）は飾り"],
     ],
   },
   {
-    id: "patterns", name: "5文型",
+    id: "patterns", name: "5文型", legend: true,
     items: [
-      ["第1文型 SV", "", "主語＋動詞だけで完結する", "It **works**.", "S=It / V=works（うまくいく）"],
-      ["第2文型 SVC", "", "S＝C の関係。be動詞、look、feel など", "It **looks good**.", "S=It / V=looks / C=good（いい感じ）"],
-      ["第3文型 SVO", "", "「SがOを〜する」。一番よく使う形", "I **need a bag**.", "S=I / V=need / O=a bag"],
-      ["第4文型 SVOO", "", "「SがO1にO2を〜する」。give、send、show など", "I'll **send you the file**.", "O1=you / O2=the file（あなたにファイルを送る）"],
-      ["第5文型 SVOC", "", "O＝C の関係。make、keep、let など", "Can you **make it brighter**?", "O=it / C=brighter（それを明るくして）"],
+      ["第1文型 SV", "", "主語＋動詞だけで完結する", "{S|It} {V|works}.", "うまくいく"],
+      ["第2文型 SVC", "", "S＝C の関係。be動詞、look、feel など", "{S|It} {V|looks} {C|good}.", "It ＝ good（いい感じ）"],
+      ["第3文型 SVO", "", "「SがOを〜する」。一番よく使う形", "{S|I} {V|need} {O|a bag}.", "袋が必要"],
+      ["第4文型 SVOO", "", "「SがO1にO2を〜する」。give、send、show など", "{S|I}{V|'ll send} {O|you} {O|the file}.", "あなたに（O1）ファイルを（O2）送る"],
+      ["第5文型 SVOC", "", "O＝C の関係。make、keep、let など", "{V|Can} {S|you} {V|make} {O|it} {C|brighter}?", "it ＝ brighter（それを明るくして）"],
+      ["M がつくと", "", "どの文型にも M（時・場所・程度）を足せる。文型は変わらない", "{S|I}{V|'ll send} {O|it} {M|on chat} {M|later}.", "あとで・チャットで（M）"],
+    ],
+  },
+  {
+    id: "svoc", name: "第5文型（SVOC）をくわしく", legend: true,
+    items: [
+      ["見分け方", "", "O と C の間に「O が C だ」「O が C する」が成り立てば第5文型", "{S|You} {V|make} {O|it} {C|brighter}.", "it が brighter になる"],
+      ["make O C", "", "O を C にする", "{V|Can} {S|you} {V|make} {O|it} {M|a little} {C|brighter}?", "it が明るくなる。a little は C の飾り（M）"],
+      ["make O C（人）", "", "O を C の気持ちにさせる", "{S|That} {V|makes} {O|me} {C|happy}.", "me が happy になる"],
+      ["keep O C", "", "O を C のままにしておく", "{V|Keep} {O|it} {C|simple}.", "命令文なので S（you）は省略。it が simple のまま"],
+      ["leave O C", "", "O を C の状態で放っておく", "{V|Leave} {O|it} {C|as it is}.", "it が今のまま（as it is）"],
+      ["let O 動詞", "", "O に〜させてあげる。C に動詞の原形が入る", "{V|Let} {O|me} {C|check}.", "me が check する（確認させて）"],
+      ["let O 動詞", "", "C の後ろに M が続くこともある", "{V|Let} {O|me} {C|know} {M|when it's done}.", "me が know する（終わったら教えて）"],
+      ["have O 動詞", "", "O に〜してもらう。C に動詞の原形が入る", "{S|I}{V|'ll have} {O|him} {C|fix it}.", "him が fix it する。C の中の it もまとめて C"],
+      ["get O 過去分詞", "", "O を〜された状態にする", "{V|Can} {S|you} {V|get} {O|it} {C|done} {M|by Friday}?", "it が done（終わった状態）になる"],
+      ["第4文型との違い", "", "O と次の語が「＝」にならなければ第4文型（O が2つ）", "{S|I}{V|'ll make} {O|you} {O|a list}.", "you ≠ a list。あなたに（O1）リストを（O2）作る"],
     ],
   },
   {

@@ -363,16 +363,21 @@ function practice() {
       : `<button class="btn primary" data-act="show">答えを見る</button>`}`;
 }
 
+// 文型の例文は {S|I} のように役割を書き、役割ごとに色を付ける
+const SV_RE = /\{([SVOCM])\|([^}]+)\}/g;
+const svo = ex => esc(ex).replace(SV_RE, (_, r, t) => `<span class="sv sv-${r}">${t}<i>${r}</i></span>`);
+const SV_LEGEND = `<p class="svleg">${[['S', '主語'], ['V', '動詞'], ['O', '目的語'], ['C', '補語'], ['M', '修飾語']]
+  .map(([r, n]) => `<span class="sv sv-${r}">${r}<small>${n}</small></span>`).join('')}</p>`;
 function grammarView() {
   const q = qInput.value.trim().toLowerCase();
-  const hit = it => !q || it.join(' ').replace(/\*\*/g, '').toLowerCase().includes(q);
+  const hit = it => !q || it.join(' ').replace(/\*\*/g, '').replace(SV_RE, '$2').toLowerCase().includes(q);
   const secs = GRAMMAR.map(sec => ({ ...sec, items: sec.items.filter(hit) })).filter(sec => sec.items.length);
   const chips = q ? '' : `<div class="chips">${GRAMMAR.map(sec => `<button data-act="jump" data-id="${sec.id}">${esc(sec.name)}</button>`).join('')}</div>`;
   view.innerHTML = `<div class="bar"><h2>📖 文法用語</h2></div>` + chips + (secs.length
-    ? secs.map(sec => `<h3 id="g-${sec.id}">${esc(sec.name)}</h3>` + sec.items.map(([term, alias, mean, ex, exJa]) =>
+    ? secs.map(sec => `<h3 id="g-${sec.id}">${esc(sec.name)}</h3>` + (sec.legend ? SV_LEGEND : '') + sec.items.map(([term, alias, mean, ex, exJa]) =>
       `<div class="gcard"><div class="gterm">${esc(term)}${alias ? `<span>${esc(alias)}</span>` : ''}</div>
         <div class="gmean">${esc(mean)}</div>
-        <div class="gex"><span class="en">${fmt(ex)}</span>${exJa ? `<small>${esc(exJa)}</small>` : ''}</div></div>`).join('')).join('')
+        <div class="gex"><span class="en">${ex.includes('{') ? svo(ex) : fmt(ex)}</span>${exJa ? `<small>${esc(exJa)}</small>` : ''}</div></div>`).join('')).join('')
     : `<div class="empty">見つかりませんでした</div>`);
 }
 

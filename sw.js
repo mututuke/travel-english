@@ -1,5 +1,5 @@
 // 文を追加・修正したら VERSION を上げる（上げないと iPhone に古い内容が残る）
-const VERSION = 'v7';
+const VERSION = 'v8';
 const CACHE = 'tabi-eigo-' + VERSION;
 // audio-list.js は make-audio.js が音声と一緒に書き出す（AUDIO_FILES を定義）
 importScripts('audio-list.js');
