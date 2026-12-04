@@ -66,6 +66,19 @@ const byRank = list => list.slice().sort((a, b) => rankOf(b) - rankOf(a));
 const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const fmt = en => esc(en).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
 const plain = en => en.replace(/\*\*/g, '');
+// 文型の印は {S|I} のように役割を書き、役割ごとに色を付ける（例文は svo.js、文法タブは grammar.js）
+const SV_RE = /\{([SVOCM])\|([^}]+)\}/g;
+const svo = ex => esc(ex).replace(SV_RE, (_, r, t) => `<span class="sv sv-${r}">${t}<i>${r}</i></span>`)
+  .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+const SVO_MAP = new Map(SVO.map(t => {
+  const i = t.indexOf('|'), body = t.slice(i + 1);
+  return [body.replace(SV_RE, '$2'), { kind: t.slice(0, i), body }];
+}));
+const enHTML = en => { const v = SVO_MAP.get(en); return v ? svo(v.body) : fmt(en); };
+const kindTag = en => {
+  const v = SVO_MAP.get(en);
+  return v ? `<span class="bk">${v.kind.split('+').map(n => '第' + n).join('＋')}文型</span>` : '';
+};
 
 // ---------- 音声 ----------
 // 録音済みの音声ファイルを優先し、無いときだけ端末の読み上げを使う
@@ -132,8 +145,8 @@ const wordsBtn = it => it.t === 'w' ? '' : `<button class="wbtn" data-act="words
 function card(it) {
   return `<div class="card t-${it.t}" data-k="${esc(it.en)}">
     <div class="ja">${it.t !== 's' ? `<span class="tag">${TAG[it.t]}</span>` : ''}${esc(it.ja)}</div>
-    <div class="en">${fmt(it.en)}</div>
-    <div class="ipa">/${esc(it.ipa)}/</div>
+    <div class="en">${enHTML(it.en)}</div>
+    <div class="ipa">/${esc(it.ipa)}/${kindTag(it.en)}</div>
     <div class="foot">${rankRow(it)}${wordsBtn(it)}</div>
     <span class="play" aria-hidden="true">▶</span>
   </div>`;
@@ -172,7 +185,7 @@ function scene(id) {
   let list = ALL.filter(it => it.sc === sc);
   if (sortByRank) list = byRank(list);
   view.innerHTML = `<div class="bar"><a href="#/" class="back">‹ 戻る</a><h2>${sc.icon} ${esc(sc.name)}</h2>${sortButton()}</div>`
-    + (sc.note ? `<p class="note">${esc(sc.note)}</p>` : '')
+    + (sc.note ? `<p class="note">${esc(sc.note)}</p>` : '') + SV_LEGEND
     + list.map(card).join('');
 }
 
@@ -310,7 +323,7 @@ function flowView() {
   const seg = (act, opts, cur) => `<div class="seg">${opts.map(([v, label]) =>
     `<button class="${String(v) === String(cur) ? 'on' : ''}" data-act="${act}" data-v="${v}">${label}</button>`).join('')}</div>`;
   view.innerHTML = `<div class="bar"><button class="back" data-act="end">‹ やめる</button><h2>聞き流し　${F.i + 1} / ${F.list.length}</h2></div>
-    <div class="pcard"><div class="pja">${esc(it.ja)}</div><div class="pen">${fmt(it.en)}</div><div class="pipa">/${esc(it.ipa)}/</div></div>
+    <div class="pcard"><div class="pja">${esc(it.ja)}</div><div class="pen">${enHTML(it.en)}</div><div class="pipa">/${esc(it.ipa)}/${kindTag(it.en)}</div></div>
     <div class="row"><button class="btn" data-act="fprev">⏮ 前</button>
       <button class="btn primary" data-act="fplay">${F.playing ? '⏸ 止める' : '▶ 再生'}</button>
       <button class="btn" data-act="fnext">次 ⏭</button></div>
@@ -349,11 +362,11 @@ function practice() {
   let body;
   if (P.mode === 'say') {
     body = `<div class="pja">${esc(it.ja)}</div>` + (P.shown
-      ? `<div class="pen">${fmt(it.en)}</div><div class="pipa">/${esc(it.ipa)}/</div>`
+      ? `<div class="pen">${enHTML(it.en)}</div><div class="pipa">/${esc(it.ipa)}/${kindTag(it.en)}</div>`
       : `<div class="hint">英語で言ってから、答えを見る</div>`);
   } else {
     body = `<button class="bigplay" data-act="replay" aria-label="もう一度聞く">▶</button>` + (P.shown
-      ? `<div class="pen">${fmt(it.en)}</div><div class="pipa">/${esc(it.ipa)}/</div><div class="psub">${esc(it.ja)}</div>`
+      ? `<div class="pen">${enHTML(it.en)}</div><div class="pipa">/${esc(it.ipa)}/${kindTag(it.en)}</div><div class="psub">${esc(it.ja)}</div>`
       : `<div class="hint" style="text-align:center">意味を考えてから、答えを見る</div>`);
   }
   view.innerHTML = `<div class="bar"><button class="back" data-act="end">‹ やめる</button><h2>${title}　${P.i + 1} / ${P.list.length}</h2></div>
@@ -363,9 +376,6 @@ function practice() {
       : `<button class="btn primary" data-act="show">答えを見る</button>`}`;
 }
 
-// 文型の例文は {S|I} のように役割を書き、役割ごとに色を付ける
-const SV_RE = /\{([SVOCM])\|([^}]+)\}/g;
-const svo = ex => esc(ex).replace(SV_RE, (_, r, t) => `<span class="sv sv-${r}">${t}<i>${r}</i></span>`);
 const SV_LEGEND = `<p class="svleg">${[['S', '主語'], ['V', '動詞'], ['O', '目的語'], ['C', '補語'], ['M', '修飾語']]
   .map(([r, n]) => `<span class="sv sv-${r}">${r}<small>${n}</small></span>`).join('')}</p>`;
 function grammarView() {
@@ -388,7 +398,7 @@ function settings() {
     <button class="btn" data-act="vtest">▶ 試しに聞く</button>
     <p class="note">声が出ないときは、iPhoneの消音スイッチと音量を確認してください。</p>
     <h3>表示の見方</h3>
-    <p class="note"><b style="color:var(--accent)">太字</b>は強く読む単語。<span class="tag">聞かれる</span>は相手に言われる文、<span class="tag tag-w">単語</span>は聞き取り用の単語です。</p>
+    <p class="note">英文の色は文型の役割（S 主語・V 動詞・O 目的語・C 補語・M 修飾語）。色のない文は主語や動詞を省いた短い言い方です。<u>下線</u>と<b style="color:var(--accent)">太字</b>は強く読む単語。<span class="tag">聞かれる</span>は相手に言われる文、<span class="tag tag-w">単語</span>は聞き取り用の単語です。</p>
     <p class="note">文の下の ★ で重要度（0〜5）をつけられます。最初はどの文も★1です。★1をもう一度押すと★0（消す候補）になり、練習と聞き流しに出なくなります。</p>
     <p class="note">全${ALL.length}文 ・ 一度開けばネットなしで使えます</p>`;
 }
