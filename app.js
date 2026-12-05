@@ -6,7 +6,14 @@ const RANK_KEY = 'rank-v1';
 const MODE_KEY = 'mode-v1';
 const SORT_KEY = 'sort-v1';
 const TAG = { q: '聞かれる', w: '単語' };
-const MODES = { travel: '✈️ 旅行', work: '💼 仕事' };
+const MODES = { travel: '旅行', work: '仕事' };
+const IC = {
+  play: '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z"/></svg>',
+  star: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-2.9-5.6 2.9 1.1-6.2L3 9.6l6.2-.9z"/></svg>',
+  back: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
+  chev: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>',
+};
+const WAVE = '<span class="wave"><i></i><i></i><i></i><i></i></span>';
 const modeOf = sc => sc.mode || 'travel';
 let mode = localStorage.getItem(MODE_KEY) === 'work' ? 'work' : 'travel';
 let sortByRank = localStorage.getItem(SORT_KEY) === '1';
@@ -91,6 +98,9 @@ function audioName(en) {
 }
 const player = new Audio();
 const synth = window.speechSynthesis;
+function markPlaying(key) {
+  document.querySelectorAll('.card').forEach(c => c.classList.toggle('playing', c.dataset.k === key));
+}
 function ttsSpeak(en, done) {
   if (!synth) { if (done) done(); return; }
   synth.cancel();
@@ -102,17 +112,19 @@ function ttsSpeak(en, done) {
 function speak(en) {
   if (synth) synth.cancel();
   player.pause();
-  player.onended = null;
-  player.onerror = () => ttsSpeak(en);
+  markPlaying(en);
+  const done = () => markPlaying(null);
+  player.onended = done;
+  player.onerror = () => ttsSpeak(en, done);
   player.src = 'audio/' + audioName(en) + '.mp3';
-  player.play().catch(e => { if (e.name !== 'AbortError') ttsSpeak(en); });
+  player.play().catch(e => { if (e.name !== 'AbortError') ttsSpeak(en, done); });
 }
 
 // ---------- 表示部品 ----------
 function rankRow(it) {
   const r = rankOf(it);
   let stars = '';
-  for (let n = 1; n <= 5; n++) stars += `<button data-r="${n}" class="${n <= r ? 'on' : ''}" aria-label="重要度${n}">★</button>`;
+  for (let n = 1; n <= 5; n++) stars += `<button data-r="${n}" class="${n <= r ? 'on' : ''}" aria-label="重要度${n}">${IC.star}</button>`;
   return `<div class="rank${r ? '' : ' zero'}" data-k="${esc(it.en)}"><span>${r ? '重要度' : '★0'}</span>${stars}</div>`;
 }
 // 文を単語に分け、LEX の「ひとまとまり」（最長5語）を優先して意味を当てる
@@ -148,9 +160,10 @@ function card(it) {
     <div class="en">${enHTML(it.en)}</div>
     <div class="ipa">/${esc(it.ipa)}/${kindTag(it.en)}</div>
     <div class="foot">${rankRow(it)}${wordsBtn(it)}</div>
-    <span class="play" aria-hidden="true">▶</span>
+    <span class="play" aria-hidden="true">${IC.play}${WAVE}</span>
   </div>`;
 }
+const sceneNo = sc => String(SCENES.filter(s => modeOf(s) === modeOf(sc)).indexOf(sc) + 1).padStart(2, '0');
 function refreshRank(key) {
   const it = byKey.get(key);
   document.querySelectorAll('.rank').forEach(row => {
@@ -158,7 +171,7 @@ function refreshRank(key) {
   });
 }
 const sortButton = () =>
-  `<button class="sortbtn" data-act="sort">${sortByRank ? '★ 重要度順' : '↕ 元の順'}</button>`;
+  `<button class="sortbtn" data-act="sort">${sortByRank ? '重要度順' : '元の順'}</button>`;
 
 // ---------- 画面 ----------
 function home() {
@@ -168,14 +181,14 @@ function home() {
     if (sortByRank) r = byRank(r);
     view.innerHTML = r.length
       ? `<div class="bar"><p class="note" style="flex:1;margin:0">${r.length}件</p>${sortButton()}</div>`
-        + r.map(it => `<div class="from">${it.sc.icon} ${esc(it.sc.name)}</div>` + card(it)).join('')
+        + r.map(it => `<div class="from">${esc(it.sc.name)}</div>` + card(it)).join('')
       : `<div class="empty">見つかりませんでした</div>`;
     return;
   }
   const seg = Object.entries(MODES).map(([k, label]) =>
     `<button class="${k === mode ? 'on' : ''}" data-act="mode" data-m="${k}">${label}</button>`).join('');
-  view.innerHTML = `<div class="seg">${seg}</div><div class="grid">${SCENES.filter(sc => modeOf(sc) === mode).map(sc =>
-    `<a class="scene" href="#/s/${sc.id}"><span class="ic">${sc.icon}</span><span class="nm">${esc(sc.name)}</span><span class="ct">${sc.items.length}文</span></a>`
+  view.innerHTML = `<div class="seg">${seg}</div><div class="slist">${SCENES.filter(sc => modeOf(sc) === mode).map(sc =>
+    `<a class="srow" href="#/s/${sc.id}"><span class="no">${sceneNo(sc)}</span><span class="nm">${esc(sc.name)}</span><span class="ct">${sc.items.length}文</span>${IC.chev}</a>`
   ).join('')}</div>`;
 }
 
@@ -184,7 +197,8 @@ function scene(id) {
   if (!sc) { location.hash = '#/'; return; }
   let list = ALL.filter(it => it.sc === sc);
   if (sortByRank) list = byRank(list);
-  view.innerHTML = `<div class="bar"><a href="#/" class="back">‹ 戻る</a><h2>${sc.icon} ${esc(sc.name)}</h2>${sortButton()}</div>`
+  view.innerHTML = `<div class="bar"><a href="#/" class="back">${IC.back}戻る</a><span style="flex:1"></span>${sortButton()}</div>`
+    + `<div class="bar"><h2><span class="no">${sceneNo(sc)}</span>${esc(sc.name)}</h2></div>`
     + (sc.note ? `<p class="note">${esc(sc.note)}</p>` : '') + SV_LEGEND
     + list.map(card).join('');
 }
@@ -198,9 +212,9 @@ function rankView() {
     if (!list.length) continue;
     html += `<h3 class="rankhead">${n ? '★'.repeat(n) : '★0 消す候補'}<span>${list.length}文</span>`
       + `<button class="sortbtn" data-act="copy" data-n="${n}">コピー</button></h3>`
-      + list.map(it => `<div class="from">${it.sc.icon} ${esc(it.sc.name)}</div>` + card(it)).join('');
+      + list.map(it => `<div class="from">${esc(it.sc.name)}</div>` + card(it)).join('');
   }
-  view.innerHTML = `<div class="bar"><h2>★ 重要度順</h2></div>`
+  view.innerHTML = `<div class="bar"><h2>重要度</h2></div>`
     + `<p class="note">最初はどの文も★1です。いらない文は★1をもう一度押して★0にし、「コピー」してチャットに貼ってください。</p>` + html;
 }
 // iOS の古い版では clipboard API が無いことがあるので、選択してコピーする方法も用意する
@@ -322,11 +336,14 @@ function flowView() {
   const it = F.list[F.i];
   const seg = (act, opts, cur) => `<div class="seg">${opts.map(([v, label]) =>
     `<button class="${String(v) === String(cur) ? 'on' : ''}" data-act="${act}" data-v="${v}">${label}</button>`).join('')}</div>`;
-  view.innerHTML = `<div class="bar"><button class="back" data-act="end">‹ やめる</button><h2>聞き流し　${F.i + 1} / ${F.list.length}</h2></div>
-    <div class="pcard"><div class="pja">${esc(it.ja)}</div><div class="pen">${enHTML(it.en)}</div><div class="pipa">/${esc(it.ipa)}/${kindTag(it.en)}</div></div>
-    <div class="row"><button class="btn" data-act="fprev">⏮ 前</button>
-      <button class="btn primary" data-act="fplay">${F.playing ? '⏸ 止める' : '▶ 再生'}</button>
-      <button class="btn" data-act="fnext">次 ⏭</button></div>
+  // 同じ文のまま描き直すとき（順番の切り替えなど）は動かさない
+  const moved = F.shownI !== F.i;
+  F.shownI = F.i;
+  view.innerHTML = `<div class="bar"><button class="back" data-act="end">${IC.back}やめる</button><h2 style="text-align:right;font-size:15px;color:var(--sub);font-weight:500">聞き流し　${F.i + 1} / ${F.list.length}</h2></div>
+    <div class="pcard${moved ? ' enter-next' : ''}">${F.playing ? WAVE.replace('wave', 'wave big') : ''}<div class="pja">${esc(it.ja)}</div><div class="pen">${enHTML(it.en)}</div><div class="pipa">/${esc(it.ipa)}/${kindTag(it.en)}</div></div>
+    <div class="row"><button class="btn" data-act="fprev">前へ</button>
+      <button class="btn primary" data-act="fplay">${F.playing ? '止める' : '再生'}</button>
+      <button class="btn" data-act="fnext">次へ</button></div>
     <div class="field"><span>順番</span>${seg('forder', Object.entries(ORDERS), flowOpt.order)}</div>
     <div class="field"><span>英語をくり返す回数</span>${seg('freps', [[1, '1回'], [2, '2回'], [3, '3回']], flowOpt.reps)}</div>
     <p class="note">最後まで行くと最初に戻って続きます。画面はつけたままにしてください（自動で暗くならないようにしています）。日本語は端末の読み上げ音声です。</p>`;
@@ -336,12 +353,12 @@ function practice() {
   if (F) { flowView(); return; }
   if (!P) {
     const group = m => `<optgroup label="${MODES[m]}"><option value="all-${m}">${MODES[m]}：すべて</option>`
-      + SCENES.filter(sc => modeOf(sc) === m).map(sc => `<option value="${sc.id}">${sc.icon} ${esc(sc.name)}</option>`).join('')
+      + SCENES.filter(sc => modeOf(sc) === m).map(sc => `<option value="${sc.id}">${sceneNo(sc)}　${esc(sc.name)}</option>`).join('')
       + `</optgroup>`;
     const rankOpts = `<optgroup label="★ 重要度">`
       + [[5, '★5 だけ'], [4, '★4 以上'], [3, '★3 以上'], [2, '★2 以上']]
         .map(([n, label]) => `<option value="rank-${n}">${label}</option>`).join('') + `</optgroup>`;
-    view.innerHTML = `<div class="bar"><h2>🎯 練習</h2></div>
+    view.innerHTML = `<div class="bar"><h2>練習</h2></div>
       <label class="field"><span>練習する範囲</span><select id="pScope">${rankOpts}${group('travel')}${group('work')}</select></label>
       <button class="btn primary" data-act="say">言う練習<small>日本語を見て、英語を声に出す</small></button>
       <button class="btn" data-act="listen">聞く練習<small>英語を聞いて、意味を考える</small></button>
@@ -365,12 +382,12 @@ function practice() {
       ? `<div class="pen">${enHTML(it.en)}</div><div class="pipa">/${esc(it.ipa)}/${kindTag(it.en)}</div>`
       : `<div class="hint">英語で言ってから、答えを見る</div>`);
   } else {
-    body = `<button class="bigplay" data-act="replay" aria-label="もう一度聞く">▶</button>` + (P.shown
+    body = `<button class="bigplay" data-act="replay" aria-label="もう一度聞く">${IC.play}</button>` + (P.shown
       ? `<div class="pen">${enHTML(it.en)}</div><div class="pipa">/${esc(it.ipa)}/${kindTag(it.en)}</div><div class="psub">${esc(it.ja)}</div>`
       : `<div class="hint" style="text-align:center">意味を考えてから、答えを見る</div>`);
   }
-  view.innerHTML = `<div class="bar"><button class="back" data-act="end">‹ やめる</button><h2>${title}　${P.i + 1} / ${P.list.length}</h2></div>
-    <div class="pcard" data-k="${esc(it.en)}">${body}<div class="foot">${rankRow(it)}${P.shown ? wordsBtn(it) : ''}</div></div>
+  view.innerHTML = `<div class="bar"><button class="back" data-act="end">${IC.back}やめる</button><h2 style="text-align:right;font-size:15px;color:var(--sub);font-weight:500">${title}　${P.i + 1} / ${P.list.length}</h2></div>
+    <div class="pcard${P.shown ? ' reveal' : ''}" data-k="${esc(it.en)}">${body}<div class="foot">${rankRow(it)}${P.shown ? wordsBtn(it) : ''}</div></div>
     ${P.shown
       ? `<div class="row"><button class="btn" data-act="prev">前へ</button><button class="btn primary" data-act="next">次へ</button></div>`
       : `<button class="btn primary" data-act="show">答えを見る</button>`}`;
@@ -383,7 +400,7 @@ function grammarView() {
   const hit = it => !q || it.join(' ').replace(/\*\*/g, '').replace(SV_RE, '$2').toLowerCase().includes(q);
   const secs = GRAMMAR.map(sec => ({ ...sec, items: sec.items.filter(hit) })).filter(sec => sec.items.length);
   const chips = q ? '' : `<div class="chips">${GRAMMAR.map(sec => `<button data-act="jump" data-id="${sec.id}">${esc(sec.name)}</button>`).join('')}</div>`;
-  view.innerHTML = `<div class="bar"><h2>📖 文法用語</h2></div>` + chips + (secs.length
+  view.innerHTML = `<div class="bar"><h2>文法用語</h2></div>` + chips + (secs.length
     ? secs.map(sec => `<h3 id="g-${sec.id}">${esc(sec.name)}</h3>` + (sec.legend ? SV_LEGEND : '') + sec.items.map(([term, alias, mean, ex, exJa]) =>
       `<div class="gcard"><div class="gterm">${esc(term)}${alias ? `<span>${esc(alias)}</span>` : ''}</div>
         <div class="gmean">${esc(mean)}</div>
@@ -392,13 +409,13 @@ function grammarView() {
 }
 
 function settings() {
-  view.innerHTML = `<div class="bar"><h2>⚙️ 設定</h2></div>
+  view.innerHTML = `<div class="bar"><h2>設定</h2></div>
     <h3>音声</h3>
     <p class="note">全部の文に、録音した男性の声が入っています。ネットなしでも再生できます。</p>
-    <button class="btn" data-act="vtest">▶ 試しに聞く</button>
+    <button class="btn" data-act="vtest">試しに聞く</button>
     <p class="note">声が出ないときは、iPhoneの消音スイッチと音量を確認してください。</p>
     <h3>表示の見方</h3>
-    <p class="note">英文の色は文型の役割（S 主語・V 動詞・O 目的語・C 補語・M 修飾語）。色のない文は主語や動詞を省いた短い言い方です。<u>下線</u>と<b style="color:var(--accent)">太字</b>は強く読む単語。<span class="tag">聞かれる</span>は相手に言われる文、<span class="tag tag-w">単語</span>は聞き取り用の単語です。</p>
+    <p class="note">英文の下線の色は文型の役割（S 主語・V 動詞・O 目的語・C 補語・M 修飾語）。下線のない文は主語や動詞を省いた短い言い方です。<b style="color:var(--accent)">色のついた太字</b>は強く読む単語。<span class="tag">聞かれる</span>は相手に言われる文、<span class="tag tag-w">単語</span>は聞き取り用の単語です。</p>
     <p class="note">文の下の ★ で重要度（0〜5）をつけられます。最初はどの文も★1です。★1をもう一度押すと★0（消す候補）になり、練習と聞き流しに出なくなります。</p>
     <p class="note">全${ALL.length}文 ・ 一度開けばネットなしで使えます<span id="ver"></span></p>`;
   if (window.caches) caches.keys().then(keys => {
@@ -420,11 +437,25 @@ function render() {
   else home();
   document.querySelectorAll('nav a').forEach(a => a.classList.toggle('on', a.dataset.tab === tab));
 }
+// シーンの中へ進むときは右から、戻るときは左から、タブの切り替えは下から出す
+const depthOf = h => (h || '').startsWith('#/s/') ? 1 : 0;
+let lastDepth = depthOf(location.hash);
+function animate(el, cls) {
+  if (!el) return;
+  el.classList.remove('v-fwd', 'v-back', 'v-fade', 'enter-next', 'enter-prev', 'fade-in');
+  void el.offsetWidth;
+  el.classList.add(cls);
+}
+view.addEventListener('animationend', e => { if (e.target === view) view.className = ''; });
 window.addEventListener('hashchange', () => {
   if (location.hash && location.hash !== '#/') qInput.value = '';
   render();
   window.scrollTo(0, 0);
+  const d = depthOf(location.hash);
+  animate(view, d > lastDepth ? 'v-fwd' : d < lastDepth ? 'v-back' : 'v-fade');
+  lastDepth = d;
 });
+window.addEventListener('scroll', () => $('header').classList.toggle('scrolled', window.scrollY > 4), { passive: true });
 
 qInput.addEventListener('input', () => {
   if (location.hash === '#/grammar') grammarView();
@@ -438,8 +469,11 @@ view.addEventListener('click', e => {
     const key = star.closest('.rank').dataset.k;
     const n = Number(star.dataset.r);
     setRank(key, n === 1 && rankOf(byKey.get(key)) === 1 ? 0 : n);
-    if (location.hash === '#/rank' || location.hash === '#/fav') rankView();
-    else refreshRank(key);
+    if (location.hash === '#/rank' || location.hash === '#/fav') { rankView(); return; }
+    refreshRank(key);
+    document.querySelectorAll('.rank').forEach(row => {
+      if (row.dataset.k === key) row.querySelector(`[data-r="${n}"]`).classList.add('pop');
+    });
     return;
   }
   const actEl = e.target.closest('[data-act]');
@@ -463,19 +497,23 @@ view.addEventListener('click', e => {
       localStorage.setItem(MODE_KEY, mode);
       lastScope = null;
       home();
+      animate($('.slist'), 'fade-in');
     } else if (act === 'say' || act === 'listen') {
       startPractice(act);
+      if (P) animate(view, 'v-fwd');
       if (P && act === 'listen') speak(P.list[0].en);
     } else if (act === 'show') {
       P.shown = true; practice(); speak(P.list[P.i].en);
     } else if (act === 'next' || act === 'prev') {
       P.i = act === 'next' ? P.i + 1 : Math.max(0, P.i - 1);
       P.shown = false; practice();
+      animate($('.pcard'), act === 'next' ? 'enter-next' : 'enter-prev');
       if (P.mode === 'listen' && P.i < P.list.length) speak(P.list[P.i].en);
     } else if (act === 'replay') {
       speak(P.list[P.i].en);
     } else if (act === 'again') {
       P = { ...P, list: shuffle(P.list.slice()), i: 0, shown: false }; practice();
+      animate(view, 'v-fade');
       if (P.mode === 'listen') speak(P.list[0].en);
     } else if (act === 'flow') {
       const list = scopeList();
@@ -496,6 +534,7 @@ view.addEventListener('click', e => {
     } else if (act === 'end') {
       flowStop(); F = null;
       P = null; practice();
+      animate(view, 'v-back');
     } else if (act === 'copy') {
       const n = Number(actEl.dataset.n);
       const lines = ALL.filter(it => rankOf(it) === n).map(it => `${plain(it.en)}（${it.ja}）`);
