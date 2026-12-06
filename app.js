@@ -203,19 +203,34 @@ function scene(id) {
     + list.map(card).join('');
 }
 
-// ★1 は何もつけていない文なので一覧にはせず、数だけ出す
+let rankTab = null;
+const RANK_NOTE = {
+  0: '消す候補です。「コピー」してチャットに貼ってください。',
+  1: '最初はどの文も★1です。★1をもう一度押すと★0になります。',
+};
+const rankCount = n => ALL.filter(it => rankOf(it) === n).length;
 function rankView() {
-  let html = '';
-  for (const n of [5, 4, 3, 2, 1, 0]) {
-    const list = ALL.filter(it => rankOf(it) === n);
-    if (n === 1) { html += `<h3 class="rankhead">★<span>${list.length}文（何もつけていない文）</span></h3>`; continue; }
-    if (!list.length) continue;
-    html += `<h3 class="rankhead">${n ? '★'.repeat(n) : '★0 消す候補'}<span>${list.length}文</span>`
-      + `<button class="sortbtn" data-act="copy" data-n="${n}">コピー</button></h3>`
-      + list.map(it => `<div class="from">${esc(it.sc.name)}</div>` + card(it)).join('');
-  }
-  view.innerHTML = `<div class="bar"><h2>重要度</h2></div>`
-    + `<p class="note">最初はどの文も★1です。いらない文は★1をもう一度押して★0にし、「コピー」してチャットに貼ってください。</p>` + html;
+  if (rankTab === null) rankTab = rankCount(0) ? 0 : 1;
+  const seg = [0, 1, 2, 3, 4, 5].map(n =>
+    `<button class="${n === rankTab ? 'on' : ''}" data-act="rtab" data-n="${n}">★${n}<small>${rankCount(n)}</small></button>`).join('');
+  const list = ALL.filter(it => rankOf(it) === rankTab);
+  let lastSc = null;
+  const cards = list.map(it => {
+    const head = it.sc === lastSc ? '' : `<div class="from">${esc(it.sc.name)}</div>`;
+    lastSc = it.sc;
+    return head + card(it);
+  }).join('');
+  view.innerHTML = `<div class="bar"><h2>重要度</h2></div><div class="seg rseg">${seg}</div>`
+    + `<h3 class="rankhead">★${rankTab}<span>${list.length}文</span>`
+    + (list.length ? `<button class="sortbtn" data-act="copy" data-n="${rankTab}">コピー</button>` : '') + `</h3>`
+    + (RANK_NOTE[rankTab] ? `<p class="note">${RANK_NOTE[rankTab]}</p>` : '')
+    + (cards || `<div class="empty">この重要度の文はありません</div>`);
+}
+// 星を押すたびに一覧を描き直すと文が消えて位置がずれるので、その場に残して薄くするだけにする
+function refreshRankView(key) {
+  document.querySelectorAll('.rseg button').forEach(b => { b.querySelector('small').textContent = rankCount(Number(b.dataset.n)); });
+  const it = byKey.get(key);
+  document.querySelectorAll('.card').forEach(c => { if (c.dataset.k === key) c.classList.toggle('off', rankOf(it) !== rankTab); });
 }
 // iOS の古い版では clipboard API が無いことがあるので、選択してコピーする方法も用意する
 function copyText(text) {
@@ -380,7 +395,7 @@ function practice() {
   if (P.mode === 'say') {
     body = `<div class="pja">${esc(it.ja)}</div>` + (P.shown
       ? `<div class="pen">${enHTML(it.en)}</div><div class="pipa">/${esc(it.ipa)}/${kindTag(it.en)}</div>`
-      : `<div class="hint">英語で言ってから、答えを見る</div>`);
+      : '');
   } else {
     body = `<button class="bigplay" data-act="replay" aria-label="もう一度聞く">${IC.play}</button>` + (P.shown
       ? `<div class="pen">${enHTML(it.en)}</div><div class="pipa">/${esc(it.ipa)}/${kindTag(it.en)}</div><div class="psub">${esc(it.ja)}</div>`
@@ -409,18 +424,29 @@ function grammarView() {
 }
 
 function settings() {
+  const row = (k, v, sub) => `<div class="lr"><div class="lk">${k}</div><div class="lv">${v}${sub ? `<small>${sub}</small>` : ''}</div></div>`;
   view.innerHTML = `<div class="bar"><h2>設定</h2></div>
     <h3>音声</h3>
-    <p class="note">全部の文に、録音した男性の声が入っています。ネットなしでも再生できます。</p>
-    <button class="btn" data-act="vtest">試しに聞く</button>
-    <p class="note">声が出ないときは、iPhoneの消音スイッチと音量を確認してください。</p>
-    <h3>表示の見方</h3>
-    <p class="note">英文の下線の色は文型の役割（S 主語・V 動詞・O 目的語・C 補語・M 修飾語）。下線のない文は主語や動詞を省いた短い言い方です。<b style="color:var(--accent)">色のついた太字</b>は強く読む単語。<span class="tag">聞かれる</span>は相手に言われる文、<span class="tag tag-w">単語</span>は聞き取り用の単語です。</p>
-    <p class="note">文の下の ★ で重要度（0〜5）をつけられます。最初はどの文も★1です。★1をもう一度押すと★0（消す候補）になり、練習と聞き流しに出なくなります。</p>
-    <p class="note">全${ALL.length}文 ・ 一度開けばネットなしで使えます<span id="ver"></span></p>`;
+    <div class="lr"><div class="lv">録音した男性の声<small>ネットなしでも再生できます</small></div><button class="sortbtn" data-act="vtest">試しに聞く</button></div>
+    ${row('声が出ない', '消音スイッチと音量を確認')}
+    <h3>英文の見方</h3>
+    <div class="lsample en">${svo('{S|I} {V|have} {O|a **reservation**}.')}</div>
+    ${row('下線の色', '文の中での役割', 'S 主語 ・ V 動詞 ・ O 目的語 ・ C 補語 ・ M 修飾語')}
+    ${row('下線なし', '主語や動詞を省いた短い言い方')}
+    ${row('<span class="en"><b>太字</b></span>', '強く読む単語')}
+    ${row('<span class="tag">聞かれる</span>', '相手に言われる文')}
+    ${row('<span class="tag tag-w">単語</span>', '聞き取り用の単語')}
+    <h3>重要度</h3>
+    ${row('★1', '最初の状態', 'どの文も★1から始まります')}
+    ${row('★0', '消す候補', '★1をもう一度押すと★0。練習と聞き流しに出ません')}
+    ${row('★2〜5', '大事な文', '練習で「★3以上」などの範囲に選べます')}
+    <h3>このアプリ</h3>
+    ${row('文の数', `${ALL.length}文`)}
+    ${row('オフライン', '一度開けばネットなしで使えます')}
+    ${row('版', '<span id="ver">―</span>')}`;
   if (window.caches) caches.keys().then(keys => {
     const v = keys.filter(k => k.startsWith('tabi-eigo-')).map(k => k.slice(10)).join(' / ');
-    if (v && $('#ver')) $('#ver').textContent = ' ・ 版 ' + v;
+    if (v && $('#ver')) $('#ver').textContent = v;
   });
 }
 
@@ -469,8 +495,8 @@ view.addEventListener('click', e => {
     const key = star.closest('.rank').dataset.k;
     const n = Number(star.dataset.r);
     setRank(key, n === 1 && rankOf(byKey.get(key)) === 1 ? 0 : n);
-    if (location.hash === '#/rank' || location.hash === '#/fav') { rankView(); return; }
     refreshRank(key);
+    if (location.hash === '#/rank' || location.hash === '#/fav') refreshRankView(key);
     document.querySelectorAll('.rank').forEach(row => {
       if (row.dataset.k === key) row.querySelector(`[data-r="${n}"]`).classList.add('pop');
     });
@@ -535,6 +561,10 @@ view.addEventListener('click', e => {
       flowStop(); F = null;
       P = null; practice();
       animate(view, 'v-back');
+    } else if (act === 'rtab') {
+      rankTab = Number(actEl.dataset.n);
+      rankView();
+      animate(view, 'v-fade');
     } else if (act === 'copy') {
       const n = Number(actEl.dataset.n);
       const lines = ALL.filter(it => rankOf(it) === n).map(it => `${plain(it.en)}（${it.ja}）`);

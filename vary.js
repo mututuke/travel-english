@@ -166,14 +166,11 @@ const VARY = {
   "Can you work on this?": ["Can you work on ＿?", [["Can you work on **the lighting**?", "ライティングをやってもらえる？"], ["Can you work on **the hair**?", "髪をやってもらえる？"], ["Can you work on this **next**?", "次にこれをやってもらえる？"]]],
   "Can you finish it today?": ["Can you finish it ＿?", [["Can you finish it **tomorrow**?", "明日までに終わらせられる？"], ["Can you finish it **by noon**?", "昼までに終わらせられる？"], ["Can you finish it **this week**?", "今週中に終わらせられる？"]]],
   "Can you get it done by Friday?": ["Can you get it done by ＿?", [["Can you get it done by **Monday**?", "月曜までにできる？"], ["Can you get it done by **tomorrow morning**?", "明日の朝までにできる？"], ["Can you get it done by **the end of the month**?", "月末までにできる？"]]],
-  "Let's start with this.": ["Let's start with ＿.", [["Let's start with **the lighting**.", "ライティングから始めよう"], ["Let's start with **the easy part**.", "簡単なところから始めよう"], ["Let's start with **the face**.", "顔から始めよう"]]],
   "Can you do this first?": ["Can you do ＿ first?", [["Can you do **the shadows** first?", "先に影をやってもらえる？"], ["Can you do **the hard part** first?", "先に難しいところをやってもらえる？"], ["Can you do this **later**?", "これはあとでやってもらえる？"]]],
-  "And then, fix that.": ["And then, ＿.", [["And then, **send it to me**.", "そのあと、送って"], ["And then, **render it**.", "そのあと、レンダリングして"], ["And then, **check the shadows**.", "そのあと、影を確認して"]]],
   "Also, can you check this?": ["Also, can you ＿?", [["Also, can you **fix the texture**?", "それと、テクスチャも直してもらえる？"], ["Also, can you **send me the file**?", "それと、ファイルも送ってもらえる？"], ["Also, can you **check the hair**?", "それと、髪も確認してもらえる？"]]],
   "This is urgent.": ["This ＿.",[["This **isn't** urgent.", "これは急ぎじゃないです"], ["This is **important**.", "これは大事です"], ["This is **for the client**.", "これはクライアント用です"], ["This is **just a test**.", "これはただのテストです"]]],
   "I'm gonna send you some references.": ["I'm gonna send you ＿.", [["I'm gonna send you **the file**.", "ファイルを送るね"], ["I'm gonna send you **some feedback**.", "フィードバックを送るね"], ["I'm gonna send you **the schedule**.", "スケジュールを送るね"]]],
   "You can do it your way.": ["You can ＿.", [["You can **try it**.", "試していいよ"], ["You can **change it**.", "変えていいよ"], ["You can **ask me anytime**.", "いつでも聞いてね"]]],
-  "Try a few different things.": ["Try ＿.", [["Try **a different color**.", "違う色を試してみて"], ["Try **making it darker**.", "暗くしてみて"], ["Try **a few different angles**.", "違う角度をいくつか試してみて"]]],
   "Let me know when it's done.": ["Let me know ＿.", [["Let me know **if you have questions**.", "質問があったら教えて"], ["Let me know **when you're ready**.", "準備ができたら教えて"], ["Let me know **if you need help**.", "助けが必要なら教えて"]]],
 
   // 修正をお願いする
