@@ -155,6 +155,14 @@ h3{font-size:12px;margin:32px 0 8px;color:var(--sub);font-weight:600;letter-spac
 .gex{background:rgba(255,255,255,.04);border-radius:8px;padding:8px 12px;font-size:16px}
 .gex .en{font-family:var(--serif)}
 .gex small{display:block;color:var(--sub);font-size:12px;margin-top:4px}
+[data-say]{cursor:pointer}
+.acard{padding:14px 0;border-top:1px solid var(--line)}
+.aw{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;margin-bottom:8px}
+.awen{font-family:var(--serif);font-size:22px;transition:color .2s}
+.awja{font-size:14px}
+.aw .ipa{font-size:12px;color:var(--sub);margin-left:auto}
+.aw.playing .awen,.gex.playing .en{color:var(--accent)}
+.gex[data-say]:active{background:rgba(255,255,255,.07)}
 .empty{text-align:center;color:var(--sub);padding:40px 8px;line-height:1.7}
 .field{display:block;margin:0 0 16px}
 .field>span{display:block;font-size:12px;color:var(--sub);margin-bottom:8px;letter-spacing:.06em}
@@ -207,6 +215,7 @@ h3{font-size:12px;margin:32px 0 8px;color:var(--sub);font-weight:600;letter-spac
   <a href="#/rank" data-tab="rank"><svg viewBox="0 0 24 24"><path class="f" d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-2.9-5.6 2.9 1.1-6.2L3 9.6l6.2-.9z"/></svg>重要度</a>
   <a href="#/practice" data-tab="practice"><svg viewBox="0 0 24 24"><path d="M3 15v-3a9 9 0 0 1 18 0v3"/><rect class="f" x="3" y="14" width="4.5" height="6.5" rx="1.5"/><rect class="f" x="16.5" y="14" width="4.5" height="6.5" rx="1.5"/></svg>練習</a>
   <a href="#/grammar" data-tab="grammar"><svg viewBox="0 0 24 24"><path class="f" d="M4 20l1-4L16 5l3 3L8 19z"/><path class="k" d="M14 7l3 3"/></svg>文法</a>
+  <a href="#/art" data-tab="art"><svg viewBox="0 0 24 24"><path class="f" d="M12 3a9 9 0 1 0 0 18c1 0 1.6-.7 1.6-1.5 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.9.7-1.5 1.5-1.5H16a5 5 0 0 0 5-5c0-4.3-4-7.8-9-7.8z"/><circle class="k" cx="7.5" cy="11.5" r="1.3"/><circle class="k" cx="9.5" cy="7.2" r="1.3"/><circle class="k" cx="14.5" cy="7.2" r="1.3"/></svg>アート</a>
   <a href="#/settings" data-tab="settings"><svg viewBox="0 0 24 24"><path d="M4 7h3M11 7h9M4 17h9M17 17h3"/><circle class="f" cx="9" cy="7" r="2"/><circle class="f" cx="15" cy="17" r="2"/></svg>設定</a>
 </nav>
 <script src="phrases.js"></script>
@@ -214,6 +223,7 @@ h3{font-size:12px;margin:32px 0 8px;color:var(--sub);font-weight:600;letter-spac
 <script src="words.js"></script>
 <script src="vary.js"></script>
 <script src="svo.js"></script>
+<script src="art.js"></script>
 <script src="app.js"></script>
 <script>
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {

@@ -53,6 +53,9 @@ const MERGED = {
   "Can you make it a little **bigger**?": "Can you make it a little **brighter**?",
   "Can you make it a little **smaller**?": "Can you make it a little **brighter**?",
   "I think the shadows are too **strong**.": "I think it's a little too **bright**.",
+  "Give me five **minutes**.": "Give me a **second**.",
+  "I think that's a **great** idea.": "I think that's a **great** idea. Let me check.",
+  "Good point. I'm gonna **think** about it.": "I think that's a **great** idea. Let me check.",
 };
 if (Object.keys(MERGED).some(k => k in ranks)) {
   for (const [from, to] of Object.entries(MERGED)) {
@@ -99,7 +102,7 @@ function audioName(en) {
 const player = new Audio();
 const synth = window.speechSynthesis;
 function markPlaying(key) {
-  document.querySelectorAll('.card').forEach(c => c.classList.toggle('playing', c.dataset.k === key));
+  document.querySelectorAll('.card, [data-say]').forEach(c => c.classList.toggle('playing', (c.dataset.k || c.dataset.say) === key));
 }
 function ttsSpeak(en, done) {
   if (!synth) { if (done) done(); return; }
@@ -423,6 +426,18 @@ function grammarView() {
     : `<div class="empty">見つかりませんでした</div>`);
 }
 
+function artView() {
+  const q = qInput.value.trim().toLowerCase();
+  const hit = ([en, ja, , ex, exJa]) => !q || [en, ja, plain(ex), exJa].join(' ').toLowerCase().includes(q);
+  const groups = ART.map(g => ({ ...g, items: g.items.filter(hit) })).filter(g => g.items.length);
+  const chips = q ? '' : `<div class="chips">${ART.map(g => `<button data-act="jump" data-id="${g.id}">${esc(g.name)}</button>`).join('')}</div>`;
+  view.innerHTML = `<div class="bar"><h2>アートの単語</h2></div><p class="note">単語や例文をタップすると読み上げます。</p>` + chips + (groups.length
+    ? groups.map(g => `<h3 id="g-${g.id}">${esc(g.name)}</h3>` + g.items.map(([en, ja, ipa, ex, exJa]) =>
+      `<div class="acard"><div class="aw" data-say="${esc(en)}"><span class="awen">${esc(en)}</span><span class="awja">${esc(ja)}</span><span class="ipa">/${esc(ipa)}/</span></div>
+        <div class="gex" data-say="${esc(ex)}"><span class="en">${fmt(ex)}</span><small>${esc(exJa)}</small></div></div>`).join('')).join('')
+    : `<div class="empty">見つかりませんでした</div>`);
+}
+
 function settings() {
   const row = (k, v, sub) => `<div class="lr"><div class="lk">${k}</div><div class="lv">${v}${sub ? `<small>${sub}</small>` : ''}</div></div>`;
   view.innerHTML = `<div class="bar"><h2>設定</h2></div>
@@ -460,6 +475,7 @@ function render() {
   else if (h === '#/practice') { tab = 'practice'; practice(); }
   else if (h === '#/settings') { tab = 'settings'; settings(); }
   else if (h === '#/grammar') { tab = 'grammar'; grammarView(); }
+  else if (h === '#/art') { tab = 'art'; artView(); }
   else home();
   document.querySelectorAll('nav a').forEach(a => a.classList.toggle('on', a.dataset.tab === tab));
 }
@@ -485,6 +501,7 @@ window.addEventListener('scroll', () => $('header').classList.toggle('scrolled',
 
 qInput.addEventListener('input', () => {
   if (location.hash === '#/grammar') grammarView();
+  else if (location.hash === '#/art') artView();
   else if (location.hash && location.hash !== '#/') location.hash = '#/';
   else home();
 });
@@ -576,6 +593,8 @@ view.addEventListener('click', e => {
     }
     return;
   }
+  const sayEl = e.target.closest('[data-say]');
+  if (sayEl) { speak(sayEl.dataset.say); return; }
   const cardEl = e.target.closest('.card');
   if (!cardEl || e.target.closest('.gloss')) return;
   const it = byKey.get(cardEl.dataset.k);

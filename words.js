@@ -494,4 +494,6 @@ const LEX = {
   "tight": "〔形〕きつい・余裕がない",
   "learn": "〔動〕学ぶ・身につける",
   "communication": "〔名〕話し合い・やりとり",
+  "before and after": "変更前と変更後（の比較）",
+  "after": "〔副〕あと・後で",
 };
