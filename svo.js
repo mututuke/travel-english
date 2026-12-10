@@ -158,6 +158,7 @@ const SVO = [
   "5|{V|Can} {S|you} {V|get} {O|it} {C|done} {M|by **Friday**}?",
   "3|{V|Can} {S|you} {V|do} {O|**this**} {M|first}?",
   "3|{M|Also}, {V|can} {S|you} {V|check} {O|**this**}?",
+  "3|{M|Also}, {V|can} {S|you} {V|update} {O|the **document**}?",
   "2|{S|This} {V|is} {C|**urgent**}.",
   "4|{S|I}{V|'m gonna send} {O|you} {O|some **references**}.",
   "3|{S|You} {V|can do} {O|it} {M|your **way**}.",

@@ -496,4 +496,6 @@ const LEX = {
   "communication": "〔名〕話し合い・やりとり",
   "before and after": "変更前と変更後（の比較）",
   "after": "〔副〕あと・後で",
+  "update": "〔動〕更新する",
+  "document": "〔名〕ドキュメント・資料",
 };

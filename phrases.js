@@ -275,6 +275,7 @@ const SCENES = [
       ["s", "金曜までにお願いできますか？", "Can you get it done by **Friday**?", "kən ju ɡɛt ɪt dʌn baɪ ˈfraɪdeɪ"],
       ["s", "先にこれをやってもらえますか？", "Can you do **this** first?", "kən ju duː ðɪs fɝːst"],
       ["s", "それと、これも確認してもらえますか？", "Also, can you check **this**?", "ˈɔːlsoʊ, kən ju tʃɛk ðɪs"],
+      ["s", "ドキュメントの更新もお願いします", "Also, can you update the **document**?", "ˈɔːlsoʊ, kən ju ʌpˈdeɪt ðə ˈdɑːkjəmənt"],
       ["s", "これは急ぎです", "This is **urgent**.", "ðɪs ɪz ˈɝːdʒənt"],
       ["s", "参考画像を送るね", "I'm gonna send you some **references**.", "aɪm ˈɡʌnə sɛnd ju səm ˈrɛfərənsɪz"],
       ["s", "自分のやり方でやっていいよ", "You can do it your **way**.", "ju kən duː ɪt jɚ weɪ"],
