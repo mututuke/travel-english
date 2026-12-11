@@ -478,10 +478,10 @@ function artView() {
   const hit = ([en, ja, , ex, exJa]) => !q || [en, ja, plain(ex), exJa].join(' ').toLowerCase().includes(q);
   const groups = ART.map(g => ({ ...g, items: g.items.filter(hit) })).filter(g => g.items.length);
   const chips = q ? '' : `<div class="chips">${ART.map(g => `<button data-act="jump" data-id="${g.id}">${esc(g.name)}</button>`).join('')}</div>`;
-  view.innerHTML = `<div class="bar"><h2>アートの単語</h2></div><p class="note">単語や例文をタップすると読み上げます。</p>` + chips + (groups.length
+  view.innerHTML = `<div class="bar"><h2>アートの単語</h2></div><p class="note">▶ の付いた行を押すと読み上げます。</p>` + chips + (groups.length
     ? groups.map(g => `<h3 id="g-${g.id}">${esc(g.name)}</h3>` + g.items.map(([en, ja, ipa, ex, exJa]) =>
-      `<div class="acard"><div class="aw" data-say="${esc(en)}"><span class="awen">${esc(en)}</span><span class="awja">${esc(ja)}</span><span class="ipa">/${esc(ipa)}/</span></div>
-        <div class="gex" data-say="${esc(ex)}"><span class="en">${fmt(ex)}</span><small>${esc(exJa)}</small></div></div>`).join('')).join('')
+      `<div class="acard"><div class="aw" data-say="${esc(en)}"><span class="awen">${esc(en)}</span><span class="awja">${esc(ja)}</span><span class="ipa">/${esc(ipa)}/</span><span class="play" aria-hidden="true">${IC.play}${WAVE}</span></div>
+        <div class="gex" data-say="${esc(ex)}"><span class="en">${fmt(ex)}</span><small>${esc(exJa)}</small><span class="play" aria-hidden="true">${IC.play}${WAVE}</span></div></div>`).join('')).join('')
     : `<div class="empty">見つかりませんでした</div>`);
 }
 

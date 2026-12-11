@@ -183,24 +183,15 @@ const VARY = {
 
   // OKを出す・ほめる
   "Looks good.": ["Looks ＿.", [["Looks **great**.", "すごくいいね"], ["Looks **better**.", "良くなったね"], ["Looks **natural**.", "自然に見えるね"], ["It **doesn't** look good yet.", "まだ良くない"], ["**Does** it look good?", "良く見える？"]]],
-  "Almost there.": ["Almost ＿.", [["Almost **done**.", "ほぼ終わり"], ["Almost **perfect**.", "ほぼ完璧"], ["**We're** almost there.", "もう少しだね"], ["**Not** there yet.", "まだもう少し"], ["**Are** we almost there?", "あと少し？"]]],
   "I trust your eye.": ["I trust your ＿.", [["I trust your **judgment**.", "君の判断を信じてる"], ["I trust your **taste**.", "君のセンスを信じてる"], ["I trust **you**.", "任せるよ"], ["**What** do you think looks best?", "何が一番いいと思う？"]]],
-  "It's way better now.": ["It's way ＿ now.", [["It's way **more natural** now.", "すごく自然になったね"], ["It's way **brighter** now.", "すごく明るくなったね"], ["It's **much** better now.", "ずっと良くなったね"], ["It's **not** better yet.", "まだ良くなっていない"], ["**Is** it better now?", "良くなった？"]]],
-  "Perfect.": ["＿.", [["**Great**.", "いいね"], ["**Nice**.", "いいね"], ["**Exactly**.", "まさにそれ"], ["**Not** perfect, but good.", "完璧じゃないけど、いいね"], ["**Is** it perfect?", "完璧？"]]],
-  "This is good. Let's move on.": ["This is good. Let's ＿.", [["This is good. Let's **render it**.", "これでOK。レンダリングしよう"], ["This is good. Let's **send it to the client**.", "これでOK。クライアントに送ろう"], ["This is good. Let's **take a break**.", "これでOK。休憩しよう"], ["This is **not** done yet. Let's keep going.", "これはまだ。続けよう"], ["**Is** this good? Can we move on?", "これでOK？次に進んでいい？"]]],
-  "Nice work.": ["Nice ＿.", [["Nice **job**.", "よくやった"], ["Nice **idea**.", "いいアイデアだね"], ["Nice **color**.", "いい色だね"], ["**Who** did this?", "これ誰がやったの？"]]],
-  "Thanks, that helps a lot.": ["Thanks, ＿.", [["Thanks, **that's perfect**.", "ありがとう、完璧"], ["Thanks **for the quick work**.", "早くやってくれてありがとう"], ["Thanks **for your help**.", "手伝ってくれてありがとう"], ["**Does** that help?", "役に立った？"]]],
   "Take your time.": ["Take ＿.", [["Take **a break**.", "休憩してね"], ["Take **a look**.", "見てみて"], ["Take **a few days**.", "数日かけていいよ"], ["**Don't** rush.", "急がないで"], ["**Do** you need more time?", "もっと時間が要る？"]]],
 
   // 進み具合・質問
-  "How's it going?": ["How's ＿ going?", [["How's **the lighting** going?", "ライティングはどう？"], ["How's **your work** going?", "仕事の調子はどう？"], ["How's **everything**?", "いろいろどう？"]]],
   "When can you finish it?": ["When can you ＿?", [["When can you **send it**?", "いつ送れる？"], ["When can you **start**?", "いつ始められる？"], ["When can you **show me**?", "いつ見せられる？"], ["Is it **not** done yet?", "まだ終わってないの？"]]],
-  "Any problems?": ["Any ＿?", [["Any **questions**?", "質問ある？"], ["Any **updates**?", "何か進展ある？"], ["Any **ideas**?", "何かアイデアある？"], ["**No** problems.", "問題ないよ"]]],
   "Do you need anything?": ["Do you need ＿?", [["Do you need **help**?", "手伝おうか？"], ["Do you need **more time**?", "もっと時間が要る？"], ["Do you need **any references**?", "参考資料は要る？"], ["I **don't** need anything.", "何も要らないです"]]],
   "Can I see it?": ["Can I ＿ it?", [["Can I **check** it?", "確認していい？"], ["Can I **try** it?", "試していい？"], ["Can I see it **again**?", "もう一度見ていい？"], ["You **don't** have to show me.", "見せなくていいよ"]]],
   "Can you show me the before and after?": ["Can you show me ＿?", [["Can you show me **the old version**?", "前のバージョンを見せて"], ["Can you show me **the reference**?", "参考を見せて"], ["You **don't** have to show me the before.", "前のは見せなくていいよ"]]],
   "Can you share your screen?": ["Can you share ＿?", [["Can you share your **file**?", "ファイルを共有してもらえる？"], ["Can you share your **ideas**?", "アイデアを聞かせてもらえる？"], ["Can you share **the link**?", "リンクを共有してもらえる？"], ["You **don't** have to share your screen.", "画面共有しなくていいよ"]]],
-  "Why did you do it this way?": ["Why ＿?", [["Why did you **change the color**?", "どうして色を変えたの？"], ["Why did you **use this texture**?", "どうしてこのテクスチャを使ったの？"], ["Why **is it so dark**?", "どうしてこんなに暗いの？"], ["Why **didn't** you do it this way?", "どうしてこうしなかったの？"]]],
   "Let me check, and I'll get back to you.": ["Let me ＿, and I'll get back to you.", [["Let me **ask the client**, and I'll get back to you.", "クライアントに聞いて、あとで返事するね"], ["Let me **think about it**, and I'll get back to you.", "考えて、あとで返事するね"], ["Let me **check the schedule**, and I'll get back to you.", "スケジュールを確認して、あとで返事するね"], ["I **can't** check it today.", "今日は確認できない"], ["**Can** you check and get back to me?", "確認して返事もらえる？"]]],
   "Is this okay?": ["Is this ＿?", [["Is this **better**?", "これで良くなりましたか？"], ["Is this **what you want**?", "これでイメージ合ってますか？"], ["Is this **the right file**?", "これで正しいファイルですか？"], ["This is **not** okay.", "これはダメです"]]],
 

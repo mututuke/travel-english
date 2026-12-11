@@ -173,18 +173,13 @@ const SVO = [
   // OKを出す・ほめる
   "2|{V|Looks} {C|**good**}.",
   "3|{S|I} {V|trust} {O|your **eye**}.",
-  "2|{S|It}{V|'s} {M|way} {C|**better**} {M|now}.",
-  "2+5|{S|This} {V|is} {C|good}. {V|Let}{O|'s} {C|**move on**}.",
-  "1|Thanks, {S|that} {V|**helps**} {M|a lot}.",
   "3|{V|Take} {O|your **time**}.",
   // 進み具合・質問
-  "1|{M|How}{V|'s} {S|it} {V|**going**}?",
   "3|{M|When} {V|can} {S|you} {V|**finish**} {O|it}?",
   "3|{V|Do} {S|you} {V|need} {O|**anything**}?",
   "3|{V|Can} {S|I} {V|**see**} {O|it}?",
   "4|{V|Can} {S|you} {V|show} {O|me} {O|the **before** and after}?",
   "3|{V|Can} {S|you} {V|share} {O|your **screen**}?",
-  "3|{M|Why} {V|did} {S|you} {V|do} {O|it} {M|**this** way}?",
   "5+1|{V|Let} {O|me} {C|check}, and {S|I}{V|'ll get} {M|**back**} {M|to you}.",
   "2|{V|Is} {S|this} {C|**okay**}?",
   // いくつか伝える

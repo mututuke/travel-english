@@ -168,6 +168,12 @@ h3{font-size:12px;margin:32px 0 8px;color:var(--sub);font-weight:600;letter-spac
 .aw .ipa{font-size:12px;color:var(--sub);margin-left:auto}
 .aw.playing .awen,.gex.playing .en{color:var(--accent)}
 .gex[data-say]:active{background:rgba(255,255,255,.07)}
+.acard [data-say]{position:relative;padding-right:48px}
+.acard .play{right:4px;top:50%;margin-top:-16px}
+.acard [data-say]:active .play{transform:scale(.88)}
+.acard .playing .play{border-color:var(--accent);background:var(--accent-soft)}
+.acard .playing .play svg{display:none}
+.acard .playing .play .wave{display:flex}
 .empty{text-align:center;color:var(--sub);padding:40px 8px;line-height:1.7}
 .field{display:block;margin:0 0 16px}
 .field>span{display:block;font-size:12px;color:var(--sub);margin-bottom:8px;letter-spacing:.06em}
