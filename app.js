@@ -417,13 +417,30 @@ function grammarView() {
   const q = qInput.value.trim().toLowerCase();
   const hit = it => !q || it.join(' ').replace(/\*\*/g, '').replace(SV_RE, '$2').toLowerCase().includes(q);
   const secs = GRAMMAR.map(sec => ({ ...sec, items: sec.items.filter(hit) })).filter(sec => sec.items.length);
-  const chips = q ? '' : `<div class="chips">${GRAMMAR.map(sec => `<button data-act="jump" data-id="${sec.id}">${esc(sec.name)}</button>`).join('')}</div>`;
+  const chips = q ? '' : `<div class="chips gnav">${GRAMMAR.map(sec => `<button data-act="jump" data-id="${sec.id}">${esc(sec.name)}</button>`).join('')}</div>`;
   view.innerHTML = `<div class="bar"><h2>文法用語</h2></div>` + chips + (secs.length
     ? secs.map(sec => `<h3 id="g-${sec.id}">${esc(sec.name)}</h3>` + (sec.legend ? SV_LEGEND : '') + sec.items.map(([term, alias, mean, ex, exJa]) =>
       `<div class="gcard"><div class="gterm">${esc(term)}${alias ? `<span>${esc(alias)}</span>` : ''}</div>
         <div class="gmean">${esc(mean)}</div>
         <div class="gex"><span class="en">${ex.includes('{') ? svo(ex) : fmt(ex)}</span>${exJa ? `<small>${esc(exJa)}</small>` : ''}</div></div>`).join('')).join('')
     : `<div class="empty">見つかりませんでした</div>`);
+  markSection();
+}
+
+function markSection() {
+  const nav = $('.gnav');
+  if (!nav) return;
+  const line = $('header').offsetHeight + nav.offsetHeight + 16;
+  let cur = null;
+  for (const h of view.querySelectorAll('h3[id^="g-"]')) {
+    if (h.getBoundingClientRect().top > line) break;
+    cur = h.id.slice(2);
+  }
+  for (const b of nav.children) {
+    const on = b.dataset.id === cur;
+    if (on && !b.classList.contains('on')) nav.scrollTo({ left: b.offsetLeft - 16, behavior: 'smooth' });
+    b.classList.toggle('on', on);
+  }
 }
 
 function artView() {
@@ -497,7 +514,14 @@ window.addEventListener('hashchange', () => {
   animate(view, d > lastDepth ? 'v-fwd' : d < lastDepth ? 'v-back' : 'v-fade');
   lastDepth = d;
 });
-window.addEventListener('scroll', () => $('header').classList.toggle('scrolled', window.scrollY > 4), { passive: true });
+window.addEventListener('scroll', () => {
+  $('header').classList.toggle('scrolled', window.scrollY > 4);
+  markSection();
+}, { passive: true });
+// 目次を固定する位置。ヘッダーの高さはノッチの有無で変わる
+const setHeaderH = () => document.documentElement.style.setProperty('--hh', $('header').offsetHeight + 'px');
+setHeaderH();
+window.addEventListener('resize', setHeaderH);
 
 qInput.addEventListener('input', () => {
   if (location.hash === '#/grammar') grammarView();
@@ -530,7 +554,8 @@ view.addEventListener('click', e => {
       actEl.textContent = open ? '詳細 ▾' : '詳細 ▴';
     } else if (act === 'jump') {
       const target = document.getElementById('g-' + actEl.dataset.id);
-      if (target) window.scrollTo(0, target.getBoundingClientRect().top + window.scrollY - $('header').offsetHeight - 8);
+      const nav = $('.gnav');
+      if (target) window.scrollTo(0, target.getBoundingClientRect().top + window.scrollY - $('header').offsetHeight - (nav ? nav.offsetHeight : 0) - 8);
     } else if (act === 'sort') {
       sortByRank = !sortByRank;
       localStorage.setItem(SORT_KEY, sortByRank ? '1' : '0');

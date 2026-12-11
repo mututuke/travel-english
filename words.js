@@ -498,4 +498,6 @@ const LEX = {
   "after": "〔副〕あと・後で",
   "update": "〔動〕更新する",
   "document": "〔名〕ドキュメント・資料",
+  "talked": "〔動〕話した（talk の過去形）",
+  "what we talked about": "今話したこと",
 };
