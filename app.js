@@ -17,12 +17,17 @@ const WAVE = '<span class="wave"><i></i><i></i><i></i><i></i></span>';
 const modeOf = sc => sc.mode || 'travel';
 let mode = localStorage.getItem(MODE_KEY) === 'work' ? 'work' : 'travel';
 let sortByRank = localStorage.getItem(SORT_KEY) === '1';
+const AREA_KEY = 'area-v1';
+let area = localStorage.getItem(AREA_KEY) || 'all';
 
 const ALL = [];
 SCENES.forEach(sc => sc.items.forEach(([t, ja, en, ipa]) => ALL.push({ t, ja, en, ipa, sc })));
 const byKey = new Map(ALL.map(it => [it.en, it]));
 // 旅行と仕事の両方にある文は、重要度や数を数えるときは1つにまとめる
 const UNIQ = ALL.filter(it => byKey.get(it.en) === it);
+const inArea = () => area === 'all' ? UNIQ : ALL.filter(it => modeOf(it.sc) === area);
+const areaSeg = () => `<div class="seg">${Object.entries({ all: 'すべて', ...MODES }).map(([k, label]) =>
+  `<button class="${k === area ? 'on' : ''}" data-act="area" data-a="${k}">${label}</button>`).join('')}</div>`;
 
 // 重要度（0〜5）。何もつけていない文は1、0は消す候補。旧バージョンのお気に入りは重要度3として引き継ぐ
 let ranks = JSON.parse(localStorage.getItem(RANK_KEY) || 'null');
@@ -205,12 +210,12 @@ const sortButton = () =>
 function home() {
   const q = qInput.value.trim().toLowerCase();
   if (q) {
-    let r = ALL.filter(it => it.ja.toLowerCase().includes(q) || plain(it.en).toLowerCase().includes(q));
+    let r = inArea().filter(it => it.ja.toLowerCase().includes(q) || plain(it.en).toLowerCase().includes(q));
     if (sortByRank) r = byRank(r);
-    view.innerHTML = r.length
+    view.innerHTML = areaSeg() + (r.length
       ? `<div class="bar"><p class="note" style="flex:1;margin:0">${r.length}件</p>${sortButton()}</div>`
         + r.map(it => `<div class="from">${esc(it.sc.name)}</div>` + card(it)).join('')
-      : `<div class="empty">見つかりませんでした</div>`;
+      : `<div class="empty">見つかりませんでした</div>`);
     return;
   }
   const seg = Object.entries(MODES).map(([k, label]) =>
@@ -236,19 +241,19 @@ const RANK_NOTE = {
   0: '消す候補です。「コピー」してチャットに貼ってください。',
   1: '最初はどの文も★1です。★1をもう一度押すと★0になります。',
 };
-const rankCount = n => UNIQ.filter(it => rankOf(it) === n).length;
+const rankCount = n => inArea().filter(it => rankOf(it) === n).length;
 function rankView() {
   if (rankTab === null) rankTab = rankCount(0) ? 0 : 1;
   const seg = [0, 1, 2, 3, 4, 5].map(n =>
     `<button class="${n === rankTab ? 'on' : ''}" data-act="rtab" data-n="${n}">★${n}<small>${rankCount(n)}</small></button>`).join('');
-  const list = UNIQ.filter(it => rankOf(it) === rankTab);
+  const list = inArea().filter(it => rankOf(it) === rankTab);
   let lastSc = null;
   const cards = list.map(it => {
     const head = it.sc === lastSc ? '' : `<div class="from">${esc(it.sc.name)}</div>`;
     lastSc = it.sc;
     return head + card(it);
   }).join('');
-  view.innerHTML = `<div class="bar"><h2>重要度</h2></div><div class="seg rseg">${seg}</div>`
+  view.innerHTML = `<div class="bar"><h2>重要度</h2></div>${areaSeg()}<div class="seg rseg">${seg}</div>`
     + `<h3 class="rankhead">★${rankTab}<span>${list.length}文</span>`
     + (list.length ? `<button class="sortbtn" data-act="copy" data-n="${rankTab}">コピー</button>` : '') + `</h3>`
     + (RANK_NOTE[rankTab] ? `<p class="note">${RANK_NOTE[rankTab]}</p>` : '')
@@ -628,13 +633,18 @@ view.addEventListener('click', e => {
       flowStop(); F = null;
       P = null; practice();
       animate(view, 'v-back');
+    } else if (act === 'area') {
+      area = actEl.dataset.a;
+      localStorage.setItem(AREA_KEY, area);
+      render();
+      animate(view, 'v-fade');
     } else if (act === 'rtab') {
       rankTab = Number(actEl.dataset.n);
       rankView();
       animate(view, 'v-fade');
     } else if (act === 'copy') {
       const n = Number(actEl.dataset.n);
-      const lines = UNIQ.filter(it => rankOf(it) === n).map(it => `${plain(it.en)}（${it.ja}）`);
+      const lines = inArea().filter(it => rankOf(it) === n).map(it => `${plain(it.en)}（${it.ja}）`);
       copyText(`★${n}\n` + lines.join('\n'))
         .then(() => { actEl.textContent = 'コピーしました'; })
         .catch(() => { actEl.textContent = 'コピーできませんでした'; });

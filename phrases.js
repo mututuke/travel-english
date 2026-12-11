@@ -352,17 +352,11 @@ const SCENES = [
     id: "w-1on1", mode: "work", icon: "🗣️", name: "1on1",
     note: "月1回の1on1。困っていること、これからやりたいこと、チームをどう良くするかを聞く。",
     items: [
-      ["s", "今月はどうだった？", "How was this **month**?", "haʊ wəz ðɪs mʌnθ"],
       ["s", "今、何か困ってることある？", "Is anything **difficult** right now?", "ɪz ˈɛniθɪŋ ˈdɪfɪkəlt raɪt naʊ"],
       ["s", "何でも言ってね", "You can tell me **anything**.", "ju kən tɛl mi ˈɛniθɪŋ"],
       ["s", "これから何をやりたい？", "What do you wanna do **next**?", "wʌt də ju ˈwɑːnə duː nɛkst"],
-      ["s", "5年後、どうなっていたい？", "Where do you wanna be in **five years**?", "wɛr də ju ˈwɑːnə biː ɪn faɪv jɪrz"],
       ["s", "いい考えだと思う。確認してみる", "I think that's a **great** idea. Let me check.", "aɪ θɪŋk ðæts ə ɡreɪt aɪˈdiːə. lɛt mi tʃɛk"],
-      ["s", "応援するよ", "I'm gonna **support** you.", "aɪm ˈɡʌnə səˈpɔːrt ju"],
-      ["s", "チームはどう？", "How's the **team**?", "haʊz ðə tiːm"],
       ["s", "どうしたらチームが良くなると思う？", "How can we make the team **better**?", "haʊ kən wi meɪk ðə tiːm ˈbɛtɚ"],
-      ["s", "何か変えたいことある？", "Is there anything you wanna **change**?", "ɪz ðɛr ˈɛniθɪŋ ju ˈwɑːnə tʃeɪndʒ"],
-      ["q", "特に問題ないです", "Everything's **fine**.", "ˈɛvriθɪŋz faɪn"],
     ],
   },
   {

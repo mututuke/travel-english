@@ -216,17 +216,11 @@ const VARY = {
   "Any questions?": ["Any ＿?", [["Any **comments**?", "何かコメントある？"], ["Any **other ideas**?", "他にアイデアある？"], ["Any **problems**?", "何か問題ある？"], ["**No** questions?", "質問はない？"]]],
 
   // 1on1
-  "How was this month?": ["How was ＿?", [["How was **this week**?", "今週はどうだった？"], ["How was **the trip**?", "出張はどうだった？"], ["How was **the meeting**?", "ミーティングはどうだった？"]]],
   "Is anything difficult right now?": ["Is anything ＿?", [["Is anything **wrong**?", "何か問題ある？"], ["Is anything **unclear**?", "何かわかりにくいことある？"], ["Is anything **stressful** right now?", "今、何かストレスになってることある？"], ["Is anything **not** working well?", "うまくいってないことある？"]]],
   "You can tell me anything.": ["You can tell me ＿.", [["You can tell me **later**.", "あとで教えてくれればいいよ"], ["You can tell me **anytime**.", "いつでも言ってね"], ["You can tell me **on chat**.", "チャットで教えてくれてもいいよ"], ["You **don't** have to tell me now.", "今言わなくてもいいよ"], ["**Can** I tell you something?", "ちょっと言ってもいい？"]]],
   "What do you wanna do next?": ["What do you wanna ＿?", [["What do you wanna **learn**?", "何を勉強したい？"], ["What do you wanna **work on**?", "何に取り組みたい？"], ["What do you wanna do **this year**?", "今年は何をやりたい？"], ["What **don't** you wanna do?", "やりたくないことは何？"]]],
-  "Where do you wanna be in five years?": ["Where do you wanna be in ＿?", [["Where do you wanna be in **ten years**?", "10年後、どうなっていたい？"], ["Where do you wanna be in **three years**?", "3年後、どうなっていたい？"], ["Where do you wanna be **next year**?", "来年、どうなっていたい？"]]],
   "I think that's a great idea. Let me check.": ["I think that's ＿. Let me check.", [["I think that's a **good plan**. Let me check.", "いい計画だと思う。確認してみる"], ["I think that's **possible**. Let me check.", "できると思う。確認してみる"], ["I **don't** think that's possible. Let me check.", "できないと思う。確認してみる"], ["**Do** you think that's a good idea?", "いい考えだと思う？"]]],
-  "I'm gonna support you.": ["I'm gonna ＿ you.", [["I'm gonna **help** you.", "手伝うよ"], ["I'm gonna **ask** you later.", "あとで聞くね"], ["I'm gonna **send** you the file.", "ファイルを送るね"], ["I'm **not** gonna say no.", "反対しないよ"], ["**How** can I support you?", "どう応援したらいい？"]]],
-  "How's the team?": ["How's ＿?", [["How's **the project**?", "プロジェクトはどう？"], ["How's **the new tool**?", "新しいツールはどう？"], ["How's **your work**?", "仕事はどう？"]]],
   "How can we make the team better?": ["How can we make ＿ better?", [["How can we make **the workflow** better?", "どうしたら作業の流れが良くなる？"], ["How can we make **meetings** better?", "どうしたらミーティングが良くなる？"], ["How can we make **this** faster?", "どうしたらこれが速くなる？"], ["What's **not** working in the team?", "チームでうまくいってないことは？"]]],
-  "Is there anything you wanna change?": ["Is there anything you wanna ＿?", [["Is there anything you wanna **try**?", "やってみたいことある？"], ["Is there anything you wanna **learn**?", "勉強したいことある？"], ["Is there anything you wanna **say**?", "言いたいことある？"], ["Is there anything you **don't** wanna change?", "変えたくないことはある？"]]],
-  "Everything's fine.": ["Everything's ＿.", [["Everything's **good**.", "全部順調です"], ["Everything's **ready**.", "全部準備できています"], ["Everything's **done**.", "全部終わりました"], ["**Not** everything's fine.", "全部が順調ではないです"], ["**Is** everything fine?", "全部順調？"]]],
 
   // チャット⇔口頭
   "I'll send it on chat later.": ["I'll send ＿ later.", [["I'll send it **by email** later.", "あとでメールで送るね"], ["I'll send it on chat **tomorrow**.", "明日チャットで送るね"], ["I'll send **the file** on chat later.", "あとでファイルをチャットで送るね"], ["I **won't** send it on chat.", "チャットでは送らないね"], ["**Can** you send it on chat later?", "あとでチャットで送ってもらえる？"]]],

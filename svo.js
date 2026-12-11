@@ -197,17 +197,11 @@ const SVO = [
   "3|{S|We}{V|'ve gotta finish} {O|this} {M|by **Friday**}.",
   "3|{S|I}{V|'m gonna do} {O|it} {M|**next week**}.",
   // 1on1
-  "2|{C|How} {V|was} {S|this **month**}?",
   "2|{V|Is} {S|anything} {C|**difficult**} {M|right now}?",
   "4|{S|You} {V|can tell} {O|me} {O|**anything**}.",
   "3|{O|What} {V|do} {S|you} {V|wanna do} {M|**next**}?",
-  "1|{M|Where} {V|do} {S|you} {V|wanna be} {M|in **five years**}?",
   "2+5|{S|I} {V|think} {S|that}{V|'s} {C|a **great** idea}. {V|Let} {O|me} {C|check}.",
-  "3|{S|I}{V|'m gonna **support**} {O|you}.",
-  "2|{C|How}{V|'s} {S|the **team**}?",
   "5|{M|How} {V|can} {S|we} {V|make} {O|the team} {C|**better**}?",
-  "1|{V|Is} {M|there} {S|anything you wanna **change**}?",
-  "2|{S|Everything}{V|'s} {C|**fine**}.",
   // チャット⇔口頭
   "3|{S|I}{V|'ll send} {O|it} {M|on **chat**} {M|later}.",
   "3|{S|I} {M|just} {V|**sent**} {O|it} {M|on chat}.",
