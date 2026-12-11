@@ -500,4 +500,5 @@ const LEX = {
   "document": "〔名〕ドキュメント・資料",
   "talked": "〔動〕話した（talk の過去形）",
   "what we talked about": "今話したこと",
+  "right away": "すぐに",
 };

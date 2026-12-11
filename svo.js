@@ -162,7 +162,6 @@ const SVO = [
   "1|{V|Can} {S|you} {V|go} {M|back} {M|to the **previous** version}?",
   // 意見を言う
   "3|{S|I} {V|think} {O|it's a little too **bright**}.",
-  "3|{S|I} {V|think} {O|it should be more **natural**}.",
   "2+2|{M|Overall} {S|it}{V|'s} {C|good}, but {S|**this part**} {V|is} {M|a little} {C|off}.",
   "3|{S|I} {V|feel like} {O|something's **off**}.",
   "3|{S|I} {V|don't know} {O|if this is **right**}.",
@@ -181,6 +180,7 @@ const SVO = [
   "4|{V|Can} {S|you} {V|show} {O|me} {O|the **before** and after}?",
   "3|{V|Can} {S|you} {V|share} {O|your **screen**}?",
   "5+1|{V|Let} {O|me} {C|check}, and {S|I}{V|'ll get} {M|**back**} {M|to you}.",
+  "3|{S|I}{V|'ll check} {O|it} {M|**right away**}.",
   "2|{V|Is} {S|this} {C|**okay**}?",
   // いくつか伝える
   "3|{M|**First**}, {V|can} {S|you} {V|fix} {O|this part}?",
@@ -200,7 +200,6 @@ const SVO = [
   // チャット⇔口頭
   "3|{S|I}{V|'ll send} {O|it} {M|on **chat**} {M|later}.",
   "3|{S|I} {M|just} {V|**sent**} {O|it} {M|on chat}.",
-  "3|{V|Did} {S|you} {V|see} {O|my **message**}?",
   "3|Sorry, {S|I} {V|**missed**} {O|your message}.",
   "4|{V|Can} {S|you} {V|send} {O|me} {O|a **screenshot**}?",
   "3|{V|Do} {S|you} {V|have} {O|a **minute**}?",

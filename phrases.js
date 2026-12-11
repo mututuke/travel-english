@@ -289,7 +289,6 @@ const SCENES = [
     id: "w-opinion", mode: "work", icon: "💭", name: "意見を言う",
     items: [
       ["s", "少し明るすぎると思う", "I think it's a little too **bright**.", "aɪ θɪŋk ɪts ə ˈlɪtəl tuː braɪt"],
-      ["s", "もっと自然にした方がいいと思う", "I think it should be more **natural**.", "aɪ θɪŋk ɪt ʃʊd bi mɔːr ˈnætʃərəl"],
       ["s", "全体的にはいいけど、ここが少し気になる", "Overall it's good, but **this part** is a little off.", "ˌoʊvɚˈɔːl ɪts ɡʊd, bʌt ðɪs pɑːrt ɪz ə ˈlɪtəl ɔːf"],
       ["s", "何か違う気がする", "I feel like something's **off**.", "aɪ fiːl laɪk ˈsʌmθɪŋz ɔːf"],
       ["s", "これで合っているかわからない", "I don't know if this is **right**.", "aɪ doʊnt noʊ ɪf ðɪs ɪz raɪt"],
@@ -317,6 +316,7 @@ const SCENES = [
       ["s", "画面を共有してもらえる？", "Can you share your **screen**?", "kən ju ʃɛr jɚ skriːn"],
       ["s", "ごめん、もう一回言ってもらえる？", "Sorry, could you say that **again**?", "ˈsɑːri, kʊd ju seɪ ðæt əˈɡɛn"],
       ["s", "確認して、あとで返事するね", "Let me check, and I'll get **back** to you.", "lɛt mi tʃɛk, ænd aɪl ɡɛt bæk tə ju"],
+      ["s", "すぐ確認するね", "I'll check it **right away**.", "aɪl tʃɛk ɪt raɪt əˈweɪ"],
       ["q", "これで大丈夫ですか？", "Is this **okay**?", "ɪz ðɪs oʊˈkeɪ"],
     ],
   },
@@ -356,7 +356,6 @@ const SCENES = [
     items: [
       ["s", "あとでチャットで送るね", "I'll send it on **chat** later.", "aɪl sɛnd ɪt ɑːn tʃæt ˈleɪtɚ"],
       ["s", "今チャットで送ったよ", "I just **sent** it on chat.", "aɪ dʒʌst sɛnt ɪt ɑːn tʃæt"],
-      ["s", "メッセージ見た？", "Did you see my **message**?", "dɪd ju siː maɪ ˈmɛsɪdʒ"],
       ["s", "ごめん、メッセージを見落としてた", "Sorry, I **missed** your message.", "ˈsɑːri, aɪ mɪst jɚ ˈmɛsɪdʒ"],
       ["s", "スクショを送ってもらえる？", "Can you send me a **screenshot**?", "kən ju sɛnd mi ə ˈskriːnʃɑːt"],
       ["s", "今ちょっといい？", "Do you have a **minute**?", "də ju hæv ə ˈmɪnɪt"],
