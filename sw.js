@@ -1,5 +1,5 @@
 // 文を追加・修正したら VERSION を上げる（上げないと iPhone に古い内容が残る）
-const VERSION = 'v22';
+const VERSION = 'v23';
 const CACHE = 'tabi-eigo-' + VERSION;
 // 同じ英文のまま声だけ録り直した音声。前の版から写すと古い声が残るので、これだけはサーバーから取り直す
 const REDONE = new Set(['./audio/0eafcf72.mp3', './audio/16b214be.mp3', './audio/2995bea2.mp3', './audio/39c617c5.mp3', './audio/3fcc30f5.mp3', './audio/449fcf12.mp3', './audio/60e272e4.mp3', './audio/77a5020f.mp3', './audio/87312f68.mp3', './audio/95a28b88.mp3', './audio/980d7b8c.mp3', './audio/9d7c11c7.mp3', './audio/a5a93d2e.mp3', './audio/a8feb80e.mp3', './audio/ad232bb1.mp3', './audio/b4f8950c.mp3', './audio/bd2c7893.mp3', './audio/d1364000.mp3', './audio/d385a7ac.mp3', './audio/e7809a89.mp3', './audio/f6062cee.mp3']);

@@ -21,6 +21,8 @@ let sortByRank = localStorage.getItem(SORT_KEY) === '1';
 const ALL = [];
 SCENES.forEach(sc => sc.items.forEach(([t, ja, en, ipa]) => ALL.push({ t, ja, en, ipa, sc })));
 const byKey = new Map(ALL.map(it => [it.en, it]));
+// 旅行と仕事の両方にある文は、重要度や数を数えるときは1つにまとめる
+const UNIQ = ALL.filter(it => byKey.get(it.en) === it);
 
 // 重要度（0〜5）。何もつけていない文は1、0は消す候補。旧バージョンのお気に入りは重要度3として引き継ぐ
 let ranks = JSON.parse(localStorage.getItem(RANK_KEY) || 'null');
@@ -56,11 +58,34 @@ const MERGED = {
   "Give me five **minutes**.": "Give me a **second**.",
   "I think that's a **great** idea.": "I think that's a **great** idea. Let me check.",
   "Good point. I'm gonna **think** about it.": "I think that's a **great** idea. Let me check.",
+  "I'll write it **down** in the chat.": "I'm gonna send what we **talked** about on chat.",
+  "I'll send it on chat, **just in case**.": "I'll send it on **chat** later.",
+  "I'll send you a **list** on chat.": "I'll send it on **chat** later.",
+  "I sent you the **link**.": "I just **sent** it on chat.",
+  "Can you check the **chat**?": "Did you see my **message**?",
+  "Let me share my **screen**.": "Can you share your **screen**?",
+  "I'll **reply** later.": "Let me check, and I'll get **back** to you.",
+  "Can you finish it **today**?": "Can you get it done by **Friday**?",
+  "Also, can you check **this**?": "Also, can you update the **document**?",
+  "It's too **dark**, so can you make it brighter?": "It looks **strange**, so can you fix it?",
+  "It looks a little **unnatural**.": "I think it should be more **natural**.",
+  "This part is too **thin**.": "I think it's a little too **bright**.",
+  "It's **better** than before.": "It's way **better** now.",
+  "I'm with my **coworkers**.": "I'm here with my **team**.",
+  "How **much** is it?": "How **much** is this?",
+  "Where is the **station**?": "Where is the **restroom**?",
+  "Where is a **pharmacy**?": "Where is the **restroom**?",
+  "Where can I buy a **ticket**?": "**Two** tickets, please.",
+  "Can I have the **menu**?": "Do you have an **English** menu?",
+  "A **beer**, please.": "**Chicken**, please.",
+  "Can I have a **bag**?": "Can I have some **water**?",
+  "I have a **headache**.": "I don't feel **well**.",
 };
 if (Object.keys(MERGED).some(k => k in ranks)) {
   for (const [from, to] of Object.entries(MERGED)) {
     if (!(from in ranks)) continue;
-    ranks[to] = Math.max(ranks[to] || 0, ranks[from]);
+    const n = Math.max(ranks[to] ?? 1, ranks[from]);
+    if (n === 1) delete ranks[to]; else ranks[to] = n;
     delete ranks[from];
   }
   localStorage.setItem(RANK_KEY, JSON.stringify(ranks));
@@ -211,12 +236,12 @@ const RANK_NOTE = {
   0: '消す候補です。「コピー」してチャットに貼ってください。',
   1: '最初はどの文も★1です。★1をもう一度押すと★0になります。',
 };
-const rankCount = n => ALL.filter(it => rankOf(it) === n).length;
+const rankCount = n => UNIQ.filter(it => rankOf(it) === n).length;
 function rankView() {
   if (rankTab === null) rankTab = rankCount(0) ? 0 : 1;
   const seg = [0, 1, 2, 3, 4, 5].map(n =>
     `<button class="${n === rankTab ? 'on' : ''}" data-act="rtab" data-n="${n}">★${n}<small>${rankCount(n)}</small></button>`).join('');
-  const list = ALL.filter(it => rankOf(it) === rankTab);
+  const list = UNIQ.filter(it => rankOf(it) === rankTab);
   let lastSc = null;
   const cards = list.map(it => {
     const head = it.sc === lastSc ? '' : `<div class="from">${esc(it.sc.name)}</div>`;
@@ -261,7 +286,7 @@ function scopeList() {
   const scope = $('#pScope').value;
   lastScope = scope;
   const list = scope.startsWith('all-') ? ALL.filter(it => modeOf(it.sc) === scope.slice(4))
-    : scope.startsWith('rank-') ? ALL.filter(it => rankOf(it) >= Number(scope.slice(5)))
+    : scope.startsWith('rank-') ? UNIQ.filter(it => rankOf(it) >= Number(scope.slice(5)))
     : ALL.filter(it => it.sc.id === scope);
   return list.filter(it => rankOf(it) > 0);
 }
@@ -473,7 +498,7 @@ function settings() {
     ${row('★0', '消す候補', '★1をもう一度押すと★0。練習と聞き流しに出ません')}
     ${row('★2〜5', '大事な文', '練習で「★3以上」などの範囲に選べます')}
     <h3>このアプリ</h3>
-    ${row('文の数', `${ALL.length}文`)}
+    ${row('文の数', `${UNIQ.length}文`)}
     ${row('オフライン', '一度開けばネットなしで使えます')}
     ${row('版', '<span id="ver">―</span>')}`;
   if (window.caches) caches.keys().then(keys => {
@@ -609,7 +634,7 @@ view.addEventListener('click', e => {
       animate(view, 'v-fade');
     } else if (act === 'copy') {
       const n = Number(actEl.dataset.n);
-      const lines = ALL.filter(it => rankOf(it) === n).map(it => `${plain(it.en)}（${it.ja}）`);
+      const lines = UNIQ.filter(it => rankOf(it) === n).map(it => `${plain(it.en)}（${it.ja}）`);
       copyText(`★${n}\n` + lines.join('\n'))
         .then(() => { actEl.textContent = 'コピーしました'; })
         .catch(() => { actEl.textContent = 'コピーできませんでした'; });
