@@ -151,18 +151,16 @@ const SVO = [
   "3|{M|Also}, {V|can} {S|you} {V|update} {O|the **document**}?",
   "2|{S|This} {V|is} {C|**urgent**}.",
   "4|{S|I}{V|'m gonna send} {O|you} {O|some **references**}.",
-  "3|{S|You} {V|can do} {O|it} {M|your **way**}.",
   "5|{V|Let} {O|me} {C|know} {M|when it's **done**}.",
   // 修正をお願いする
   "5|{V|Can} {S|you} {V|make} {O|it} {M|a little} {C|**brighter**}?",
   "3|{V|Can} {S|you} {V|change} {O|the **color**}?",
   "3|{V|Can} {S|you} {V|move} {O|it} {M|a little} {M|to the **left**}?",
-  "3+3|{S|This part} {V|**bothers**} {O|me}, so {V|can} {S|you} {V|fix} {O|it}?",
+  "2+3|{S|This part} {V|looks} {C|a little **off**}, so {V|can} {S|you} {V|fix} {O|it}?",
   "3|{S|You} {V|can} {M|just} {V|fix} {O|**this** part}.",
   "1|{V|Can} {S|you} {V|go} {M|back} {M|to the **previous** version}?",
   // 意見を言う
   "3|{S|I} {V|think} {O|it's a little too **bright**}.",
-  "2+2|{M|Overall} {S|it}{V|'s} {C|good}, but {S|**this part**} {V|is} {M|a little} {C|off}.",
   "3|{S|I} {V|feel like} {O|something's **off**}.",
   "3|{S|I} {V|don't know} {O|if this is **right**}.",
   "5|{S|I} {V|would make} {O|it} {M|a little} {C|**darker**}.",
@@ -181,7 +179,6 @@ const SVO = [
   "3|{V|Can} {S|you} {V|share} {O|your **screen**}?",
   "5+1|{V|Let} {O|me} {C|check}, and {S|I}{V|'ll get} {M|**back**} {M|to you}.",
   "3|{S|I}{V|'ll check} {O|it} {M|**right away**}.",
-  "2|{V|Is} {S|this} {C|**okay**}?",
   // いくつか伝える
   "3|{M|**First**}, {V|can} {S|you} {V|fix} {O|this part}?",
   "4|And {M|**last**}, {V|can} {S|you} {V|send} {O|me} {O|the file}?",

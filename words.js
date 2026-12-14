@@ -501,7 +501,6 @@ const LEX = {
   "talked": "〔動〕話した（talk の過去形）",
   "what we talked about": "今話したこと",
   "right away": "すぐに",
-  "bothers": "〔動〕気になる（〜を困らせる）",
   "hide": "〔動〕隠す",
   "fill": "〔動〕埋める",
   "hole": "〔名〕穴",
