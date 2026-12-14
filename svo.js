@@ -2,8 +2,6 @@
 // 印を外すと phrases.js の英文と完全に一致させること。主語も動詞もない短い言い方は入れない
 const SVO = [
   // 基本・聞き返し
-  "3|{V|**Excuse**} {O|me}.",
-  "3|{V|**Thank**} {O|you}.",
   "2|{S|I}{V|'m} {C|**good**}, thanks.",
   "3|Sorry, {V|could} {S|you} {V|say} {O|that} {M|**again**}?",
   "1|{V|Could} {S|you} {V|speak} {M|**slowly**}?",
@@ -179,15 +177,14 @@ const SVO = [
   "3|{S|I}{V|'ll check} {O|it} {M|**right away**}.",
   "3|{V|Do} {S|you} {V|know} {O|how to **fix** this}?",
   "3|{S|I} {V|think} {O|we can talk about it} {M|if you **need** to}.",
-  "3|{V|Wanna go get} {O|a **drink**}?",
+  "3|{V|Do} {S|you} {V|wanna go get} {O|a **drink**}?",
   "3|{O|What **anime**} {V|do} {S|you} {V|like}?",
   "3|{V|Are} {S|you} {V|playing} {O|any **games**} {M|right now}?",
-  "3|{V|Wanna get} {O|**lunch**} {M|together}?",
+  "3|{V|Do} {S|you} {V|wanna get} {O|**lunch**} {M|together}?",
   "3|{O|What} {V|do} {S|you} {V|wanna **eat**}?",
   "2|{S|This} {V|is} {C|really **good**}.",
   "3|{V|Do} {S|you} {V|miss} {O|Italian **food**}?",
   "2|{S|We}{V|'re} {C|the same **age**}, right?",
-  "2|{C|How}{V|'s} {S|your **family**}?",
   "2|Thanks for today. {S|That} {V|was} {C|**fun**}.",
   // いくつか伝える
   "3|{M|**First**}, {V|can} {S|you} {V|fix} {O|this part}?",

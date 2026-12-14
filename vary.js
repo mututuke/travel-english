@@ -2,8 +2,6 @@
 // [型（＿ が入れ替えるところ）, [[入れ替えた文（** は変えた部分）, 日本語], ...]]
 const VARY = {
   // 基本・聞き返し
-  "Excuse me.": ["Excuse me, ＿?", [["Excuse me, **is this seat free**?", "すみません、この席空いてますか？"], ["Excuse me, **where is the restroom**?", "すみません、トイレはどこですか？"]]],
-  "Thank you.": ["Thank you ＿.", [["Thank you **for your help**.", "手伝ってくれてありがとう"], ["Thank you **for your time**.", "時間をとってくれてありがとう"], ["Thank you **so much**.", "本当にありがとう"]]],
   "Yes, please.": ["＿, please.", [["**Coffee**, please.", "コーヒーをお願いします"], ["**The bill**, please.", "お会計をお願いします"], ["**One more**, please.", "もう1つお願いします"], ["**No**, thanks.", "いいえ、結構です"], ["**Can** I have some more?", "もう少しもらえますか？"]]],
   "I'm good, thanks.": ["＿, thanks.", [["**I'm fine**, thanks.", "大丈夫です、ありがとう"], ["**I'm okay**, thanks.", "平気です、ありがとう"], ["**No**, thanks.", "いいえ、結構です"], ["**Are** you good?", "大丈夫？"]]],
   "Sorry, could you say that again?": ["Sorry, could you ＿?", [["Sorry, could you **say it slowly**?", "すみません、ゆっくり言ってもらえますか？"], ["Sorry, could you **spell it**?", "すみません、つづりを教えてもらえますか？"], ["Sorry, could you **show me**?", "すみません、見せてもらえますか？"]]],
@@ -190,15 +188,14 @@ const VARY = {
   "Let me check, and I'll get back to you.": ["Let me ＿, and I'll get back to you.", [["Let me **ask the client**, and I'll get back to you.", "クライアントに聞いて、あとで返事するね"], ["Let me **think about it**, and I'll get back to you.", "考えて、あとで返事するね"], ["Let me **check the schedule**, and I'll get back to you.", "スケジュールを確認して、あとで返事するね"], ["I **can't** check it today.", "今日は確認できない"], ["**Can** you check and get back to me?", "確認して返事もらえる？"]]],
   "I'll check it right away.": ["I'll ＿ it right away.", [["I'll **fix** it right away.", "すぐ直すね"], ["I'll **send** it right away.", "すぐ送るね"], ["I'll check it **tomorrow**.", "明日確認するね"], ["I **can't** check it right away.", "すぐには確認できない"], ["**Can** you check it right away?", "すぐ確認してもらえる？"]]],
   "Do you know how to fix this?": ["Do you know ＿?", [["Do you know how to **hide** this?", "これってどうやったら隠せるかわかる？"], ["Do you know **why** this happens?", "なんでこうなるかわかる？"], ["I **don't** know how to fix this.", "これの直し方がわからない"]]],
-  "Wanna go get a drink?": ["Wanna go ＿?", [["Wanna go get **coffee**?", "コーヒー取りに行かない？"], ["Did you already **use** it today?", "今日もう使った？"], ["I **can't** right now. Maybe later?", "今は無理。あとでどう？"]]],
+  "Do you wanna go get a drink?": ["Do you wanna go ＿?", [["Do you wanna go get **coffee**?", "コーヒー取りに行かない？"], ["Did you already **use** it today?", "今日もう使った？"], ["I **can't** right now. Maybe later?", "今は無理。あとでどう？"]]],
   "What anime do you like?": ["What ＿ do you like?", [["What **games** do you like?", "どんなゲームが好き？"], ["What **manga** do you like?", "どんな漫画が好き？"], ["Have you **seen** this one?", "これ見た？"], ["You **should** watch it.", "見たほうがいいよ"]]],
   "Are you playing any games right now?": ["Are you ＿ right now?", [["Are you **reading** any manga right now?", "今なにか漫画読んでる？"], ["Are you **watching** any anime right now?", "今なにかアニメ見てる？"], ["I'm **really** into this game.", "このゲームにハマってる"]]],
-  "Wanna get lunch together?": ["Wanna get ＿ together?", [["Wanna get **dinner** together?", "一緒に夕飯行かない？"], ["Wanna get **a drink** after work?", "仕事のあと飲みに行かない？"], ["**Sorry**, I already ate.", "ごめん、もう食べちゃった"]]],
+  "Do you wanna get lunch together?": ["Do you wanna get ＿ together?", [["Do you wanna get **dinner** together?", "一緒に夕飯行かない？"], ["Do you wanna get **a drink** after work?", "仕事のあと飲みに行かない？"], ["**Sorry**, I already ate.", "ごめん、もう食べちゃった"]]],
   "What do you wanna eat?": ["What do you wanna ＿?", [["What do you wanna **drink**?", "何飲みたい？"], ["I wanna eat **ramen**.", "ラーメンが食べたい"], ["**Anything** is fine.", "何でもいいよ"]]],
   "This is really good.": ["This is really ＿.", [["This is really **spicy**.", "これすごく辛い"], ["**Is** it good?", "おいしい？"], ["You **should** try this.", "これ食べてみて"]]],
   "Do you miss Italian food?": ["Do you miss ＿?", [["Do you miss **Italy**?", "イタリアが恋しくなる？"], ["What's your **favorite** Italian food?", "一番好きなイタリア料理は？"], ["Do you **like** Japanese food?", "日本の料理は好き？"]]],
   "We're the same age, right?": ["We're ＿, right?", [["We're **both married**, right?", "お互い結婚してるよね？"], ["We **both** like anime.", "二人ともアニメ好きだよね"]]],
-  "How's your family?": ["How's your ＿?", [["How's your **wife**?", "奥さんは元気？"], ["Do you have **kids**?", "子どもはいる？"], ["My family is **fine**, thanks.", "うちの家族は元気だよ、ありがとう"]]],
   "Thanks for today. That was fun.": ["Thanks for ＿. That was fun.", [["Thanks for **lunch**.", "お昼ありがとう"], ["Let's do it **again**.", "またやろう"], ["See you **tomorrow**.", "また明日"]]],
   "I think we can talk about it if you need to.": ["I think we can ＿ if you need to.", [["I think we can **ask the team** if you need to.", "必要ならチームに聞けると思う"], ["I think we can **change the schedule** if you need to.", "必要ならスケジュールを変えられると思う"], ["**Let me know** if you need help.", "助けが必要なら言ってね"]]],
 

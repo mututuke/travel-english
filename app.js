@@ -86,6 +86,8 @@ const MERGED = {
   "A **beer**, please.": "**Chicken**, please.",
   "Can I have a **bag**?": "Can I have some **water**?",
   "I have a **headache**.": "I don't feel **well**.",
+  "Wanna go get a **drink**?": "Do you wanna go get a **drink**?",
+  "Wanna get **lunch** together?": "Do you wanna get **lunch** together?",
   "I'm gonna send what we **talked** about on chat.": "I'm gonna send you what we **talked** about on chat.",
   "This part **bothers** me, so can you fix it?": "This part looks a little **off**, so can you fix it?",
   "It looks **strange**, so can you fix it?": "This part looks a little **off**, so can you fix it?",
@@ -287,6 +289,7 @@ function copyText(text) {
 // 練習
 let P = null;
 let lastScope = null;
+let lastRank = '1';
 function shuffle(a) {
   for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
   return a;
@@ -294,10 +297,11 @@ function shuffle(a) {
 function scopeList() {
   const scope = $('#pScope').value;
   lastScope = scope;
-  const list = scope.startsWith('all-') ? ALL.filter(it => modeOf(it.sc) === scope.slice(4))
-    : scope.startsWith('rank-') ? UNIQ.filter(it => rankOf(it) >= Number(scope.slice(5)))
+  lastRank = $('#pRank').value;
+  const list = scope === 'all' ? UNIQ
+    : scope.startsWith('all-') ? ALL.filter(it => modeOf(it.sc) === scope.slice(4))
     : ALL.filter(it => it.sc.id === scope);
-  return list.filter(it => rankOf(it) > 0);
+  return list.filter(it => rankOf(it) >= Math.max(1, Number(lastRank)));
 }
 function startPractice(pmode) {
   let list = scopeList();
@@ -407,16 +411,17 @@ function practice() {
     const group = m => `<optgroup label="${MODES[m]}"><option value="all-${m}">${MODES[m]}：すべて</option>`
       + SCENES.filter(sc => modeOf(sc) === m).map(sc => `<option value="${sc.id}">${sceneNo(sc)}　${esc(sc.name)}</option>`).join('')
       + `</optgroup>`;
-    const rankOpts = `<optgroup label="★ 重要度">`
-      + [[5, '★5 だけ'], [4, '★4 以上'], [3, '★3 以上'], [2, '★2 以上']]
-        .map(([n, label]) => `<option value="rank-${n}">${label}</option>`).join('') + `</optgroup>`;
+    const rankOpts = [[1, 'すべて'], [2, '★2 以上'], [3, '★3 以上'], [4, '★4 以上'], [5, '★5 だけ']]
+      .map(([n, label]) => `<option value="${n}">${label}</option>`).join('');
     view.innerHTML = `<div class="bar"><h2>練習</h2></div>
-      <label class="field"><span>練習する範囲</span><select id="pScope">${rankOpts}${Object.keys(MODES).map(group).join('')}</select></label>
+      <label class="field"><span>練習する範囲</span><select id="pScope"><option value="all">すべてのカテゴリー</option>${Object.keys(MODES).map(group).join('')}</select></label>
+      <label class="field"><span>重要度</span><select id="pRank">${rankOpts}</select></label>
       <button class="btn primary" data-act="say">言う練習<small>日本語を見て、英語を声に出す</small></button>
       <button class="btn" data-act="listen">聞く練習<small>英語を聞いて、意味を考える</small></button>
       <button class="btn" data-act="flow">聞き流し<small>手がふさがっていてもOK。英語と日本語を自動で流す</small></button>
       <p class="note" id="pMsg"></p>`;
     $('#pScope').value = lastScope || 'all-' + mode;
+    $('#pRank').value = lastRank;
     return;
   }
   if (P.i >= P.list.length) {

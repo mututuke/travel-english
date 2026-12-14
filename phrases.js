@@ -6,8 +6,6 @@ const SCENES = [
     id: "basic", icon: "💬", name: "基本・聞き返し",
     note: "どの場面でも使える。困ったらまずここ。",
     items: [
-      ["s", "すみません（呼びかけ）", "**Excuse** me.", "ɪkˈskjuːz mi"],
-      ["s", "ありがとう", "**Thank** you.", "ˈθæŋk ju"],
       ["s", "はい、お願いします", "Yes, **please**.", "jɛs, pliːz"],
       ["s", "大丈夫です（断る）", "I'm **good**, thanks.", "aɪm ɡʊd, θæŋks"],
       ["s", "もう一度言ってもらえますか？", "Sorry, could you say that **again**?", "ˈsɑːri, kʊd ju seɪ ðæt əˈɡɛn"],
@@ -361,7 +359,7 @@ const SCENES = [
     id: "c-office", mode: "chat", icon: "🥤", name: "オフィスで",
     note: "アニメ・漫画・ゲームは共通の話題。What 〇〇 do you like? の〇〇を入れ替える。",
     items: [
-      ["s", "飲み物取りに行かない？", "Wanna go get a **drink**?", "ˈwɑːnə ɡoʊ ɡɛt ə drɪŋk"],
+      ["s", "飲み物取りに行かない？", "Do you wanna go get a **drink**?", "də ju ˈwɑːnə ɡoʊ ɡɛt ə drɪŋk"],
       ["s", "どんなアニメが好き？", "What **anime** do you like?", "wʌt ˈænəˌmeɪ də ju laɪk"],
       ["s", "今なにかゲームやってる？", "Are you playing any **games** right now?", "ɑːr ju ˈpleɪɪŋ ˈɛni ɡeɪmz raɪt naʊ"],
     ],
@@ -369,7 +367,7 @@ const SCENES = [
   {
     id: "c-lunch", mode: "chat", icon: "🍱", name: "お昼ごはん",
     items: [
-      ["s", "一緒にお昼行かない？", "Wanna get **lunch** together?", "ˈwɑːnə ɡɛt lʌntʃ təˈɡɛðɚ"],
+      ["s", "一緒にお昼行かない？", "Do you wanna get **lunch** together?", "də ju ˈwɑːnə ɡɛt lʌntʃ təˈɡɛðɚ"],
       ["s", "何食べたい？", "What do you wanna **eat**?", "wʌt də ju ˈwɑːnə iːt"],
       ["s", "これすごくおいしい", "This is really **good**.", "ðɪs ɪz ˈrɪəli ɡʊd"],
       ["s", "イタリアの料理が恋しくなる？", "Do you miss Italian **food**?", "də ju mɪs ɪˈtæljən fuːd"],
@@ -380,7 +378,6 @@ const SCENES = [
     note: "同い年で、お互い結婚している。",
     items: [
       ["s", "同い年だよね？", "We're the same **age**, right?", "wɪr ðə seɪm eɪdʒ, raɪt"],
-      ["s", "家族は元気？", "How's your **family**?", "haʊz jɚ ˈfæməli"],
       ["s", "今日はありがとう、楽しかった", "Thanks for today. That was **fun**.", "θæŋks fɚ təˈdeɪ. ðæt wəz fʌn"],
     ],
   },
