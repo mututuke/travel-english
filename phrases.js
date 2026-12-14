@@ -280,7 +280,7 @@ const SCENES = [
       ["s", "もう少し明るくしてもらえますか？", "Can you make it a little **brighter**?", "kən ju meɪk ɪt ə ˈlɪtəl ˈbraɪtɚ"],
       ["s", "色を変えてもらえますか？", "Can you change the **color**?", "kən ju tʃeɪndʒ ðə ˈkʌlɚ"],
       ["s", "少し左に動かしてもらえますか？", "Can you move it a little to the **left**?", "kən ju muːv ɪt ə ˈlɪtəl tə ðə lɛft"],
-      ["s", "変に見えるので、直してもらえますか？", "It looks **strange**, so can you fix it?", "ɪt lʊks streɪndʒ, soʊ kən ju fɪks ɪt"],
+      ["s", "ここが気になるので、直してもらえますか？", "This part **bothers** me, so can you fix it?", "ðɪs pɑːrt ˈbɑːðɚz mi, soʊ kən ju fɪks ɪt"],
       ["s", "ここだけ直してくれればOK", "You can just fix **this** part.", "ju kən dʒʌst fɪks ðɪs pɑːrt"],
       ["s", "前のバージョンに戻してもらえますか？", "Can you go back to the **previous** version?", "kən ju ɡoʊ bæk tə ðə ˈpriːviəs ˈvɝːʒən"],
     ],

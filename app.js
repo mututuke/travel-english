@@ -72,7 +72,7 @@ const MERGED = {
   "I'll **reply** later.": "Let me check, and I'll get **back** to you.",
   "Can you finish it **today**?": "Can you get it done by **Friday**?",
   "Also, can you check **this**?": "Also, can you update the **document**?",
-  "It's too **dark**, so can you make it brighter?": "It looks **strange**, so can you fix it?",
+  "It's too **dark**, so can you make it brighter?": "This part **bothers** me, so can you fix it?",
   "It looks a little **unnatural**.": "I think it should be more **natural**.",
   "This part is too **thin**.": "I think it's a little too **bright**.",
   "It's **better** than before.": "It's way **better** now.",
@@ -85,6 +85,7 @@ const MERGED = {
   "A **beer**, please.": "**Chicken**, please.",
   "Can I have a **bag**?": "Can I have some **water**?",
   "I have a **headache**.": "I don't feel **well**.",
+  "It looks **strange**, so can you fix it?": "This part **bothers** me, so can you fix it?",
 };
 if (Object.keys(MERGED).some(k => k in ranks)) {
   for (const [from, to] of Object.entries(MERGED)) {

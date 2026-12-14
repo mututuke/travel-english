@@ -157,7 +157,7 @@ const SVO = [
   "5|{V|Can} {S|you} {V|make} {O|it} {M|a little} {C|**brighter**}?",
   "3|{V|Can} {S|you} {V|change} {O|the **color**}?",
   "3|{V|Can} {S|you} {V|move} {O|it} {M|a little} {M|to the **left**}?",
-  "2+3|{S|It} {V|looks} {C|**strange**}, so {V|can} {S|you} {V|fix} {O|it}?",
+  "3+3|{S|This part} {V|**bothers**} {O|me}, so {V|can} {S|you} {V|fix} {O|it}?",
   "3|{S|You} {V|can} {M|just} {V|fix} {O|**this** part}.",
   "1|{V|Can} {S|you} {V|go} {M|back} {M|to the **previous** version}?",
   // 意見を言う
