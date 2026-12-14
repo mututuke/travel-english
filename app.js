@@ -6,7 +6,7 @@ const RANK_KEY = 'rank-v1';
 const MODE_KEY = 'mode-v1';
 const SORT_KEY = 'sort-v1';
 const TAG = { q: '聞かれる', w: '単語' };
-const MODES = { travel: '旅行', work: '仕事' };
+const MODES = { travel: '旅行', work: '仕事', chat: '雑談' };
 const IC = {
   play: '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z"/></svg>',
   star: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-2.9-5.6 2.9 1.1-6.2L3 9.6l6.2-.9z"/></svg>',
@@ -15,7 +15,8 @@ const IC = {
 };
 const WAVE = '<span class="wave"><i></i><i></i><i></i><i></i></span>';
 const modeOf = sc => sc.mode || 'travel';
-let mode = localStorage.getItem(MODE_KEY) === 'work' ? 'work' : 'travel';
+let mode = localStorage.getItem(MODE_KEY);
+if (!(mode in MODES)) mode = 'travel';
 let sortByRank = localStorage.getItem(SORT_KEY) === '1';
 const AREA_KEY = 'area-v1';
 let area = localStorage.getItem(AREA_KEY) || 'all';
@@ -63,7 +64,7 @@ const MERGED = {
   "Give me five **minutes**.": "Give me a **second**.",
   "I think that's a **great** idea.": "I think that's a **great** idea. Let me check.",
   "Good point. I'm gonna **think** about it.": "I think that's a **great** idea. Let me check.",
-  "I'll write it **down** in the chat.": "I'm gonna send what we **talked** about on chat.",
+  "I'll write it **down** in the chat.": "I'm gonna send you what we **talked** about on chat.",
   "I'll send it on chat, **just in case**.": "I'll send it on **chat** later.",
   "I'll send you a **list** on chat.": "I'll send it on **chat** later.",
   "I sent you the **link**.": "I just **sent** it on chat.",
@@ -85,6 +86,7 @@ const MERGED = {
   "A **beer**, please.": "**Chicken**, please.",
   "Can I have a **bag**?": "Can I have some **water**?",
   "I have a **headache**.": "I don't feel **well**.",
+  "I'm gonna send what we **talked** about on chat.": "I'm gonna send you what we **talked** about on chat.",
   "This part **bothers** me, so can you fix it?": "This part looks a little **off**, so can you fix it?",
   "It looks **strange**, so can you fix it?": "This part looks a little **off**, so can you fix it?",
 };
@@ -409,7 +411,7 @@ function practice() {
       + [[5, '★5 だけ'], [4, '★4 以上'], [3, '★3 以上'], [2, '★2 以上']]
         .map(([n, label]) => `<option value="rank-${n}">${label}</option>`).join('') + `</optgroup>`;
     view.innerHTML = `<div class="bar"><h2>練習</h2></div>
-      <label class="field"><span>練習する範囲</span><select id="pScope">${rankOpts}${group('travel')}${group('work')}</select></label>
+      <label class="field"><span>練習する範囲</span><select id="pScope">${rankOpts}${Object.keys(MODES).map(group).join('')}</select></label>
       <button class="btn primary" data-act="say">言う練習<small>日本語を見て、英語を声に出す</small></button>
       <button class="btn" data-act="listen">聞く練習<small>英語を聞いて、意味を考える</small></button>
       <button class="btn" data-act="flow">聞き流し<small>手がふさがっていてもOK。英語と日本語を自動で流す</small></button>

@@ -157,7 +157,6 @@ const SVO = [
   "3|{V|Can} {S|you} {V|change} {O|the **color**}?",
   "3|{V|Can} {S|you} {V|move} {O|it} {M|a little} {M|to the **left**}?",
   "2+3|{S|This part} {V|looks} {C|a little **off**}, so {V|can} {S|you} {V|fix} {O|it}?",
-  "3|{S|You} {V|can} {M|just} {V|fix} {O|**this** part}.",
   "1|{V|Can} {S|you} {V|go} {M|back} {M|to the **previous** version}?",
   // 意見を言う
   "3|{S|I} {V|think} {O|it's a little too **bright**}.",
@@ -170,7 +169,6 @@ const SVO = [
   // OKを出す・ほめる
   "2|{V|Looks} {C|**good**}.",
   "3|{S|I} {V|trust} {O|your **eye**}.",
-  "3|{V|Take} {O|your **time**}.",
   // 進み具合・質問
   "3|{M|When} {V|can} {S|you} {V|**finish**} {O|it}?",
   "3|{V|Do} {S|you} {V|need} {O|**anything**}?",
@@ -179,9 +177,20 @@ const SVO = [
   "3|{V|Can} {S|you} {V|share} {O|your **screen**}?",
   "5+1|{V|Let} {O|me} {C|check}, and {S|I}{V|'ll get} {M|**back**} {M|to you}.",
   "3|{S|I}{V|'ll check} {O|it} {M|**right away**}.",
+  "3|{V|Do} {S|you} {V|know} {O|how to **fix** this}?",
+  "3|{S|I} {V|think} {O|we can talk about it} {M|if you **need** to}.",
+  "3|{V|Wanna go get} {O|a **drink**}?",
+  "3|{O|What **anime**} {V|do} {S|you} {V|like}?",
+  "3|{V|Are} {S|you} {V|playing} {O|any **games**} {M|right now}?",
+  "3|{V|Wanna get} {O|**lunch**} {M|together}?",
+  "3|{O|What} {V|do} {S|you} {V|wanna **eat**}?",
+  "2|{S|This} {V|is} {C|really **good**}.",
+  "3|{V|Do} {S|you} {V|miss} {O|Italian **food**}?",
+  "2|{S|We}{V|'re} {C|the same **age**}, right?",
+  "2|{C|How}{V|'s} {S|your **family**}?",
+  "2|Thanks for today. {S|That} {V|was} {C|**fun**}.",
   // いくつか伝える
   "3|{M|**First**}, {V|can} {S|you} {V|fix} {O|this part}?",
-  "4|And {M|**last**}, {V|can} {S|you} {V|send} {O|me} {O|the file}?",
   "2|{S|Number **two**} {V|is} {C|the most important}.",
   "3|{S|I} {V|have} {O|five **comments**}.",
   // ミーティング
@@ -193,7 +202,6 @@ const SVO = [
   "4|{S|You} {V|can tell} {O|me} {O|**anything**}.",
   "3|{O|What} {V|do} {S|you} {V|wanna do} {M|**next**}?",
   "2+5|{S|I} {V|think} {S|that}{V|'s} {C|a **great** idea}. {V|Let} {O|me} {C|check}.",
-  "5|{M|How} {V|can} {S|we} {V|make} {O|the team} {C|**better**}?",
   // チャット⇔口頭
   "3|{S|I}{V|'ll send} {O|it} {M|on **chat**} {M|later}.",
   "3|{S|I} {M|just} {V|**sent**} {O|it} {M|on chat}.",
@@ -201,5 +209,5 @@ const SVO = [
   "4|{V|Can} {S|you} {V|send} {O|me} {O|a **screenshot**}?",
   "3|{V|Do} {S|you} {V|have} {O|a **minute**}?",
   "1|{V|Can} {S|we} {V|talk} {M|on a **call**}?",
-  "3|{S|I}{V|'m gonna send} {O|what we **talked** about} {M|on chat}.",
+  "4|{S|I}{V|'m gonna send} {O|you} {O|what we **talked** about} {M|on chat}.",
 ];

@@ -1,6 +1,6 @@
 // 種類: s = 自分が言う / q = 相手に言われる（聞き取り用） / w = 単語
 // 英文の **〜** は強く読むところ
-// mode: "work" のシーンは仕事モード、それ以外は旅行モードに出る
+// mode: "work" は仕事、"chat" は雑談、指定なしは旅行に出る
 const SCENES = [
   {
     id: "basic", icon: "💬", name: "基本・聞き返し",
@@ -279,7 +279,6 @@ const SCENES = [
       ["s", "色を変えてもらえますか？", "Can you change the **color**?", "kən ju tʃeɪndʒ ðə ˈkʌlɚ"],
       ["s", "少し左に動かしてもらえますか？", "Can you move it a little to the **left**?", "kən ju muːv ɪt ə ˈlɪtəl tə ðə lɛft"],
       ["s", "ここが気になるので、直してもらえますか？", "This part looks a little **off**, so can you fix it?", "ðɪs pɑːrt lʊks ə ˈlɪtəl ɔːf, soʊ kən ju fɪks ɪt"],
-      ["s", "ここだけ直してくれればOK", "You can just fix **this** part.", "ju kən dʒʌst fɪks ðɪs pɑːrt"],
       ["s", "前のバージョンに戻してもらえますか？", "Can you go back to the **previous** version?", "kən ju ɡoʊ bæk tə ðə ˈpriːviəs ˈvɝːʒən"],
     ],
   },
@@ -300,7 +299,6 @@ const SCENES = [
     items: [
       ["s", "いいね", "Looks **good**.", "lʊks ɡʊd"],
       ["s", "君の目を信じてるよ", "I trust your **eye**.", "aɪ trʌst jɚ aɪ"],
-      ["s", "急がなくていいよ", "Take your **time**.", "teɪk jɚ taɪm"],
     ],
   },
   {
@@ -314,6 +312,8 @@ const SCENES = [
       ["s", "ごめん、もう一回言ってもらえる？", "Sorry, could you say that **again**?", "ˈsɑːri, kʊd ju seɪ ðæt əˈɡɛn"],
       ["s", "確認して、あとで返事するね", "Let me check, and I'll get **back** to you.", "lɛt mi tʃɛk, ænd aɪl ɡɛt bæk tə ju"],
       ["s", "すぐ確認するね", "I'll check it **right away**.", "aɪl tʃɛk ɪt raɪt əˈweɪ"],
+      ["s", "これってどうやったら直るかわかる？", "Do you know how to **fix** this?", "də ju noʊ haʊ tə fɪks ðɪs"],
+      ["s", "必要だったら相談できると思う", "I think we can talk about it if you **need** to.", "aɪ θɪŋk wi kən tɔːk əˈbaʊt ɪt ɪf ju niːd tuː"],
     ],
   },
   {
@@ -321,7 +321,6 @@ const SCENES = [
     note: "1つ目 First、2つ目 Second、3つ目 Third。口頭なら One, two, three でもOK。",
     items: [
       ["s", "1つ目、ここを直してもらえる？", "**First**, can you fix this part?", "fɝːst, kən ju fɪks ðɪs pɑːrt"],
-      ["s", "最後に、ファイルを送ってもらえる？", "And **last**, can you send me the file?", "ænd læst, kən ju sɛnd mi ðə faɪl"],
       ["s", "2番が一番大事", "Number **two** is the most important.", "ˈnʌmbɚ tuː ɪz ðə moʊst ɪmˈpɔːrtənt"],
       ["s", "FBが5つあります", "I have five **comments**.", "aɪ hæv faɪv ˈkɑːmɛnts"],
     ],
@@ -343,7 +342,6 @@ const SCENES = [
       ["s", "何でも言ってね", "You can tell me **anything**.", "ju kən tɛl mi ˈɛniθɪŋ"],
       ["s", "これから何をやりたい？", "What do you wanna do **next**?", "wʌt də ju ˈwɑːnə duː nɛkst"],
       ["s", "いい考えだと思う。確認してみる", "I think that's a **great** idea. Let me check.", "aɪ θɪŋk ðæts ə ɡreɪt aɪˈdiːə. lɛt mi tʃɛk"],
-      ["s", "どうしたらチームが良くなると思う？", "How can we make the team **better**?", "haʊ kən wi meɪk ðə tiːm ˈbɛtɚ"],
     ],
   },
   {
@@ -356,7 +354,34 @@ const SCENES = [
       ["s", "スクショを送ってもらえる？", "Can you send me a **screenshot**?", "kən ju sɛnd mi ə ˈskriːnʃɑːt"],
       ["s", "今ちょっといい？", "Do you have a **minute**?", "də ju hæv ə ˈmɪnɪt"],
       ["s", "通話で話せる？", "Can we talk on a **call**?", "kən wi tɔːk ɑːn ə kɔːl"],
-      ["s", "今話した内容、チャットで送るね", "I'm gonna send what we **talked** about on chat.", "aɪm ˈɡʌnə sɛnd wʌt wi tɔːkt əˈbaʊt ɑːn tʃæt"],
+      ["s", "今話した内容、チャットで送るね", "I'm gonna send you what we **talked** about on chat.", "aɪm ˈɡʌnə sɛnd ju wʌt wi tɔːkt əˈbaʊt ɑːn tʃæt"],
+    ],
+  },
+  {
+    id: "c-office", mode: "chat", icon: "🥤", name: "オフィスで",
+    note: "アニメ・漫画・ゲームは共通の話題。What 〇〇 do you like? の〇〇を入れ替える。",
+    items: [
+      ["s", "飲み物取りに行かない？", "Wanna go get a **drink**?", "ˈwɑːnə ɡoʊ ɡɛt ə drɪŋk"],
+      ["s", "どんなアニメが好き？", "What **anime** do you like?", "wʌt ˈænəˌmeɪ də ju laɪk"],
+      ["s", "今なにかゲームやってる？", "Are you playing any **games** right now?", "ɑːr ju ˈpleɪɪŋ ˈɛni ɡeɪmz raɪt naʊ"],
+    ],
+  },
+  {
+    id: "c-lunch", mode: "chat", icon: "🍱", name: "お昼ごはん",
+    items: [
+      ["s", "一緒にお昼行かない？", "Wanna get **lunch** together?", "ˈwɑːnə ɡɛt lʌntʃ təˈɡɛðɚ"],
+      ["s", "何食べたい？", "What do you wanna **eat**?", "wʌt də ju ˈwɑːnə iːt"],
+      ["s", "これすごくおいしい", "This is really **good**.", "ðɪs ɪz ˈrɪəli ɡʊd"],
+      ["s", "イタリアの料理が恋しくなる？", "Do you miss Italian **food**?", "də ju mɪs ɪˈtæljən fuːd"],
+    ],
+  },
+  {
+    id: "c-dinner", mode: "chat", icon: "🍻", name: "夕飯・飲み",
+    note: "同い年で、お互い結婚している。",
+    items: [
+      ["s", "同い年だよね？", "We're the same **age**, right?", "wɪr ðə seɪm eɪdʒ, raɪt"],
+      ["s", "家族は元気？", "How's your **family**?", "haʊz jɚ ˈfæməli"],
+      ["s", "今日はありがとう、楽しかった", "Thanks for today. That was **fun**.", "θæŋks fɚ təˈdeɪ. ðæt wəz fʌn"],
     ],
   },
 ];
