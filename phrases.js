@@ -275,7 +275,7 @@ const SCENES = [
       ["s", "もう少し明るくしてもらえますか？", "Can you make it a little **brighter**?", "kən ju meɪk ɪt ə ˈlɪtəl ˈbraɪtɚ"],
       ["s", "色を変えてもらえますか？", "Can you change the **color**?", "kən ju tʃeɪndʒ ðə ˈkʌlɚ"],
       ["s", "少し左に動かしてもらえますか？", "Can you move it a little to the **left**?", "kən ju muːv ɪt ə ˈlɪtəl tə ðə lɛft"],
-      ["s", "ここが気になるので、直してもらえますか？", "This part looks a little **off**, so can you fix it?", "ðɪs pɑːrt lʊks ə ˈlɪtəl ɔːf, soʊ kən ju fɪks ɪt"],
+      ["s", "ここが気になるので、直してもらえますか？", "This part doesn't look **right**. Can you fix it?", "ðɪs pɑːrt ˈdʌzənt lʊk raɪt. kən ju fɪks ɪt"],
       ["s", "このデータと同じにしてもらえる？", "Can you make it the **same** as this data?", "kən ju meɪk ɪt ðə seɪm əz ðɪs ˈdeɪtə"],
       ["s", "前のバージョンに戻してもらえますか？", "Can you go back to the **previous** version?", "kən ju ɡoʊ bæk tə ðə ˈpriːviəs ˈvɝːʒən"],
     ],
@@ -283,7 +283,7 @@ const SCENES = [
   {
     id: "w-opinion", mode: "work", icon: "💭", name: "意見を言う",
     items: [
-      ["s", "少し明るすぎると思う", "I think it's a little too **bright**.", "aɪ θɪŋk ɪts ə ˈlɪtəl tuː braɪt"],
+      ["s", "明るすぎると思う", "I think it's too **bright**.", "aɪ θɪŋk ɪts tuː braɪt"],
       ["s", "何か違う気がする", "I feel like something's **off**.", "aɪ fiːl laɪk ˈsʌmθɪŋz ɔːf"],
       ["s", "これで合っているかわからない", "I don't know if this is **right**.", "aɪ doʊnt noʊ ɪf ðɪs ɪz raɪt"],
       ["s", "自分なら、もう少し暗くするかな", "I would make it a little **darker**.", "aɪ wʊd meɪk ɪt ə ˈlɪtəl ˈdɑːrkɚ"],
@@ -309,7 +309,7 @@ const SCENES = [
       ["s", "画面を共有してもらえる？", "Can you share your **screen**?", "kən ju ʃɛr jɚ skriːn"],
       ["s", "ごめん、もう一回言ってもらえる？", "Sorry, could you say that **again**?", "ˈsɑːri, kʊd ju seɪ ðæt əˈɡɛn"],
       ["s", "確認して、あとで返事するね", "Let me check, and I'll get **back** to you.", "lɛt mi tʃɛk, ænd aɪl ɡɛt bæk tə ju"],
-      ["s", "すぐ確認するね", "I'll check it **right away**.", "aɪl tʃɛk ɪt raɪt əˈweɪ"],
+      ["s", "今確認するね", "I'll check it **now**.", "aɪl tʃɛk ɪt naʊ"],
       ["s", "これってどうやったら直るかわかる？", "Do you know how to **fix** this?", "də ju noʊ haʊ tə fɪks ðɪs"],
       ["s", "必要だったら相談できると思う", "I think we can talk about it if you **need** to.", "aɪ θɪŋk wi kən tɔːk əˈbaʊt ɪt ɪf ju niːd tuː"],
     ],
