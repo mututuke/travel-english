@@ -86,6 +86,7 @@ const MERGED = {
   "A **beer**, please.": "**Chicken**, please.",
   "Can I have a **bag**?": "Can I have some **water**?",
   "I have a **headache**.": "I don't feel **well**.",
+  "How **much** will it be?": "How **much** is this?",
   "Wanna go get a **drink**?": "Do you wanna go get a **drink**?",
   "Wanna get **lunch** together?": "Do you wanna get **lunch** together?",
   "I'm gonna send what we **talked** about on chat.": "I'm gonna send you what we **talked** about on chat.",

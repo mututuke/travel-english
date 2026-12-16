@@ -84,7 +84,6 @@ const SCENES = [
     id: "move", icon: "🚕", name: "タクシー・移動",
     items: [
       ["s", "このホテルまでお願いします（住所を見せる）", "To this **hotel**, please.", "tuː ðɪs hoʊˈtɛl, pliːz"],
-      ["s", "いくらくらいかかりますか？", "How **much** will it be?", "haʊ mʌtʃ wɪl ɪt bi"],
       ["s", "どのくらい時間がかかりますか？", "How **long** will it take?", "haʊ lɔːŋ wɪl ɪt teɪk"],
       ["s", "カードで払えますか？", "Can I pay by **card**?", "kən aɪ peɪ baɪ kɑːrd"],
       ["s", "ここで止めてもらえますか？", "Can you stop **here**?", "kən ju stɑːp hɪr"],
@@ -277,6 +276,7 @@ const SCENES = [
       ["s", "色を変えてもらえますか？", "Can you change the **color**?", "kən ju tʃeɪndʒ ðə ˈkʌlɚ"],
       ["s", "少し左に動かしてもらえますか？", "Can you move it a little to the **left**?", "kən ju muːv ɪt ə ˈlɪtəl tə ðə lɛft"],
       ["s", "ここが気になるので、直してもらえますか？", "This part looks a little **off**, so can you fix it?", "ðɪs pɑːrt lʊks ə ˈlɪtəl ɔːf, soʊ kən ju fɪks ɪt"],
+      ["s", "このデータと同じにしてもらえる？", "Can you make it the **same** as this data?", "kən ju meɪk ɪt ðə seɪm əz ðɪs ˈdeɪtə"],
       ["s", "前のバージョンに戻してもらえますか？", "Can you go back to the **previous** version?", "kən ju ɡoʊ bæk tə ðə ˈpriːviəs ˈvɝːʒən"],
     ],
   },

@@ -47,7 +47,6 @@ const SVO = [
   "2|{V|Is} {S|this} {C|your first **visit**}?",
   "3|{V|Do} {S|you} {V|have} {O|a return **ticket**}?",
   // 移動
-  "2|{C|How **much**} {V|will} {S|it} {V|be}?",
   "3|{O|How **long**} {V|will} {S|it} {V|take}?",
   "1|{V|Can} {S|I} {V|pay} {M|by **card**}?",
   "1|{V|Can} {S|you} {V|stop} {M|**here**}?",
@@ -155,6 +154,7 @@ const SVO = [
   "3|{V|Can} {S|you} {V|change} {O|the **color**}?",
   "3|{V|Can} {S|you} {V|move} {O|it} {M|a little} {M|to the **left**}?",
   "2+3|{S|This part} {V|looks} {C|a little **off**}, so {V|can} {S|you} {V|fix} {O|it}?",
+  "5|{V|Can} {S|you} {V|make} {O|it} {C|the **same**} {M|as this data}?",
   "1|{V|Can} {S|you} {V|go} {M|back} {M|to the **previous** version}?",
   // 意見を言う
   "3|{S|I} {V|think} {O|it's a little too **bright**}.",
