@@ -22,7 +22,13 @@ const AREA_KEY = 'area-v1';
 let area = localStorage.getItem(AREA_KEY) || 'all';
 
 const ALL = [];
-SCENES.forEach(sc => sc.items.forEach(([t, ja, en, ipa]) => ALL.push({ t, ja, en, ipa, sc })));
+SCENES.forEach(sc => sc.items.forEach(([t, ja, en, ipa, a]) => ALL.push({ t, ja, en, ipa, sc, a: a === 'a' })));
+// 「聞かれる」文のすぐ後に続く返答（5番目に 'a' が付いた文）を、その質問の答えとしてつなぐ
+ALL.forEach((it, i) => {
+  if (it.t !== 'q') return;
+  it.ans = [];
+  for (let j = i + 1; j < ALL.length && ALL[j].sc === it.sc && ALL[j].a; j++) it.ans.push(ALL[j]);
+});
 const byKey = new Map(ALL.map(it => [it.en, it]));
 // 旅行と仕事の両方にある文は、重要度や数を数えるときは1つにまとめる
 const UNIQ = ALL.filter(it => byKey.get(it.en) === it);
@@ -61,7 +67,7 @@ const MERGED = {
   "Can you make it a little **bigger**?": "Can you make it a little **brighter**?",
   "Can you make it a little **smaller**?": "Can you make it a little **brighter**?",
   "I think the shadows are too **strong**.": "I think it's too **bright**.",
-  "Give me five **minutes**.": "Give me a **second**.",
+  "Give me five **minutes**.": "Just a **moment**, please.",
   "I think that's a **great** idea.": "I think that's a **great** idea. Let me check.",
   "Good point. I'm gonna **think** about it.": "I think that's a **great** idea. Let me check.",
   "I'll write it **down** in the chat.": "I'm gonna send you what we **talked** about on chat.",
@@ -86,6 +92,10 @@ const MERGED = {
   "A **beer**, please.": "**Chicken**, please.",
   "Can I have a **bag**?": "Can I have some **water**?",
   "I have a **headache**.": "I don't feel **well**.",
+  "Give me a **second**.": "Just a **moment**, please.",
+  "I work for a **CG** company.": "I work for a CG and **AI** company.",
+  "We make **avatars**.": "We make avatars and AI for **robots**.",
+  "Nice to **meet** you.": "Nice to **talk** to you.",
   "I'll check it **right away**.": "I'll check it **now**.",
   "This part is a little **off**. Can you fix it?": "This part doesn't look **right**. Can you fix it?",
   "I think it's a little too **bright**.": "I think it's too **bright**.",
@@ -312,7 +322,8 @@ function startPractice(pmode) {
   let list = scopeList();
   // 「聞かれる」文は自分が言う文ではないので、言う練習からは外す
   if (pmode === 'say') list = list.filter(it => it.t !== 'q');
-  if (!list.length) { $('#pMsg').textContent = '練習する文がありません'; return; }
+  if (pmode === 'reply') list = list.filter(it => it.ans && it.ans.length);
+  if (!list.length) { $('#pMsg').textContent = pmode === 'reply' ? '受け答えの文がありません（旅行の範囲を選んでください）' : '練習する文がありません'; return; }
   P = { mode: pmode, list: shuffle(list.slice()), i: 0, shown: false };
   practice();
 }
@@ -423,6 +434,7 @@ function practice() {
       <label class="field"><span>重要度</span><select id="pRank">${rankOpts}</select></label>
       <button class="btn primary" data-act="say">言う練習<small>日本語を見て、英語を声に出す</small></button>
       <button class="btn" data-act="listen">聞く練習<small>英語を聞いて、意味を考える</small></button>
+      <button class="btn" data-act="reply">受け答え<small>聞かれたことを聞いて、英語で答える（旅行）</small></button>
       <button class="btn" data-act="flow">聞き流し<small>手がふさがっていてもOK。英語と日本語を自動で流す</small></button>
       <p class="note" id="pMsg"></p>`;
     $('#pScope').value = lastScope || 'all-' + mode;
@@ -437,12 +449,17 @@ function practice() {
     return;
   }
   const it = P.list[P.i];
-  const title = P.mode === 'say' ? '言う練習' : '聞く練習';
+  const title = { say: '言う練習', listen: '聞く練習', reply: '受け答え' }[P.mode];
   let body;
   if (P.mode === 'say') {
     body = `<div class="pja">${esc(it.ja)}</div>` + (P.shown
       ? `<div class="pen">${enHTML(it.en)}</div><div class="pipa">/${esc(it.ipa)}/${kindTag(it.en)}</div>`
       : '');
+  } else if (P.mode === 'reply') {
+    body = `<button class="bigplay" data-act="replay" aria-label="もう一度聞く">${IC.play}</button>` + (P.shown
+      ? `<div class="pen">${enHTML(it.en)}</div><div class="psub">${esc(it.ja)}</div><div class="pans">${it.ans.map(a =>
+        `<div class="pa" data-say="${esc(a.en)}"><span class="tag">答え</span><div class="pen">${enHTML(a.en)}</div><div class="psub">${esc(a.ja)}</div></div>`).join('')}</div>`
+      : `<div class="hint" style="text-align:center">聞かれたことに、英語で答えてから答えを見る</div>`);
   } else {
     body = `<button class="bigplay" data-act="replay" aria-label="もう一度聞く">${IC.play}</button>` + (P.shown
       ? `<div class="pen">${enHTML(it.en)}</div><div class="pipa">/${esc(it.ipa)}/${kindTag(it.en)}</div><div class="psub">${esc(it.ja)}</div>`
@@ -610,23 +627,24 @@ view.addEventListener('click', e => {
       lastScope = null;
       home();
       animate($('.slist'), 'fade-in');
-    } else if (act === 'say' || act === 'listen') {
+    } else if (act === 'say' || act === 'listen' || act === 'reply') {
       startPractice(act);
       if (P) animate(view, 'v-fwd');
-      if (P && act === 'listen') speak(P.list[0].en);
+      if (P && act !== 'say') speak(P.list[0].en);
     } else if (act === 'show') {
-      P.shown = true; practice(); speak(P.list[P.i].en);
+      P.shown = true; practice();
+      speak(P.mode === 'reply' ? P.list[P.i].ans[0].en : P.list[P.i].en);
     } else if (act === 'next' || act === 'prev') {
       P.i = act === 'next' ? P.i + 1 : Math.max(0, P.i - 1);
       P.shown = false; practice();
       animate($('.pcard'), act === 'next' ? 'enter-next' : 'enter-prev');
-      if (P.mode === 'listen' && P.i < P.list.length) speak(P.list[P.i].en);
+      if (P.mode !== 'say' && P.i < P.list.length) speak(P.list[P.i].en);
     } else if (act === 'replay') {
       speak(P.list[P.i].en);
     } else if (act === 'again') {
       P = { ...P, list: shuffle(P.list.slice()), i: 0, shown: false }; practice();
       animate(view, 'v-fade');
-      if (P.mode === 'listen') speak(P.list[0].en);
+      if (P.mode !== 'say') speak(P.list[0].en);
     } else if (act === 'flow') {
       const list = scopeList();
       if (!list.length) { $('#pMsg').textContent = '流す文がありません'; return; }

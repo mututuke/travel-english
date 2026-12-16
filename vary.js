@@ -8,21 +8,18 @@ const VARY = {
   "Could you speak slowly?": ["Could you ＿?", [["Could you **speak louder**?", "大きな声で話してもらえますか？"], ["Could you **say it again**?", "もう一度言ってもらえますか？"], ["Could you **say the number again**?", "数字をもう一度言ってもらえますか？"]]],
   "Can you write it down?": ["Can you write ＿ down?", [["Can you write **the price** down?", "値段を書いてもらえますか？"], ["Can you write **the address** down?", "住所を書いてもらえますか？"], ["Can you write **the time** down?", "時間を書いてもらえますか？"], ["You **don't** have to write it down.", "書かなくても大丈夫です"]]],
   "Let me check.": ["Let me ＿.", [["Let me **see**.", "えーと、見せて"], ["Let me **think**.", "ちょっと考えさせて"], ["Let me **try**.", "やってみます"], ["I **haven't** checked yet.", "まだ確認していません"], ["**Can** you check?", "確認してもらえますか？"]]],
-  "Just a moment, please.": ["Just ＿, please.", [["Just **a second**, please.", "ちょっとだけ待ってください"], ["Just **one minute**, please.", "1分だけ待ってください"], ["**Can** you wait a moment?", "少し待ってもらえますか？"]]],
+  "Just a moment, please.": ["Just ＿, please.", [["Just **a second**, please.", "ちょっとだけ待ってください"], ["Just **one minute**, please.", "1分だけ待ってください"], ["Just **five minutes**, please.", "5分だけ待ってください"], ["**Can** you wait a moment?", "少し待ってもらえますか？"]]],
   "I don't understand.": ["I don't ＿.", [["I don't **know**.", "知りません"], ["I don't **remember**.", "覚えていません"], ["I don't **need it**.", "それは要りません"], ["**Do** you understand?", "わかりますか？"]]],
   "I speak a little English.": ["I speak a little ＿.", [["I speak a little **Spanish**.", "スペイン語を少し話せます"], ["I speak a little **Italian**.", "イタリア語を少し話せます"], ["I **don't** speak English well.", "英語はあまり話せません"], ["**Do** you speak Japanese?", "日本語は話せますか？"]]],
 
   // 自己紹介・名刺交換
-  "Hi, my name is …": ["My ＿ is …", [["My **company** is …", "会社は〜です"], ["My **job** is …", "仕事は〜です"], ["My **first name** is …", "下の名前は〜です"], ["**What's** your name?", "お名前は？"]]],
-  "I'm from Japan.": ["I'm from ＿.", [["I'm from **Tokyo**.", "東京から来ました"], ["I'm from **a CG company**.", "CGの会社から来ました"], ["**We're** from Japan.", "私たちは日本から来ました"], ["I'm **not** from Tokyo.", "東京出身ではありません"], ["**Are** you from Spain?", "スペインの方ですか？"]]],
-  "I work for a CG company.": ["I work for a ＿ company.", [["I work for a **tech** company.", "IT系の会社で働いています"], ["I work for a **game** company.", "ゲーム会社で働いています"], ["I work for a **design** company.", "デザイン会社で働いています"], ["I **don't** work for a game company.", "ゲーム会社ではありません"], ["**What** company do you work for?", "どちらの会社にお勤めですか？"]]],
-  "We make avatars.": ["We make ＿.", [["We make **3D models**.", "3Dモデルを作っています"], ["We make **games**.", "ゲームを作っています"], ["We make **videos**.", "映像を作っています"], ["We **don't** make games.", "ゲームは作っていません"], ["**What** do you make?", "何を作っているんですか？"]]],
+  "I work for a CG and AI company.": ["I work for a ＿ company.", [["I work for a **tech** company.", "IT系の会社で働いています"], ["I work for a **game** company.", "ゲーム会社で働いています"], ["I work for a **design** company.", "デザイン会社で働いています"], ["I **don't** work for a game company.", "ゲーム会社ではありません"], ["**What** company do you work for?", "どちらの会社にお勤めですか？"]]],
+  "We make avatars and AI for robots.": ["We make ＿.", [["We make **CG avatars**.", "CGアバターを作っています"], ["We make **3D models**.", "3Dモデルを作っています"], ["We make **games**.", "ゲームを作っています"], ["We make **videos**.", "映像を作っています"], ["We **don't** make games.", "ゲームは作っていません"], ["**What** do you make?", "何を作っているんですか？"]]],
   "I work on humanoids, too.": ["I work on ＿, too.", [["I work on **robots**, too.", "私もロボットの仕事をしています"], ["I work on **AI**, too.", "私もAIの仕事をしています"], ["I work on **CG**, too.", "私もCGの仕事をしています"], ["I **don't** make the hardware.", "ハードは作っていません"], ["**Do** you work on humanoids, too?", "あなたもヒューマノイドの仕事をしていますか？"]]],
   "I'm here with my team.": ["I'm here ＿.", [["I'm here **with my boss**.", "上司と来ています"], ["I'm here **with my coworkers**.", "同僚と来ています"], ["I'm here **for work**.", "仕事で来ています"], ["I'm **not** here alone.", "1人で来ているわけではありません"], ["**Are** you here with your team?", "チームで来ているんですか？"]]],
   "Here's my card.": ["Here's my ＿.", [["Here's my **email**.", "これが私のメールです"], ["Here's my **number**.", "これが私の番号です"], ["Here's my **passport**.", "パスポートです"], ["I **don't** have my card now.", "今、名刺を持っていません"], ["**Do** you have a card?", "名刺はありますか？"]]],
   "Can I have your card?": ["Can I have your ＿?", [["Can I have your **email**?", "メールアドレスを教えてもらえますか？"], ["Can I have your **name**?", "お名前を聞いてもいいですか？"], ["Can I have your **number**?", "電話番号を教えてもらえますか？"], ["It's okay if you **don't** have one.", "なくても大丈夫です"]]],
-  "Nice to meet you.": ["Nice to ＿ you.", [["Nice to **see** you **again**.", "また会えてうれしいです"], ["Nice to **talk to** you.", "話せてよかったです"], ["Nice **meeting** you.", "会えてよかったです（別れ際）"], ["**Have** we met before?", "前にお会いしましたか？"]]],
-  "Where are you from?": ["Where are you ＿?", [["Where are you **staying**?", "どこに泊まっていますか？"], ["Where are you **going**?", "どこに行きますか？"], ["Where **is your office**?", "オフィスはどこですか？"]]],
+  "Nice to talk to you.": ["Nice to ＿ you.", [["Nice to **meet** you.", "お会いできてうれしいです"], ["Nice to **see** you **again**.", "また会えてうれしいです"], ["Nice **meeting** you.", "会えてよかったです（別れ際）"], ["**Have** we met before?", "前にお会いしましたか？"]]],
   "What do you do?": ["What do you ＿?", [["What do you **make**?", "何を作っていますか？"], ["What do you **think**?", "どう思いますか？"], ["What do you **recommend**?", "おすすめは何ですか？"]]],
   "Let's keep in touch.": ["Let's ＿.", [["Let's **talk later**.", "あとで話しましょう"], ["Let's **take a picture**.", "写真を撮りましょう"], ["Let's **meet again**.", "また会いましょう"], ["Let's **not** lose touch.", "連絡が途切れないようにしよう"], ["**Can** I email you?", "メールしてもいいですか？"]]],
 
@@ -72,6 +69,12 @@ const VARY = {
   "My room number is five-oh-nine.": ["My ＿ number is ＿.", [["My room number is **twelve-oh-three**.", "部屋番号は1203です"], ["My room number is **three-fifteen**.", "部屋番号は315です"], ["My **seat** number is **twenty-one A**.", "座席番号は21Aです"], ["My key card **doesn't** work.", "カードキーが使えません"], ["**What's** my room number?", "私の部屋は何番ですか？"]]],
   "What time is breakfast?": ["What time ＿?", [["What time is **check-out**?", "チェックアウトは何時ですか？"], ["What time is **lunch**?", "昼食は何時ですか？"], ["What time **does it open**?", "何時に開きますか？"], ["Breakfast **isn't** included?", "朝食は付いていないんですか？"]]],
   "What's the Wi-Fi password?": ["What's the ＿?", [["What's the **room number**?", "部屋番号は何番ですか？"], ["What's the **address**?", "住所は何ですか？"], ["What's the **best way to get there**?", "そこへはどう行くのが一番いいですか？"], ["The Wi-Fi **doesn't** work.", "Wi-Fiがつながりません"]]],
+  "Here you are.": ["Here ＿.", [["Here's my **passport**.", "パスポートです"], ["Here's my **reservation**.", "予約はこれです"], ["Here's my **card**.", "名刺をどうぞ"]]],
+  "Window, please.": ["＿, please.", [["**Aisle**, please.", "通路側でお願いします"], ["**Fish**, please.", "魚でお願いします"], ["**Sparkling**, please.", "炭酸入りでお願いします"]]],
+  "Yes, it's my first time.": ["Yes, it's my ＿.", [["**No**, it's my **second** time.", "いいえ、2回目です"], ["Yes, it's my first time **in Spain**.", "はい、スペインは初めてです"]]],
+  "Six nights.": ["＿ nights.", [["**Three** nights.", "3泊です"], ["**One** night.", "1泊です"], ["**Two** nights, please.", "2泊でお願いします"]]],
+  "That's all, thanks.": ["That's ＿, thanks.", [["That's **it**, thanks.", "以上です、ありがとう"], ["**Can** I have some water too?", "水ももらえますか？"]]],
+  "Card, please.": ["＿, please.", [["**Cash**, please.", "現金で"], ["**Can** I pay by card?", "カードで払えますか？"]]],
   "Can you keep my bags?": ["Can you keep my ＿?", [["Can you keep my bags **until five**?", "5時まで荷物を預かってもらえますか？"], ["Can you keep my **suitcase**?", "スーツケースを預かってもらえますか？"], ["Can you **watch** my bags?", "荷物を見ていてもらえますか？"]]],
   "My key doesn't work.": ["＿ doesn't work.", [["**The Wi-Fi** doesn't work.", "Wi-Fiがつながりません"], ["**The shower** doesn't work.", "シャワーが使えません"], ["**The air conditioner** doesn't work.", "エアコンが動きません"], ["**Can** you check my key?", "鍵を確認してもらえますか？"]]],
   "Can I have more towels?": ["Can I have more ＿?", [["Can I have more **water**?", "水をもう少しもらえますか？"], ["Can I have more **time**?", "もう少し時間をもらえますか？"], ["Can I have **another pillow**?", "枕をもう1つもらえますか？"], ["There are **no** towels.", "タオルがありません"]]],
@@ -156,6 +159,8 @@ const VARY = {
   "Can you do this first?": ["Can you do ＿ first?", [["Can you do **the shadows** first?", "先に影をやってもらえる？"], ["Can you do **the hard part** first?", "先に難しいところをやってもらえる？"], ["Can you do this **later**?", "これはあとでやってもらえる？"], ["**Don't** do this first.", "これは先にやらないで"]]],
   "Also, can you update the document?": ["Also, can you update ＿?", [["Also, can you update **the schedule**?", "スケジュールの更新もお願い"], ["Also, can you update **the list**?", "リストの更新もお願い"], ["You **don't** have to update the document.", "ドキュメントは更新しなくていいよ"], ["**Did** you update the document?", "ドキュメント更新した？"]]],
   "This is urgent.": ["This ＿.", [["This **isn't** urgent.", "これは急ぎじゃないです"], ["This is **important**.", "これは大事です"], ["This is **for the client**.", "これはクライアント用です"], ["This is **just a test**.", "これはただのテストです"], ["**Is** this urgent?", "これは急ぎ？"]]],
+  "This is the top priority right now.": ["＿ the top priority right now.", [["**The face** is the top priority right now.", "今は顔が一番優先"], ["This is **not** the top priority.", "これは一番優先じゃない"], ["**What's** the top priority right now?", "今一番優先なのはどれ？"]]],
+  "Can you do this too?": ["Can you ＿ too?", [["Can you **add this** too?", "これも足してもらえる？"], ["Can you **fix this part** too?", "ここも直してもらえる？"], ["Can you **check the hair** too?", "髪も確認してもらえる？"]]],
   "I'm gonna send you some references.": ["I'm gonna send you ＿.", [["I'm gonna send you **the file**.", "ファイルを送るね"], ["I'm gonna send you **some feedback**.", "フィードバックを送るね"], ["I'm gonna send you **the schedule**.", "スケジュールを送るね"], ["I'm **not** gonna send references.", "参考画像は送らないよ"], ["**Can** you send me some references?", "参考画像を送ってもらえる？"]]],
   "Let me know when it's done.": ["Let me know ＿.", [["Let me know **if you have questions**.", "質問があったら教えて"], ["Let me know **when you're ready**.", "準備ができたら教えて"], ["Let me know **if you need help**.", "助けが必要なら教えて"], ["You **don't** have to tell me.", "報告しなくていいよ"], ["**Is** it done?", "終わった？"]]],
 
@@ -197,6 +202,11 @@ const VARY = {
   "Do you miss Italian food?": ["Do you miss ＿?", [["Do you miss **Italy**?", "イタリアが恋しくなる？"], ["What's your **favorite** Italian food?", "一番好きなイタリア料理は？"], ["Do you **like** Japanese food?", "日本の料理は好き？"]]],
   "We're the same age, right?": ["We're ＿, right?", [["We're **both married**, right?", "お互い結婚してるよね？"], ["We **both** like anime.", "二人ともアニメ好きだよね"]]],
   "Thanks for today. That was fun.": ["Thanks for ＿. That was fun.", [["Thanks for **lunch**.", "お昼ありがとう"], ["Let's do it **again**.", "またやろう"], ["See you **tomorrow**.", "また明日"]]],
+  "How long have you been married?": ["How long have you been ＿?", [["How long have you been **in Japan**?", "日本に来て何年？"], ["How long have you been **here**?", "ここに来てどのくらい？"], ["I've been married for **five years**.", "結婚して5年です"]]],
+  "How did you meet your wife?": ["How did you ＿?", [["How did you **learn Japanese**?", "日本語はどうやって覚えたの？"], ["How did you **come to Japan**?", "どうして日本に来たの？"], ["We met **at work**.", "職場で知り合いました"]]],
+  "Do you have kids?": ["Do you have ＿?", [["Do you have **any pets**?", "ペットはいる？"], ["**How old** are your kids?", "子どもは何歳？"], ["I **don't** have kids.", "子どもはいないです"]]],
+  "What do you do with your wife on weekends?": ["What do you do ＿?", [["What do you do **on holidays**?", "休みの日は何してるの？"], ["What did you do **last weekend**?", "先週末は何したの？"], ["We **usually** stay home.", "だいたい家にいるよ"]]],
+  "Does your wife like anime too?": ["Does your wife like ＿ too?", [["Does your wife like **games** too?", "奥さんもゲーム好き？"], ["Does your wife like **Japanese food**?", "奥さんは日本の料理好き？"], ["My wife **doesn't** watch anime.", "うちの妻はアニメ見ないよ"]]],
   "I think we can talk about it if you need to.": ["I think we can ＿ if you need to.", [["I think we can **ask the team** if you need to.", "必要ならチームに聞けると思う"], ["I think we can **change the schedule** if you need to.", "必要ならスケジュールを変えられると思う"], ["**Let me know** if you need help.", "助けが必要なら言ってね"]]],
 
   // いくつか伝える
@@ -204,7 +214,6 @@ const VARY = {
   "Number two is the most important.": ["Number ＿ is the most ＿.", [["Number **one** is the most important.", "1番が一番大事"], ["Number **three** is the most **urgent**.", "3番が一番急ぎ"], ["Number two **isn't urgent**.", "2番は急ぎじゃない"], ["**Which** one is the most important?", "どれが一番大事？"]]],
 
   // ミーティング
-  "Give me a second.": ["Give me ＿.", [["Give me **five minutes**.", "5分ちょうだい"], ["Give me **ten minutes**.", "10分ちょうだい"], ["Give me **the file**.", "ファイルちょうだい"], ["You **don't** have to wait.", "待たなくていいよ"], ["**Can** you give me a second?", "ちょっと待ってもらえる？"]]],
   "We've gotta finish this by Friday.": ["We've gotta ＿.", [["We've gotta **send it by tomorrow**.", "明日までに送らないといけない"], ["We've gotta **fix this first**.", "まずこれを直さないといけない"], ["**I've** gotta **leave at six**.", "6時に出ないといけない"], ["We **don't** have to finish this by Friday.", "金曜までに終わらせなくていい"], ["**Do** we have to finish this by Friday?", "金曜までに終わらせないといけない？"]]],
   "I'm gonna do it next week.": ["I'm gonna ＿.", [["I'm gonna do it **tomorrow**.", "明日やるつもり"], ["I'm gonna **check it later**.", "あとで確認するつもり"], ["I'm **not** gonna **change it**.", "それは変えないつもり"], ["**Are** you gonna do it next week?", "来週やるつもり？"]]],
   "Any questions?": ["Any ＿?", [["Any **comments**?", "何かコメントある？"], ["Any **other ideas**?", "他にアイデアある？"], ["Any **problems**?", "何か問題ある？"], ["**No** questions?", "質問はない？"]]],
