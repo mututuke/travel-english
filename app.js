@@ -32,6 +32,13 @@ ALL.forEach((it, i) => {
 const byKey = new Map(ALL.map(it => [it.en, it]));
 // 旅行と仕事の両方にある文は、重要度や数を数えるときは1つにまとめる
 const UNIQ = ALL.filter(it => byKey.get(it.en) === it);
+// 単語タブの語。重要度の一覧には出さず、練習の範囲としてだけ選べる
+const VOCAB_TABS = { travel: '旅行', work: '仕事', art: 'アート' };
+const VOCAB_KEY = 'vocab-v1';
+let vocabTab = localStorage.getItem(VOCAB_KEY);
+if (!(vocabTab in VOCAB_TABS)) vocabTab = 'travel';
+const VOC = VOCAB.flatMap(g => g.items.map(([en, ja, ipa]) => ({ t: 'w', ja, en, ipa, sc: g })));
+VOC.forEach(it => { if (!byKey.has(it.en)) byKey.set(it.en, it); });
 const inArea = () => area === 'all' ? UNIQ : ALL.filter(it => modeOf(it.sc) === area);
 const areaSeg = () => `<div class="seg">${Object.entries({ all: 'すべて', ...MODES }).map(([k, label]) =>
   `<button class="${k === area ? 'on' : ''}" data-act="area" data-a="${k}">${label}</button>`).join('')}</div>`;
@@ -107,6 +114,8 @@ const MERGED = {
   "This part **bothers** me, so can you fix it?": "This part doesn't look **right**. Can you fix it?",
   "It looks **strange**, so can you fix it?": "This part doesn't look **right**. Can you fix it?",
 };
+// 視察の単語はシーンから単語タブへ移し、太字の印が無くなった
+VOCAB.find(g => g.id === 'v-booth').items.forEach(([en]) => { MERGED[`**${en}**`] = en; });
 if (Object.keys(MERGED).some(k => k in ranks)) {
   for (const [from, to] of Object.entries(MERGED)) {
     if (!(from in ranks)) continue;
@@ -315,6 +324,7 @@ function scopeList() {
   lastRank = $('#pRank').value;
   const list = scope === 'all' ? UNIQ
     : scope.startsWith('all-') ? ALL.filter(it => modeOf(it.sc) === scope.slice(4))
+    : scope.startsWith('voc-') ? VOC.filter(it => it.sc.group === scope.slice(4))
     : ALL.filter(it => it.sc.id === scope);
   return list.filter(it => rankOf(it) >= Math.max(1, Number(lastRank)));
 }
@@ -327,56 +337,57 @@ function startPractice(pmode) {
   P = { mode: pmode, list: shuffle(list.slice()), i: 0, shown: false };
   practice();
 }
-// 聞き流し：英語（録音）と日本語（端末の読み上げ）を自動で順に流す
+// 聞き流し：iPhone は画面を消すと JS のタイマーと端末の読み上げが止まるので、
+// 録音した英語・日本語と無音を先に1本の音声につないでから流す
 const FLOW_KEY = 'flow-v1';
 const ORDERS = { ej: '英→日', je: '日→英', e: '英語だけ' };
 let flowOpt = Object.assign({ order: 'ej', reps: 2 }, JSON.parse(localStorage.getItem(FLOW_KEY) || '{}'));
 let F = null;
 let wakeLock = null;
+const track = new Audio();
+track.loop = true;
 
-// 待ちの途中で止めたときに、待っている Promise をすぐ解決できるようにする
-const flowWait = fn => new Promise(res => { F.cancel = res; fn(res); });
-const rest = ms => flowWait(res => setTimeout(res, ms));
-const playEn = en => flowWait(res => {
-  player.pause();
-  player.onended = res;
-  player.onerror = () => ttsSpeak(en, res);
-  player.src = 'audio/' + audioName(en) + '.mp3';
-  player.play().catch(e => { if (e.name !== 'AbortError') ttsSpeak(en, res); });
-});
-const sayJa = ja => flowWait(res => {
-  const text = ja.replace(/（[^）]*）/g, '');
-  if (!synth || !text) return res();
-  synth.cancel();
-  const u = new SpeechSynthesisUtterance(text);
-  u.lang = 'ja-JP';
-  u.onend = u.onerror = res;
-  // iOS では onend が来ないことがあるので、長さに応じた上限で先へ進める
-  setTimeout(res, 3000 + text.length * 400);
-  synth.speak(u);
-});
+// make-audio.js の音声は全部 24kHz・48kbps の MP3 で、1フレームが 144 バイト＝24ms。
+// だからそのままつなげられ、バイト数から時刻が正確に出る。中身が 0 のフレームは無音になる
+const MP3_FRAME = 144, MP3_MS = 24;
+const silence = ms => {
+  const buf = new Uint8Array(Math.round(ms / MP3_MS) * MP3_FRAME);
+  for (let i = 0; i < buf.length; i += MP3_FRAME) buf.set([0xff, 0xf3, 0x64, 0xc4], i);
+  return buf;
+};
+const mp3Url = parts => URL.createObjectURL(new Blob(parts, { type: 'audio/mpeg' }));
+const SILENT_URL = mp3Url([silence(2000)]);
+const jaAudio = ja => 'ja-' + audioName(ja.replace(/（[^）]*）/g, ''));
 
-async function flowLoop(token) {
-  const alive = () => F && F.token === token && F.playing;
-  while (alive()) {
-    const it = F.list[F.i];
-    flowView();
-    const en = [];
-    for (let r = 0; r < flowOpt.reps; r++) en.push(() => playEn(it.en), () => rest(900));
-    const steps = flowOpt.order === 'je' ? [() => sayJa(it.ja), () => rest(2500), ...en]
-      : flowOpt.order === 'ej' ? [...en, () => sayJa(it.ja)]
-      : en;
-    for (const step of [...steps, () => rest(1200)]) {
-      await step();
-      if (!alive()) return;
-    }
-    F.i = (F.i + 1) % F.list.length;
+async function buildTrack(list, { order, reps }) {
+  const files = new Map();
+  const load = name => {
+    if (!files.has(name)) files.set(name, fetch('audio/' + name + '.mp3').then(r => r.ok ? r.arrayBuffer() : null).catch(() => null));
+    return files.get(name);
+  };
+  const clips = await Promise.all(list.map(it => Promise.all([load(audioName(it.en)), order === 'e' ? null : load(jaAudio(it.ja))])));
+  const parts = [], marks = [];
+  let bytes = 0;
+  const add = buf => { if (buf) { parts.push(buf); bytes += buf.byteLength; } };
+  for (const [en, ja] of clips) {
+    marks.push(bytes / MP3_FRAME * MP3_MS / 1000);
+    if (order === 'je') { add(ja); add(silence(2500)); }
+    for (let r = 0; r < reps; r++) { add(en); add(silence(900)); }
+    if (order === 'ej') add(ja);
+    add(silence(1200));
   }
+  return { url: mp3Url(parts), marks };
 }
-function stopAudio() {
-  if (F && F.cancel) F.cancel();
-  player.pause();
-  if (synth) synth.cancel();
+function dropTrack() {
+  if (F && F.url) URL.revokeObjectURL(F.url);
+  if (F) F.url = F.marks = null;
+}
+function flowMeta() {
+  if (!navigator.mediaSession || !window.MediaMetadata) return;
+  const it = F.list[F.i];
+  navigator.mediaSession.metadata = new MediaMetadata({
+    title: plain(it.en), artist: it.ja, album: '聞き流し', artwork: [{ src: 'icon-512.png', sizes: '512x512', type: 'image/png' }],
+  });
 }
 async function requestWake() {
   try { if (navigator.wakeLock) wakeLock = await navigator.wakeLock.request('screen'); } catch (e) { wakeLock = null; }
@@ -385,24 +396,68 @@ function releaseWake() {
   if (wakeLock) wakeLock.release().catch(() => {});
   wakeLock = null;
 }
-function flowPlay() {
+async function flowPlay() {
   F.playing = true;
-  F.token++;
-  // 日本語から始めると最初の英語がタップの外で鳴るため、iOS で止められないよう先に音声を解錠しておく
-  if (flowOpt.order === 'je') {
-    player.muted = true;
-    player.src = 'audio/' + audioName(F.list[F.i].en) + '.mp3';
-    player.play().then(() => { player.pause(); player.muted = false; }).catch(() => { player.muted = false; });
-  }
+  const token = ++F.token;
   requestWake();
-  flowLoop(F.token);
+  if (F.marks) { track.play().catch(() => {}); flowView(); return; }
+  // iOS はタップの中で鳴らし始めた音声しか流せないので、つないでいる間は無音を流しておく
+  track.src = SILENT_URL;
+  track.play().catch(() => {});
+  flowView();
+  const made = await buildTrack(F.list, flowOpt);
+  if (!F || F.token !== token) { URL.revokeObjectURL(made.url); return; }
+  F.url = made.url;
+  track.src = made.url;
+  track.addEventListener('loadedmetadata', () => {
+    if (!F || F.url !== made.url) return;
+    track.currentTime = made.marks[F.i];
+    F.marks = made.marks;
+  }, { once: true });
+  track.play().catch(() => {});
+  flowMeta();
 }
 function flowStop() {
   if (!F) return;
   F.playing = false;
   F.token++;
-  stopAudio();
+  track.pause();
   releaseWake();
+}
+function flowEnd() {
+  if (!F) return;
+  flowStop();
+  track.removeAttribute('src');
+  track.load();
+  dropTrack();
+  F = null;
+  if (navigator.mediaSession) navigator.mediaSession.metadata = null;
+}
+function flowGo(step) {
+  F.i = (F.i + step + F.list.length) % F.list.length;
+  if (F.marks) track.currentTime = F.marks[F.i];
+  flowMeta();
+  flowView();
+}
+track.addEventListener('timeupdate', () => {
+  if (!F || !F.marks || track.seeking) return;
+  let i = F.marks.length - 1;
+  while (i > 0 && F.marks[i] > track.currentTime + 0.05) i--;
+  if (i === F.i) return;
+  F.i = i;
+  flowMeta();
+  flowView();
+});
+// 電話やイヤホンの操作など、アプリの外から止められたときに表示を合わせる
+track.addEventListener('pause', () => {
+  if (F && F.marks && F.playing && track.paused) { flowStop(); flowView(); }
+});
+if (navigator.mediaSession) {
+  const on = (name, fn) => { try { navigator.mediaSession.setActionHandler(name, () => { if (F) fn(); }); } catch (e) { /* 未対応の操作は無視 */ } };
+  on('play', () => flowPlay());
+  on('pause', () => { flowStop(); flowView(); });
+  on('nexttrack', () => flowGo(1));
+  on('previoustrack', () => flowGo(-1));
 }
 function flowView() {
   const it = F.list[F.i];
@@ -418,7 +473,7 @@ function flowView() {
       <button class="btn" data-act="fnext">次へ</button></div>
     <div class="field"><span>順番</span>${seg('forder', Object.entries(ORDERS), flowOpt.order)}</div>
     <div class="field"><span>英語をくり返す回数</span>${seg('freps', [[1, '1回'], [2, '2回'], [3, '3回']], flowOpt.reps)}</div>
-    <p class="note">最後まで行くと最初に戻って続きます。画面はつけたままにしてください（自動で暗くならないようにしています）。日本語は端末の読み上げ音声です。</p>`;
+    <p class="note">最後まで行くと最初に戻って続きます。画面を消しても、ほかのアプリに切り替えても流れ続けます。ロック画面から止める・次へ進むこともできます。</p>`;
 }
 
 function practice() {
@@ -430,7 +485,7 @@ function practice() {
     const rankOpts = [[1, 'すべて'], [2, '★2 以上'], [3, '★3 以上'], [4, '★4 以上'], [5, '★5 だけ']]
       .map(([n, label]) => `<option value="${n}">${label}</option>`).join('');
     view.innerHTML = `<div class="bar"><h2>練習</h2></div>
-      <label class="field"><span>練習する範囲</span><select id="pScope"><option value="all">すべてのカテゴリー</option>${Object.keys(MODES).map(group).join('')}</select></label>
+      <label class="field"><span>練習する範囲</span><select id="pScope"><option value="all">すべてのカテゴリー</option>${Object.keys(MODES).map(group).join('')}<optgroup label="単語">${Object.entries(VOCAB_TABS).map(([k, label]) => `<option value="voc-${k}">単語：${label}</option>`).join('')}</optgroup></select></label>
       <label class="field"><span>重要度</span><select id="pRank">${rankOpts}</select></label>
       <button class="btn primary" data-act="say">言う練習<small>日本語を見て、英語を声に出す</small></button>
       <button class="btn" data-act="listen">聞く練習<small>英語を聞いて、意味を考える</small></button>
@@ -504,12 +559,15 @@ function markSection() {
   }
 }
 
-function artView() {
+function wordsView() {
   const q = qInput.value.trim().toLowerCase();
   const hit = ([en, ja, , ex, exJa]) => !q || [en, ja, plain(ex), exJa].join(' ').toLowerCase().includes(q);
-  const groups = ART.map(g => ({ ...g, items: g.items.filter(hit) })).filter(g => g.items.length);
-  const chips = q ? '' : `<div class="chips">${ART.map(g => `<button data-act="jump" data-id="${g.id}">${esc(g.name)}</button>`).join('')}</div>`;
-  view.innerHTML = `<div class="bar"><h2>アートの単語</h2></div><p class="note">▶ の付いた行を押すと読み上げます。</p>` + chips + (groups.length
+  // 検索のときは、どの分類の単語かを気にせず全部から探す
+  const groups = VOCAB.filter(g => q || g.group === vocabTab).map(g => ({ ...g, items: g.items.filter(hit) })).filter(g => g.items.length);
+  const seg = q ? '' : `<div class="seg">${Object.entries(VOCAB_TABS).map(([k, label]) =>
+    `<button class="${k === vocabTab ? 'on' : ''}" data-act="vocab" data-v="${k}">${label}</button>`).join('')}</div>`;
+  const chips = q ? '' : `<div class="chips">${groups.map(g => `<button data-act="jump" data-id="${g.id}">${esc(g.name)}</button>`).join('')}</div>`;
+  view.innerHTML = `<div class="bar"><h2>単語</h2></div>` + seg + `<p class="note">▶ の付いた行を押すと読み上げます。</p>` + chips + (groups.length
     ? groups.map(g => `<h3 id="g-${g.id}">${esc(g.name)}</h3>` + g.items.map(([en, ja, ipa, ex, exJa]) =>
       `<div class="acard"><div class="aw" data-say="${esc(en)}"><span class="awen">${esc(en)}</span><span class="awja">${esc(ja)}</span><span class="ipa">/${esc(ipa)}/</span><span class="play" aria-hidden="true">${IC.play}${WAVE}</span></div>
         <div class="gex" data-say="${esc(ex)}"><span class="en">${fmt(ex)}</span><small>${esc(exJa)}</small><span class="play" aria-hidden="true">${IC.play}${WAVE}</span></div></div>`).join('')).join('')
@@ -546,14 +604,14 @@ function settings() {
 // ---------- ルーティング ----------
 function render() {
   const h = location.hash || '#/';
-  if (F && h !== '#/practice') { flowStop(); F = null; }
+  if (F && h !== '#/practice') flowEnd();
   let tab = 'home';
   if (h.startsWith('#/s/')) scene(h.slice(4));
   else if (h === '#/rank' || h === '#/fav') { tab = 'rank'; rankView(); }
   else if (h === '#/practice') { tab = 'practice'; practice(); }
   else if (h === '#/settings') { tab = 'settings'; settings(); }
   else if (h === '#/grammar') { tab = 'grammar'; grammarView(); }
-  else if (h === '#/art') { tab = 'art'; artView(); }
+  else if (h === '#/words' || h === '#/art') { tab = 'words'; wordsView(); }
   else home();
   document.querySelectorAll('nav a').forEach(a => a.classList.toggle('on', a.dataset.tab === tab));
 }
@@ -586,7 +644,7 @@ window.addEventListener('resize', setHeaderH);
 
 qInput.addEventListener('input', () => {
   if (location.hash === '#/grammar') grammarView();
-  else if (location.hash === '#/art') artView();
+  else if (location.hash === '#/words' || location.hash === '#/art') wordsView();
   else if (location.hash && location.hash !== '#/') location.hash = '#/';
   else home();
 });
@@ -653,18 +711,21 @@ view.addEventListener('click', e => {
     } else if (act === 'fplay') {
       if (F.playing) { flowStop(); flowView(); } else flowPlay();
     } else if (act === 'fnext' || act === 'fprev') {
-      const was = F.playing;
-      flowStop();
-      F.i = (F.i + (act === 'fnext' ? 1 : F.list.length - 1)) % F.list.length;
-      if (was) flowPlay(); else flowView();
+      flowGo(act === 'fnext' ? 1 : -1);
     } else if (act === 'forder' || act === 'freps') {
       if (act === 'forder') flowOpt.order = actEl.dataset.v; else flowOpt.reps = Number(actEl.dataset.v);
       localStorage.setItem(FLOW_KEY, JSON.stringify(flowOpt));
-      flowView();
+      dropTrack();
+      if (F.playing) flowPlay(); else flowView();
     } else if (act === 'end') {
-      flowStop(); F = null;
+      flowEnd();
       P = null; practice();
       animate(view, 'v-back');
+    } else if (act === 'vocab') {
+      vocabTab = actEl.dataset.v;
+      localStorage.setItem(VOCAB_KEY, vocabTab);
+      wordsView();
+      animate(view, 'v-fade');
     } else if (act === 'area') {
       area = actEl.dataset.a;
       localStorage.setItem(AREA_KEY, area);
