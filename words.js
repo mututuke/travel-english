@@ -455,6 +455,8 @@ const LEX = {
   "nights": "〔名〕〜泊（night の複数形）",
   "seven": "7",
   "eight": "8",
+  "sightseeing": "〔名〕観光",
+  "tanaka": "〔名〕田中（仮の名前。自分の名前に入れ替える）",
   "twenty": "20",
   "twenty-seven": "27",
   "hundred": "100（s は付けない：two hundred）",

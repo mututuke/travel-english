@@ -6,7 +6,7 @@ const RANK_KEY = 'rank-v1';
 const MODE_KEY = 'mode-v1';
 const SORT_KEY = 'sort-v1';
 const TAG = { q: '聞かれる', w: '単語' };
-const MODES = { travel: '旅行', work: '仕事', chat: '雑談' };
+const MODES = { travel: '旅行', expo: '出張', work: '仕事', chat: '雑談' };
 const IC = {
   play: '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z"/></svg>',
   star: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-2.9-5.6 2.9 1.1-6.2L3 9.6l6.2-.9z"/></svg>',
@@ -30,10 +30,10 @@ ALL.forEach((it, i) => {
   for (let j = i + 1; j < ALL.length && ALL[j].sc === it.sc && ALL[j].a; j++) it.ans.push(ALL[j]);
 });
 const byKey = new Map(ALL.map(it => [it.en, it]));
-// 旅行と仕事の両方にある文は、重要度や数を数えるときは1つにまとめる
+// 2つ以上の場面にある文は、重要度や数を数えるときは1つにまとめる
 const UNIQ = ALL.filter(it => byKey.get(it.en) === it);
 // 単語タブの語。重要度の一覧には出さず、練習の範囲としてだけ選べる
-const VOCAB_TABS = { travel: '旅行', work: '仕事', art: 'アート' };
+const VOCAB_TABS = { travel: '旅行', expo: '出張', work: '仕事', art: 'アート' };
 const VOCAB_KEY = 'vocab-v1';
 let vocabTab = localStorage.getItem(VOCAB_KEY);
 if (!(vocabTab in VOCAB_TABS)) vocabTab = 'travel';
@@ -112,6 +112,8 @@ const MERGED = {
   "Wanna get **lunch** together?": "Do you wanna get **lunch** together?",
   "I'm gonna send what we **talked** about on chat.": "I'm gonna send you what we **talked** about on chat.",
   "This part **bothers** me, so can you fix it?": "This part doesn't look **right**. Can you fix it?",
+  "The **same**, please.": "Can I have the **same** as that?",
+  "It's **under** …": "It's under **Tanaka**.",
   "It looks **strange**, so can you fix it?": "This part doesn't look **right**. Can you fix it?",
 };
 // 視察の単語はシーンから単語タブへ移し、太字の印が無くなった
@@ -333,7 +335,7 @@ function startPractice(pmode) {
   // 「聞かれる」文は自分が言う文ではないので、言う練習からは外す
   if (pmode === 'say') list = list.filter(it => it.t !== 'q');
   if (pmode === 'reply') list = list.filter(it => it.ans && it.ans.length);
-  if (!list.length) { $('#pMsg').textContent = pmode === 'reply' ? '受け答えの文がありません（旅行の範囲を選んでください）' : '練習する文がありません'; return; }
+  if (!list.length) { $('#pMsg').textContent = pmode === 'reply' ? '受け答えの文がありません（旅行か出張の範囲を選んでください）' : '練習する文がありません'; return; }
   P = { mode: pmode, list: shuffle(list.slice()), i: 0, shown: false };
   practice();
 }
@@ -357,7 +359,7 @@ const silence = ms => {
 };
 const mp3Url = parts => URL.createObjectURL(new Blob(parts, { type: 'audio/mpeg' }));
 const SILENT_URL = mp3Url([silence(2000)]);
-const jaAudio = ja => 'ja-' + audioName(ja.replace(/（[^）]*）/g, ''));
+const jaAudio = ja => 'jv-' + audioName(ja.replace(/（[^）]*）/g, ''));
 
 async function buildTrack(list, { order, reps }) {
   const files = new Map();
@@ -489,7 +491,7 @@ function practice() {
       <label class="field"><span>重要度</span><select id="pRank">${rankOpts}</select></label>
       <button class="btn primary" data-act="say">言う練習<small>日本語を見て、英語を声に出す</small></button>
       <button class="btn" data-act="listen">聞く練習<small>英語を聞いて、意味を考える</small></button>
-      <button class="btn" data-act="reply">受け答え<small>聞かれたことを聞いて、英語で答える（旅行）</small></button>
+      <button class="btn" data-act="reply">受け答え<small>聞かれたことを聞いて、英語で答える（旅行・出張）</small></button>
       <button class="btn" data-act="flow">聞き流し<small>手がふさがっていてもOK。英語と日本語を自動で流す</small></button>
       <p class="note" id="pMsg"></p>`;
     $('#pScope').value = lastScope || 'all-' + mode;
@@ -579,6 +581,7 @@ function settings() {
   view.innerHTML = `<div class="bar"><h2>設定</h2></div>
     <h3>音声</h3>
     <div class="lr"><div class="lv">録音した男性の声<small>ネットなしでも再生できます</small></div><button class="sortbtn" data-act="vtest">試しに聞く</button></div>
+    ${row('日本語の声', 'VOICEVOX Nemo')}
     ${row('声が出ない', '消音スイッチと音量を確認')}
     <h3>英文の見方</h3>
     <div class="lsample en">${svo('{S|I} {V|have} {O|a **reservation**}.')}</div>

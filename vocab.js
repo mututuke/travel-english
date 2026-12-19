@@ -1,22 +1,6 @@
-// 単語タブ。group で 旅行・仕事・アート に分ける: [英語, 意味, 発音記号, 例文（**〜** が単語）, 例文の訳]
+// 単語タブ。group で 旅行・出張・仕事・アート に分ける: [英語, 意味, 発音記号, 例文（**〜** が単語）, 例文の訳]
 // 単語と例文の音声も make-audio.js が作る
 const VOCAB = [
-  {
-    group: "travel", id: "v-booth", name: "視察で聞こえる単語",
-    items: [
-      ["battery", "バッテリー・電池", "ˈbætəri", "The **battery** lasts four hours.", "バッテリーは4時間持ちます"],
-      ["sensor", "センサー", "ˈsɛnsɚ", "It has ten **sensors**.", "センサーが10個付いています"],
-      ["camera", "カメラ", "ˈkæmərə", "It has two **cameras**.", "カメラが2つ付いています"],
-      ["price", "値段", "praɪs", "We can't share the **price** yet.", "価格はまだ言えません"],
-      ["release", "発売・公開", "rɪˈliːs", "The **release** is next spring.", "発売は来年の春です"],
-      ["launch", "発表・発売", "lɔːntʃ", "We're gonna **launch** it next year.", "来年発売するつもりです"],
-      ["autonomous", "自律の", "ɔːˈtɑːnəməs", "It's fully **autonomous**.", "完全に自律で動きます"],
-      ["real-time", "リアルタイム", "ˌriːəl ˈtaɪm", "It uses **real-time** data.", "リアルタイムのデータを使っています"],
-      ["prototype", "試作品", "ˈproʊtəˌtaɪp", "This is just a **prototype**.", "これはまだ試作品です"],
-      ["available", "手に入る・販売中", "əˈveɪləbəl", "It's **available** now.", "今、販売中です"],
-      ["hours", "時間（〜時間持つ）", "ˈaʊɚz", "It takes two **hours** to charge.", "充電に2時間かかります"],
-    ],
-  },
   {
     group: "travel", id: "v-air", name: "空港・移動",
     items: [
@@ -41,6 +25,22 @@ const VOCAB = [
       ["exit", "出口", "ˈɛɡzɪt", "Where is the **exit**?", "出口はどこですか？"],
       ["tax", "税金", "tæks", "Is **tax** included?", "税込みですか？"],
       ["tip", "チップ", "tɪp", "Do I need to leave a **tip**?", "チップは必要ですか？"],
+    ],
+  },
+  {
+    group: "expo", id: "v-booth", name: "視察で聞こえる単語",
+    items: [
+      ["battery", "バッテリー・電池", "ˈbætəri", "The **battery** lasts four hours.", "バッテリーは4時間持ちます"],
+      ["sensor", "センサー", "ˈsɛnsɚ", "It has ten **sensors**.", "センサーが10個付いています"],
+      ["camera", "カメラ", "ˈkæmərə", "It has two **cameras**.", "カメラが2つ付いています"],
+      ["price", "値段", "praɪs", "We can't share the **price** yet.", "価格はまだ言えません"],
+      ["release", "発売・公開", "rɪˈliːs", "The **release** is next spring.", "発売は来年の春です"],
+      ["launch", "発表・発売", "lɔːntʃ", "We're gonna **launch** it next year.", "来年発売するつもりです"],
+      ["autonomous", "自律の", "ɔːˈtɑːnəməs", "It's fully **autonomous**.", "完全に自律で動きます"],
+      ["real-time", "リアルタイム", "ˌriːəl ˈtaɪm", "It uses **real-time** data.", "リアルタイムのデータを使っています"],
+      ["prototype", "試作品", "ˈproʊtəˌtaɪp", "This is just a **prototype**.", "これはまだ試作品です"],
+      ["available", "手に入る・販売中", "əˈveɪləbəl", "It's **available** now.", "今、販売中です"],
+      ["hours", "時間（〜時間持つ）", "ˈaʊɚz", "It takes two **hours** to charge.", "充電に2時間かかります"],
     ],
   },
   {
