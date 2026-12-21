@@ -499,4 +499,21 @@ const SCENES = [
       ["s", "今年もよろしくね", "Let's have a great **year**!", "lɛts hæv ə ɡreɪt jɪr"],
     ],
   },
+  {
+    id: "c-english", mode: "chat", icon: "🔤", name: "英語の確認",
+    note: "say と tell は、聞きたい単語に入れ替えて使う。",
+    items: [
+      ["s", "say と tell は何が違うの？", "What's the **difference** between say and tell?", "wʌts ðə ˈdɪfərəns bɪˈtwiːn seɪ ænd tɛl"],
+      ["s", "この発音で通じる？", "Is my pronunciation **okay**?", "ɪz maɪ prəˌnʌnsiˈeɪʃən oʊˈkeɪ"],
+      ["s", "これで内容伝わる？", "Does this make **sense**?", "dʌz ðɪs meɪk sɛns"],
+      ["s", "ニュアンスが変なところない？", "Does anything sound **strange**?", "dʌz ˈɛniθɪŋ saʊnd streɪndʒ"],
+      ["s", "どっちのほうが自然？", "Which one sounds more **natural**?", "wɪtʃ wʌn saʊndz mɔːr ˈnætʃɚəl"],
+      ["s", "これは英語で何て言うの？", "How do you say this in **English**?", "haʊ də ju seɪ ðɪs ɪn ˈɪŋɡlɪʃ"],
+      ["s", "これはどういう意味？", "What does this **mean**?", "wʌt dʌz ðɪs miːn"],
+      ["s", "もっと簡単な言い方ある？", "Is there an **easier** way to say it?", "ɪz ðɛr ən ˈiːziɚ weɪ tə seɪ ɪt"],
+      ["s", "これって実際に使う？", "Do people really **say** this?", "də ˈpiːpəl ˈrɪəli seɪ ðɪs"],
+      ["s", "例文を1つ教えて", "Can you give me an **example**?", "kən ju ɡɪv mi ən ɪɡˈzæmpəl"],
+      ["s", "間違ってたら直してね", "If I make a mistake, please **correct** me.", "ɪf aɪ meɪk ə mɪˈsteɪk, pliːz kəˈrɛkt mi"],
+    ],
+  },
 ];

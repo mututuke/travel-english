@@ -315,4 +315,16 @@ const VARY = {
   "How was your holiday?": ["How was your ＿?", [["How was your **weekend**?", "週末はどうだった？"], ["How was your **trip**?", "旅行はどうだった？"], ["**Did** you have a good holiday?", "いい休みだった？"]]],
   "It was fun. I ate too much.": ["It was fun. I ＿.", [["It was fun. I **went to Kyoto**.", "楽しかった。京都に行ったよ"], ["It was **relaxing**. I slept a lot.", "ゆっくりできた。たくさん寝たよ"], ["I **didn't** do anything.", "何もしなかったよ"]]],
   "Let's have a great year!": ["Let's have ＿!", [["Let's have a great **trip**!", "いい旅にしよう"], ["Let's have a **party**!", "パーティーしよう"], ["Let's **do our best** this year!", "今年もがんばろう"]]],
+
+  // 英語の確認
+  "What's the difference between say and tell?": ["What's the difference between ＿ and ＿?", [["What's the difference between **these two**?", "この2つは何が違うの？"], ["What's the difference between **I will** and **I'm gonna**?", "I will と I'm gonna は何が違うの？"], ["Do they mean **the same thing**?", "意味は同じ？"], ["I **don't** know the difference.", "違いがわからない"]]],
+  "Does this make sense?": ["Does ＿ make sense?", [["Does **my English** make sense?", "私の英語、伝わる？"], ["Does this **sentence** make sense?", "この文で意味は通じる？"], ["It **makes** sense.", "なるほど、わかった"], ["This part **doesn't** make sense.", "この部分は意味が通じないよ"]]],
+  "Does anything sound strange?": ["Does ＿ sound ＿?", [["Does **this** sound **natural**?", "これ自然に聞こえる？"], ["Does this sound **rude**?", "これ失礼に聞こえる？"], ["Does this sound too **formal**?", "これ堅すぎる？"], ["It **doesn't** sound strange.", "変じゃないよ"]]],
+  "Which one sounds more natural?": ["Which one sounds more ＿?", [["Which one sounds more **polite**?", "どっちのほうが丁寧？"], ["Which one sounds more **casual**?", "どっちのほうがくだけてる？"], ["Which one **do you use**?", "どっちを使う？"], ["**Both** are fine.", "どっちでもいいよ"]]],
+  "How do you say this in English?": ["How do you ＿?", [["How do you say this in **Italian**?", "これはイタリア語で何て言うの？"], ["How do you **pronounce** this word?", "この単語はどう発音するの？"], ["How do you **spell** it?", "つづりは？"], ["I **don't** know how to say this.", "何て言えばいいかわからない"]]],
+  "What does this mean?": ["What does ＿ mean?", [["What does this **word** mean?", "この単語はどういう意味？"], ["**When** do you use this?", "これはどんなときに使うの？"], ["Does it mean **\"good\"**?", "「いい」っていう意味？"], ["I **don't** know what this means.", "これの意味がわからない"]]],
+  "Is there an easier way to say it?": ["Is there ＿ way to say it?", [["Is there **a better** way to say it?", "もっといい言い方ある？"], ["Is there **another** way to say it?", "ほかの言い方ある？"], ["Is there **a shorter** way to say it?", "もっと短い言い方ある？"]]],
+  "Do people really say this?": ["Do people really ＿?", [["Do people really say this **at work**?", "これって実際に仕事で使う？"], ["Do **you** say this?", "自分でもこう言う？"], ["People **don't** say this.", "こうは言わないよ"]]],
+  "Can you give me an example?": ["Can you give me ＿?", [["Can you give me **another** example?", "ほかの例文も教えて"], ["Can you give me some **advice**?", "アドバイスをもらえる？"], ["Can you say it **slowly**?", "ゆっくり言ってもらえる？"], ["I **don't** need an example.", "例文はなくて大丈夫"]]],
+  "If I make a mistake, please correct me.": ["If I make a mistake, please ＿.", [["If I make a mistake, please **tell me**.", "間違ってたら教えてね"], ["**Did** I make a mistake?", "今、間違えた？"], ["You **don't** have to correct everything.", "全部は直さなくていいよ"]]],
 };

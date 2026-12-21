@@ -261,4 +261,15 @@ const SVO = [
   "2|{C|How} {V|was} {S|your **holiday**}?",
   "2+1|{S|It} {V|was} {C|fun}. {S|I} {V|ate} {M|too **much**}.",
   "5|{V|Let}{O|'s} {C|have a great **year**}!",
+  // 英語の確認
+  "2|{C|What}{V|'s} {S|the **difference**} {M|between say and tell}?",
+  "3|{V|Does} {S|this} {V|make} {O|**sense**}?",
+  "2|{V|Does} {S|anything} {V|sound} {C|**strange**}?",
+  "2|{S|Which one} {V|sounds} {C|more **natural**}?",
+  "3|{M|How} {V|do} {S|you} {V|say} {O|this} {M|in **English**}?",
+  "3|{O|What} {V|does} {S|this} {V|**mean**}?",
+  "1|{V|Is} {M|there} {S|an **easier** way to say it}?",
+  "3|{V|Do} {S|people} {M|really} {V|**say**} {O|this}?",
+  "4|{V|Can} {S|you} {V|give} {O|me} {O|an **example**}?",
+  "3|{M|If I make a mistake}, {M|please} {V|**correct**} {O|me}.",
 ];
