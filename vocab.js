@@ -119,6 +119,8 @@ const VOCAB = [
       ["stiff", "硬い・ぎこちない", "stɪf", "The pose looks a little **stiff**.", "ポーズが少し硬く見える"],
       ["spacing", "間隔", "ˈspeɪsɪŋ", "Can you fix the **spacing**?", "間隔を直してもらえる？"],
       ["detail", "描き込み・細部", "ˈdiːteɪl", "Can you add more **detail** here?", "ここをもっと描き込んでもらえる？"],
+      ["sparse", "密度が薄い・まばら", "spɑːrs", "The grass looks a little **sparse**.", "草が少しまばらに見える"],
+      ["dense", "密度が濃い・ぎっしり", "dɛns", "The hair is too **dense** here.", "ここは毛の密度が濃すぎる"],
     ],
   },
   {

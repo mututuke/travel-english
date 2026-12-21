@@ -126,7 +126,6 @@ const SVO = [
   // 観光
   "1|{M|How} {V|do} {S|I} {V|get} {M|**here**}?",
   "2|{V|Is} {S|it} {C|**far**} {M|from here}?",
-  "3|{V|Can} {S|you} {V|show} {O|me} {M|on the **map**}?",
   "3|{V|Do} {S|I} {V|need} {O|a **reservation**}?",
   "1|{M|What time} {V|do} {S|you} {V|**close**}?",
   "3|{V|Can} {S|you} {V|take} {O|a **picture** of us}?",
@@ -162,6 +161,7 @@ const SVO = [
   "3|{V|Can} {S|you} {V|change} {O|the **color**}?",
   "3|{V|Can} {S|you} {V|move} {O|it} {M|a little} {M|to the **left**}?",
   "2+3|{S|This part} {V|doesn't look} {C|**right**}. {V|Can} {S|you} {V|fix} {O|it}?",
+  "2+5|{S|The hair} {V|looks} {C|too **sparse**}. {V|Can} {S|you} {V|make} {O|it} {C|denser}?",
   "5|{V|Can} {S|you} {V|make} {O|it} {C|the **same**} {M|as this data}?",
   "1|{V|Can} {S|you} {V|go} {M|back} {M|to the **previous** version}?",
   // 意見を言う
@@ -194,9 +194,7 @@ const SVO = [
   "3|{V|Do} {S|you} {V|miss} {O|Italian **food**}?",
   "2|{S|We}{V|'re} {C|the same **age**}, right?",
   "2|Thanks for today. {S|That} {V|was} {C|**fun**}.",
-  "2|{M|How long} {V|have} {S|you} {V|been} {C|**married**}?",
   "3|{M|How} {V|did} {S|you} {V|**meet**} {O|your wife}?",
-  "3|{V|Do} {S|you} {V|have} {O|**kids**}?",
   "3|{O|What} {V|do} {S|you} {V|do} {M|with your wife} {M|on **weekends**}?",
   "3|{V|Does} {S|your wife} {V|like} {O|**anime**} {M|too}?",
   // いくつか伝える
@@ -247,14 +245,12 @@ const SVO = [
   "3|{S|We} {V|need} {O|more **people**}.",
   // クリスマス
   "3|{O|What} {V|are} {S|you} {V|doing} {M|for **Christmas**}?",
-  "1|{V|Are} {S|you} {V|going} {M|**home**} {M|for Christmas}?",
   "3|{S|We}{V|'re gonna eat} {O|**cake**} {M|at home}.",
-  "3|{V|Did} {S|you} {V|get} {O|a **present**} {M|for your wife}?",
-  "3|{O|What} {V|do} {S|you} {V|eat} {M|for Christmas} {M|in **Italy**}?",
+  "3|{O|What} {V|do} {S|you} {V|do} {M|for Christmas} {M|in **Italy**}?",
   "3|{M|In Japan}, {S|many people} {V|eat} {O|fried **chicken**}.",
   // 年末年始
   "3|{V|Do} {S|you} {V|have} {O|any plans} {M|for the **New Year**}?",
-  "3|{S|I}{V|'m gonna visit} {O|my **parents**}.",
+  "3|{S|I}{V|'m gonna visit} {O|my **wife's** parents}.",
   "1|{S|I}{V|'m gonna **relax**} {M|at home}.",
   "1|{M|In Japan}, {S|we} {V|go} {M|to a **shrine**} {M|on New Year's Day}.",
   "3|{V|Have} {O|a happy **New Year**}!",
@@ -272,4 +268,26 @@ const SVO = [
   "3|{V|Do} {S|people} {M|really} {V|**say**} {O|this}?",
   "4|{V|Can} {S|you} {V|give} {O|me} {O|an **example**}?",
   "3|{M|If I make a mistake}, {M|please} {V|**correct**} {O|me}.",
+  // 趣味・ひまな時間
+  "3|{O|What} {V|do} {S|you} {V|do} {M|in your **free** time}?",
+  "2|{C|What} {V|are} {S|you} {C|**into**} {M|these days}?",
+  "2|{S|I}{V|'m} {C|really into **games**} {M|these days}.",
+  "3|{M|How} {V|did} {S|you} {V|get **into**} {O|it}?",
+  "3|{S|I} {V|wanna **try**} {O|that} {M|too}.",
+  "3|{S|I} {V|don't have} {O|much **free** time}.",
+  // 祝日・連休
+  "3|{O|What} {V|are} {S|you} {V|doing} {M|for the **long** weekend}?",
+  "1|{V|Did} {S|you} {V|go} {M|**anywhere**}?",
+  "1|{M|**Where**} {V|do} {S|you} {V|wanna go} {M|in Japan}?",
+  "1|{V|Are} {M|there} {S|a lot of **holidays**} {M|in Italy}?",
+  // 気遣う・声をかける
+  "3|{S|We} {V|can **move**} {O|the deadline} {M|if you need to}.",
+  "3|{S|You} {V|can **adjust**} {O|the schedule}.",
+  "1|{M|There}{V|'s} {S|no **rush**}.",
+  "3|{S|You} {V|don't have to finish} {O|it} {M|**today**}.",
+  "3|{V|Do} {S|you} {V|have} {O|too much **work**}?",
+  "3|{S|I} {V|can **help**} {O|you} {M|with this}.",
+  "1|{S|You} {V|can go} {M|home} {M|**early**} {M|today}.",
+  "1|{V|Don't work} {M|too **hard**}.",
+  "1|{V|Don't **worry**} {M|about it}.",
 ];

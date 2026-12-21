@@ -52,6 +52,8 @@ if (!ranks) {
 }
 // 1語違いの文を1つにまとめたので、消した文の重要度はまとめ先へ移す（高い方を残す）
 const MERGED = {
+  "What do you eat for Christmas in **Italy**?": "What do you do for Christmas in **Italy**?",
+  "I'm gonna visit my **parents**.": "I'm gonna visit my **wife's** parents.",
   "Can I have an **aisle** seat?": "Can I have a **window** seat?",
   "Where is gate **twenty-five**?": "Where is **baggage claim**?",
   "Where is an **ATM**?": "Where is **baggage claim**?",

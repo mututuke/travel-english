@@ -132,7 +132,6 @@ const VARY = {
   // 観光
   "How do I get here?": ["How do I get ＿?", [["How do I get **to the station**?", "駅へはどう行けばいいですか？"], ["How do I get **to the beach**?", "ビーチへはどう行けばいいですか？"], ["How do I get **back to the hotel**?", "ホテルへはどう戻ればいいですか？"]]],
   "Is it far from here?": ["Is it ＿?", [["Is it **near here**?", "この近くですか？"], ["Is it far from **the station**?", "駅から遠いですか？"], ["Is it **open now**?", "今開いていますか？"], ["It's **not** far from here.", "ここから遠くないです"]]],
-  "Can you show me on the map?": ["Can you show me ＿?", [["Can you show me **the way**?", "道を教えてもらえますか？"], ["Can you show me **how to use it**?", "使い方を見せてもらえますか？"], ["Can you show me **another one**?", "別のを見せてもらえますか？"]]],
   "Two tickets, please.": ["＿ tickets, please.", [["**Three** tickets, please.", "チケットを3枚ください"], ["**One adult** ticket, please.", "大人1枚ください"], ["Two tickets **for tomorrow**, please.", "明日のチケットを2枚ください"], ["**Can** I have two tickets?", "チケットを2枚もらえますか？"]]],
   "Do I need a reservation?": ["Do I need ＿?", [["Do I need **a ticket**?", "チケットは必要ですか？"], ["Do I need **to pay**?", "お金はかかりますか？"], ["Do I need **to wait**?", "待つ必要がありますか？"], ["You **don't** need a reservation.", "予約は要りません"]]],
   "What time do you close?": ["What time ＿?", [["What time do you **open**?", "何時に開きますか？"], ["What time **does the tour start**?", "ツアーは何時に始まりますか？"], ["What time **is the last entry**?", "最終入場は何時ですか？"], ["We're **not** open today.", "今日は休みです"]]],
@@ -171,6 +170,7 @@ const VARY = {
   "Can you move it a little to the left?": ["Can you move it a little ＿?", [["Can you move it a little to the **right**?", "少し右に動かせる？"], ["Can you move it a little **up**?", "少し上に動かせる？"], ["Can you move it a little **closer**?", "少し近づけられる？"], ["**Don't** move it.", "動かさないで"]]],
   "Can you make it the same as this data?": ["Can you make it the same as ＿?", [["Can you make it the same as **the previous version**?", "前のバージョンと同じにしてもらえる？"], ["Can you make the **color** the same as this?", "色をこれと同じにしてもらえる？"], ["Can you **match** it to this data?", "このデータに合わせてもらえる？"], ["Can you **match** the lighting to this?", "ライティングをこれに合わせてもらえる？"]]],
   "This part doesn't look right. Can you fix it?": ["＿. Can you ＿?", [["This part doesn't look **right**. Can you **hide it**?", "ここが気になる。見えないように隠してもらえる？"], ["This part doesn't look **right**. Can you **fill the hole**?", "ここが気になる。穴を埋めてもらえる？"], ["It looks **flat**. Can you **add some shadows**?", "平坦に見える。影を足してもらえる？"], ["It looks **too shiny**. Can you fix it?", "テカりすぎて見える。直してもらえる？"], ["It looks **fake**. Can you **make it more natural**?", "作り物っぽい。もっと自然にしてもらえる？"]]],
+  "The hair looks too sparse. Can you make it denser?": ["＿ looks too ＿. Can you ＿?", [["The hair looks too sparse. Can you **add more hair here**?", "毛の密度が薄い。ここに毛を足してもらえる？"], ["The hair looks too **dense**. Can you **remove some**?", "毛の密度が濃すぎる。少し減らしてもらえる？"], ["**It** looks too **thin**. Can you make it **thicker**?", "厚みが薄い。もっと厚くしてもらえる？"], ["The **grass** looks too sparse. Can you make it denser?", "草がまばらすぎる。もっと密にしてもらえる？"]]],
   "Can you go back to the previous version?": ["Can you go back to ＿?", [["Can you go back to **the first version**?", "最初のバージョンに戻せる？"], ["Can you go back to **version two**?", "バージョン2に戻せる？"], ["Can you go back to **the old lighting**?", "前のライティングに戻せる？"], ["**Don't** go back to the previous version.", "前のバージョンには戻さないで"]]],
 
   // 意見を言う
@@ -203,9 +203,7 @@ const VARY = {
   "Do you miss Italian food?": ["Do you miss ＿?", [["Do you miss **Italy**?", "イタリアが恋しくなる？"], ["What's your **favorite** Italian food?", "一番好きなイタリア料理は？"], ["Do you **like** Japanese food?", "日本の料理は好き？"]]],
   "We're the same age, right?": ["We're ＿, right?", [["We're **both married**, right?", "お互い結婚してるよね？"], ["We **both** like anime.", "二人ともアニメ好きだよね"]]],
   "Thanks for today. That was fun.": ["Thanks for ＿. That was fun.", [["Thanks for **lunch**.", "お昼ありがとう"], ["Let's do it **again**.", "またやろう"], ["See you **tomorrow**.", "また明日"]]],
-  "How long have you been married?": ["How long have you been ＿?", [["How long have you been **in Japan**?", "日本に来て何年？"], ["How long have you been **here**?", "ここに来てどのくらい？"], ["I've been married for **five years**.", "結婚して5年です"]]],
   "How did you meet your wife?": ["How did you ＿?", [["How did you **learn Japanese**?", "日本語はどうやって覚えたの？"], ["How did you **come to Japan**?", "どうして日本に来たの？"], ["We met **at work**.", "職場で知り合いました"]]],
-  "Do you have kids?": ["Do you have ＿?", [["Do you have **any pets**?", "ペットはいる？"], ["**How old** are your kids?", "子どもは何歳？"], ["I **don't** have kids.", "子どもはいないです"]]],
   "What do you do with your wife on weekends?": ["What do you do ＿?", [["What do you do **on holidays**?", "休みの日は何してるの？"], ["What did you do **last weekend**?", "先週末は何したの？"], ["We **usually** stay home.", "だいたい家にいるよ"]]],
   "Does your wife like anime too?": ["Does your wife like ＿ too?", [["Does your wife like **games** too?", "奥さんもゲーム好き？"], ["Does your wife like **Japanese food**?", "奥さんは日本の料理好き？"], ["My wife **doesn't** watch anime.", "うちの妻はアニメ見ないよ"]]],
   "I think we can talk about it if you need to.": ["I think we can ＿ if you need to.", [["I think we can **ask the team** if you need to.", "必要ならチームに聞けると思う"], ["I think we can **change the schedule** if you need to.", "必要ならスケジュールを変えられると思う"], ["**Let me know** if you need help.", "助けが必要なら言ってね"]]],
@@ -300,15 +298,13 @@ const VARY = {
 
   // クリスマス
   "What are you doing for Christmas?": ["What are you doing ＿?", [["What are you doing **this weekend**?", "今週末は何するの？"], ["What **did you do** for Christmas?", "クリスマスは何したの？"], ["I'm **not** doing anything.", "何もしないよ"], ["I'm gonna **work** on Christmas.", "クリスマスは仕事だよ"]]],
-  "Are you going home for Christmas?": ["Are you going ＿ for Christmas?", [["Are you going **to Italy** for Christmas?", "クリスマスはイタリアに行くの？"], ["Are you going home **for the New Year**?", "お正月は実家に帰るの？"], ["I'm **staying in Japan**.", "日本にいるよ"]]],
   "We're gonna eat cake at home.": ["We're gonna ＿ at home.", [["We're gonna **have a party** at home.", "家でパーティーをするよ"], ["We're gonna eat **out**.", "外で食べるよ"], ["We're **not** gonna eat cake.", "ケーキは食べないよ"], ["**Are** you gonna eat cake?", "ケーキ食べる？"]]],
-  "Did you get a present for your wife?": ["Did you get ＿ for ＿?", [["Did you get a present for your **kids**?", "子どもにプレゼント買った？"], ["**What** did you get for your wife?", "奥さんに何を買ったの？"], ["I **haven't** decided yet.", "まだ決めてない"]]],
-  "What do you eat for Christmas in Italy?": ["What do you ＿ in Italy?", [["What do you **do for Christmas** in Italy?", "イタリアではクリスマスに何をするの？"], ["What do you do **for the New Year** in Italy?", "イタリアではお正月に何をするの？"], ["**Do** you eat cake in Italy too?", "イタリアでもケーキを食べる？"]]],
+  "What do you do for Christmas in Italy?": ["What do you ＿ in Italy?", [["What do you **eat** for Christmas in Italy?", "イタリアではクリスマスに何を食べるの？"], ["What do you do **for the New Year** in Italy?", "イタリアではお正月に何をするの？"], ["**Do** you eat cake in Italy too?", "イタリアでもケーキを食べる？"]]],
   "In Japan, many people eat fried chicken.": ["In Japan, many people ＿.", [["In Japan, many people eat **cake**.", "日本ではケーキを食べる人が多いよ"], ["In Japan, many people **go on dates**.", "日本ではデートに行く人が多いよ"], ["In Japan, Christmas **isn't** a holiday.", "日本ではクリスマスは祝日じゃないよ"]]],
 
   // 年末年始
   "Do you have any plans for the New Year?": ["Do you have any plans ＿?", [["Do you have any plans **for the weekend**?", "週末の予定はある？"], ["Do you have any plans **tonight**?", "今夜の予定はある？"], ["I **don't** have any plans.", "予定は何もないよ"]]],
-  "I'm gonna visit my parents.": ["I'm gonna visit ＿.", [["I'm gonna visit my **wife's parents**.", "妻の実家に行くよ"], ["I'm gonna visit **Kyoto**.", "京都に行くよ"], ["I'm **not** gonna visit my parents this year.", "今年は実家に帰らないよ"], ["**Are** you gonna visit your parents?", "実家に帰るの？"]]],
+  "I'm gonna visit my wife's parents.": ["I'm gonna visit ＿.", [["I'm gonna visit **my parents**.", "自分の実家に帰るよ"], ["I'm gonna visit **Kyoto**.", "京都に行くよ"], ["I'm **not** gonna visit my parents this year.", "今年は実家に帰らないよ"], ["**Are** you gonna visit your parents?", "実家に帰るの？"]]],
   "I'm gonna relax at home.": ["I'm gonna ＿ at home.", [["I'm gonna **play games** at home.", "家でゲームするよ"], ["I'm gonna **watch anime** at home.", "家でアニメを見るよ"], ["I'm gonna **clean** my house.", "家の掃除をするよ"], ["I **can't** relax at home.", "家ではゆっくりできないよ"]]],
   "In Japan, we go to a shrine on New Year's Day.": ["In Japan, we ＿.", [["In Japan, we **eat soba** on New Year's Eve.", "日本では大みそかにそばを食べるよ"], ["In Japan, we **give money to kids**.", "日本では子どもにお年玉をあげるよ"], ["**Do** you wanna go to a shrine?", "神社に行ってみたい？"]]],
   "Have a happy New Year!": ["Have a ＿!", [["Have a **good holiday**!", "よい休みを"], ["Have a **nice weekend**!", "よい週末を"], ["See you **next year**!", "また来年"]]],
@@ -327,4 +323,29 @@ const VARY = {
   "Do people really say this?": ["Do people really ＿?", [["Do people really say this **at work**?", "これって実際に仕事で使う？"], ["Do **you** say this?", "自分でもこう言う？"], ["People **don't** say this.", "こうは言わないよ"]]],
   "Can you give me an example?": ["Can you give me ＿?", [["Can you give me **another** example?", "ほかの例文も教えて"], ["Can you give me some **advice**?", "アドバイスをもらえる？"], ["Can you say it **slowly**?", "ゆっくり言ってもらえる？"], ["I **don't** need an example.", "例文はなくて大丈夫"]]],
   "If I make a mistake, please correct me.": ["If I make a mistake, please ＿.", [["If I make a mistake, please **tell me**.", "間違ってたら教えてね"], ["**Did** I make a mistake?", "今、間違えた？"], ["You **don't** have to correct everything.", "全部は直さなくていいよ"]]],
+
+  // 趣味・ひまな時間
+  "What do you do in your free time?": ["What do you do ＿?", [["What do you do **after work**?", "仕事のあとは何してるの？"], ["What do you do **on your days off**?", "休みの日は何してるの？"], ["I usually **watch anime**.", "だいたいアニメを見てるよ"], ["I usually **just relax** at home.", "だいたい家でゆっくりしてるよ"]]],
+  "What are you into these days?": ["What are you ＿ these days?", [["What are you **watching** these days?", "最近何を見てるの？"], ["What are you **playing** these days?", "最近何のゲームをやってるの？"], ["Do you have any **hobbies**?", "趣味はある？"], ["Are you into **sports**?", "スポーツは好き？"]]],
+  "I'm really into games these days.": ["I'm really into ＿ these days.", [["I'm really into **cooking** these days.", "最近料理にハマってるよ"], ["I **used to** be into games.", "昔はゲームにハマってたよ"], ["I'm **not** really into sports.", "スポーツはあまり興味ないかな"], ["**My wife is** really into it.", "妻がすごくハマってるよ"]]],
+  "How did you get into it?": ["How did you get into ＿?", [["How did you get into **CG**?", "CGを始めたきっかけは？"], ["**When** did you start?", "いつ始めたの？"], ["**Who** do you do it with?", "誰と一緒にやってるの？"], ["**My friend** got me into it.", "友だちの影響だよ"]]],
+  "I wanna try that too.": ["I wanna ＿ that too.", [["I wanna **watch** that too.", "自分もそれ見てみたい"], ["**Can you teach me**?", "教えてくれる？"], ["**Let's do it together** sometime.", "今度一緒にやろうよ"], ["I've **never** tried it.", "やったことないな"]]],
+  "I don't have much free time.": ["I don't have much ＿.", [["I don't have much **energy** after work.", "仕事のあとはあまり元気がないんだ"], ["I **only** have free time at night.", "自由な時間は夜だけだよ"], ["Do you have **enough** free time?", "自由な時間は足りてる？"], ["I want **more** free time.", "もっと自由な時間がほしい"]]],
+
+  // 祝日・連休
+  "What are you doing for the long weekend?": ["What are you doing ＿?", [["What are you doing **on Monday**? It's a holiday.", "月曜は何するの？祝日だよ"], ["What are you doing **tomorrow**?", "明日は何するの？"], ["I'm gonna **go out with my wife**.", "妻と出かけるよ"], ["I **don't** have any plans yet.", "まだ予定はないよ"]]],
+  "Did you go anywhere?": ["Did you ＿?", [["Did you **do anything fun**?", "何か楽しいことした？"], ["Did you **get some rest**?", "ゆっくり休めた？"], ["I went to **Kyoto** with my wife.", "妻と京都に行ったよ"], ["I **just** stayed home.", "家にいただけだよ"]]],
+  "Where do you wanna go in Japan?": ["＿ do you wanna ＿ in Japan?", [["**What** do you wanna **do** in Japan?", "日本で何がしたい？"], ["Where **have you been** in Japan?", "日本ではどこに行ったことある？"], ["You **should** go to Kyoto.", "京都に行くといいよ"], ["**Is it far** from here?", "ここから遠い？"]]],
+  "Are there a lot of holidays in Italy?": ["Are there a lot of ＿ in ＿?", [["Are there a lot of **festivals** in Italy?", "イタリアはお祭りが多い？"], ["There are a lot of holidays in **Japan**.", "日本は祝日が多いよ"], ["**Do you have this holiday** in Italy?", "この祝日はイタリアにもある？"], ["**How long** is your summer holiday in Italy?", "イタリアの夏休みはどのくらい？"]]],
+
+  // 気遣う・声をかける
+  "We can move the deadline if you need to.": ["We can ＿ if you need to.", [["We can move the deadline **to Friday**.", "納期は金曜にずらしてもいいよ"], ["We can **talk to the client** if you need to.", "必要ならクライアントに相談できるよ"], ["**Do you wanna** move the deadline?", "納期ずらしたい？"], ["Sorry, we **can't** move the deadline.", "ごめん、納期はずらせないんだ"]]],
+  "You can adjust the schedule.": ["You can ＿.", [["You can adjust the schedule **yourself**.", "スケジュールは自分で調整していいよ"], ["You can **do the other work first**.", "先に別の仕事をやっていいよ"], ["You can **choose the date**.", "日にちは決めていいよ"], ["**Let's** adjust the schedule together.", "一緒にスケジュールを調整しよう"]]],
+  "There's no rush.": ["There's no ＿.", [["There's no **problem**.", "問題ないよ"], ["**Take your time**.", "ゆっくりでいいよ"], ["Next week is **okay**.", "来週でも大丈夫だよ"], ["Sorry, I'm in **a little** rush.", "ごめん、ちょっと急いでるんだ"]]],
+  "You don't have to finish it today.": ["You don't have to ＿.", [["You don't have to **work late**.", "残業しなくていいよ"], ["You don't have to **reply right away**.", "すぐ返事しなくていいよ"], ["You don't have to **do it alone**.", "一人でやらなくていいよ"], ["It **doesn't** have to be perfect.", "完璧じゃなくていいよ"]]],
+  "Do you have too much work?": ["Do you have ＿?", [["Do you have **enough time**?", "時間は足りてる？"], ["**Are you busy** this week?", "今週は忙しい？"], ["If you have too much work, **tell me**.", "仕事が多すぎたら言ってね"], ["You **look** tired. Are you okay?", "疲れてそうだけど、大丈夫？"]]],
+  "I can help you with this.": ["I can ＿.", [["I can **do this part**.", "この部分は自分がやるよ"], ["I can **ask someone to help**.", "誰かに手伝いを頼めるよ"], ["**How** can I help you?", "何を手伝えばいい？"], ["Sorry, I **can't** help you today.", "ごめん、今日は手伝えないんだ"]]],
+  "You can go home early today.": ["You can ＿ today.", [["You can **work from home** today.", "今日は家で仕事していいよ"], ["You can **start late** tomorrow.", "明日は遅く始めていいよ"], ["You can **take a break**.", "休憩していいよ"], ["If you **don't feel well**, please go home.", "体調が悪かったら帰ってね"]]],
+  "Don't work too hard.": ["Don't ＿.", [["Don't work too **late**.", "遅くまで働かないでね"], ["**Get some rest**.", "ゆっくり休んでね"], ["Thank you for your **hard work**.", "いつも頑張ってくれてありがとう"], ["**Take care of yourself**.", "体に気をつけてね"]]],
+  "Don't worry about it.": ["Don't worry about ＿.", [["Don't worry about **the cost**.", "費用は気にしないで"], ["Don't worry about **the mistake**.", "ミスは気にしないで"], ["**It's not your fault**.", "あなたのせいじゃないよ"], ["We can **fix it together**.", "一緒に直せるよ"]]],
 };
