@@ -268,4 +268,51 @@ const VARY = {
   "That's twelve fifty.": ["That's ＿.", [["That's **nine ninety-five**.", "9ユーロ95セントです"], ["That's **fifteen euros**.", "15ユーロです"], ["**That comes to thirty**.", "合計30ユーロです"], ["Twelve **fifty**?", "12ユーロ50セントですか？"]]],
   "I wanna change this part.": ["I wanna ＿.", [["I wanna **check it together**.", "一緒に確認したい"], ["I wanna **see it in the scene**.", "シーンの中で見てみたい"], ["I wanna **finish this by Friday**.", "金曜までにこれを終わらせたい"], ["I **don't** wanna **change this part**.", "ここは変えたくない"], ["**Do you** wanna **try it**?", "試してみたい？"]]],
   "I have five comments.": ["I have ＿ comments.", [["I have **a few** comments.", "いくつか指摘がある"], ["I have **two small** comments.", "細かい指摘が2つある"], ["I have **some feedback**.", "フィードバックがある"], ["I **don't** have any comments.", "FBはないよ"], ["**Do** you have any comments?", "何かコメントある？"]]],
+
+  // 休み・祝日
+  "Next Monday is a holiday.": ["Next Monday is ＿.", [["**Tomorrow** is a holiday.", "明日は祝日です"], ["Next Monday is **a workday**.", "来週の月曜は出勤日です"], ["Next Monday **isn't** a holiday.", "来週の月曜は祝日じゃないです"], ["**Is** next Monday a holiday?", "来週の月曜は祝日？"]]],
+  "We're off from December 29th to January 3rd.": ["We're off ＿.", [["We're off **on Monday**.", "月曜は休みです"], ["**I'm** off **next Friday**.", "来週の金曜は休みます"], ["We're **not** off on Monday.", "月曜は休みじゃないです"], ["**Are** you off tomorrow?", "明日は休み？"]]],
+  "Work starts on January 4th.": ["＿ starts ＿.", [["Work starts **on Monday**.", "仕事は月曜からです"], ["**The meeting** starts **at ten**.", "会議は10時からです"], ["**When** does work start?", "仕事はいつから？"]]],
+  "When are you gonna take time off?": ["When are you gonna ＿?", [["When are you gonna **come back**?", "いつ戻ってくる？"], ["I'm gonna take **Friday** off.", "金曜に休みを取るつもり"], ["I'm **not** gonna take time off.", "休みは取らないつもり"]]],
+  "Let me know your days off by Friday.": ["Let me know ＿ by Friday.", [["Let me know **your plans** by Friday.", "予定を金曜までに教えて"], ["Let me know your days off **by tomorrow**.", "休みたい日を明日までに教えて"], ["You **don't** have to decide now.", "今決めなくていいよ"]]],
+  "Let's finish this before the holidays.": ["Let's ＿ before the holidays.", [["Let's **check everything** before the holidays.", "休みの前に全部確認しよう"], ["Let's do this **after** the holidays.", "休みが明けたらこれをやろう"], ["We **don't** have to finish this before the holidays.", "休みの前に終わらせなくていいよ"]]],
+  "If it's urgent, message me on chat.": ["If it's urgent, ＿.", [["If it's urgent, **call me**.", "急ぎなら電話して"], ["If it's **not** urgent, let's talk next year.", "急ぎじゃないなら、来年話そう"], ["I **can't** reply during the holidays.", "休み中は返事できない"]]],
+
+  // 経費・事務連絡
+  "Can you submit your expenses by the end of the month?": ["Can you submit ＿ by ＿?", [["Can you submit your expenses **by Friday**?", "金曜までに経費を申請してもらえる？"], ["Can you submit **the document** by the end of the month?", "月末までに書類を出してもらえる？"], ["I **already** submitted it.", "もう申請したよ"], ["I **haven't** submitted it yet.", "まだ申請してない"]]],
+  "Don't forget your receipts.": ["Don't forget ＿.", [["Don't forget **the meeting**.", "会議を忘れないでね"], ["Don't forget **to send it**.", "送るのを忘れないでね"], ["Sorry, I **forgot**.", "ごめん、忘れてた"], ["You **don't** need the receipts.", "領収書は要らないよ"]]],
+  "The deadline is today.": ["The deadline is ＿.", [["The deadline is **the 25th**.", "締め切りは25日です"], ["The deadline is **next Monday**.", "締め切りは来週の月曜です"], ["The deadline **isn't** today.", "締め切りは今日じゃないです"], ["**Is** the deadline today?", "締め切りは今日？"]]],
+  "Did you submit your timesheet?": ["Did you ＿?", [["Did you submit your **expenses**?", "経費は申請した？"], ["Did you **sign it**?", "サインした？"], ["I **don't** have your timesheet yet.", "勤怠表が出てないよ"]]],
+  "Can you fill out this form?": ["Can you ＿?", [["Can you **sign** this?", "これにサインしてもらえる？"], ["Can you **print** this?", "これを印刷してもらえる？"], ["You **don't** have to fill out this part.", "この部分は記入しなくていいよ"]]],
+  "Accounting needs it by Friday.": ["＿ needs it by ＿.", [["**The client** needs it by Friday.", "クライアントが金曜までに必要です"], ["Accounting needs **the receipt**.", "経理が領収書を必要としています"], ["Accounting **doesn't** need it today.", "経理は今日は必要としていないです"], ["**When** do they need it?", "いつまでに必要？"]]],
+  "I'll show you how to do it.": ["I'll show you ＿.", [["I'll show you how to **use** it.", "使い方を教えるね"], ["I'll show you **the form**.", "フォームを見せるね"], ["**Can** you show me how to do it?", "やり方を教えてもらえる？"], ["I **don't** know how to do it.", "やり方がわからない"]]],
+
+  // チーム・人の出入り
+  "A new person is joining us in April.": ["＿ is joining us ＿.", [["A new person is joining us **next week**.", "来週から新しい人が入ります"], ["**Two people** are joining us in April.", "4月から2人入ります"], ["**A new designer** is joining us in April.", "4月から新しいデザイナーが入ります"], ["**When** is the new person joining us?", "新しい人はいつから入る？"]]],
+  "This is our new team member, Tanaka.": ["This is ＿, Tanaka.", [["This is our **designer**, Tanaka.", "デザイナーの田中さんです"], ["This is my **boss**, Tanaka.", "上司の田中さんです"], ["Today is **your first day**, right?", "今日が初日だよね？"]]],
+  "Tanaka is leaving the company next month.": ["Tanaka is leaving ＿.", [["Tanaka is leaving **the team in March**.", "田中さんが3月でチームを抜けます"], ["Tanaka's **last day** is Friday.", "田中さんの最終日は金曜です"], ["Tanaka **isn't** leaving the company.", "田中さんは会社を辞めないです"], ["**When** is the last day?", "最終日はいつ？"]]],
+  "Please don't tell anyone yet.": ["Please don't ＿ yet.", [["Please don't tell **the client** yet.", "クライアントにはまだ言わないでね"], ["Please don't **send it** yet.", "まだ送らないでね"], ["You **can** tell the team now.", "もうチームに言っていいよ"]]],
+  "Can you take over Tanaka's work?": ["Can you take over ＿?", [["Can you take over **this project**?", "このプロジェクトを引き継いでもらえる？"], ["**I'm gonna** take over Tanaka's work.", "私が田中さんの仕事を引き継ぎます"], ["You **don't** have to take over everything.", "全部は引き継がなくていいよ"]]],
+  "Tanaka is gonna lead this project.": ["＿ gonna lead this project.", [["**You're** gonna lead this project.", "あなたがこのプロジェクトをリードします"], ["Tanaka is gonna **check the design**.", "田中さんがデザインを確認します"], ["**Who** is gonna lead this project?", "誰がこのプロジェクトをリードするの？"], ["Tanaka is **not** gonna lead this project.", "田中さんはこのプロジェクトをリードしないです"]]],
+  "Can you ask Tanaka about this?": ["Can you ask ＿ about this?", [["Can you ask **the client** about this?", "これはクライアントに聞いてもらえる？"], ["Can you ask Tanaka about **the schedule**?", "スケジュールは田中さんに聞いてもらえる？"], ["**I'll** ask Tanaka about this.", "これは私が田中さんに聞くね"], ["You **don't** have to ask Tanaka.", "田中さんに聞かなくていいよ"]]],
+  "Can you help the new person?": ["Can you help ＿?", [["Can you help **me**?", "手伝ってもらえる？"], ["Can you help **Tanaka** with this?", "この件で田中さんを手伝ってもらえる？"], ["Can you **teach** the new person?", "新しい人に教えてもらえる？"], ["You **don't** have to help today.", "今日は手伝わなくていいよ"]]],
+  "We need more people.": ["We need more ＿.", [["We need more **time**.", "時間が足りない"], ["We need more **designers**.", "デザイナーが足りない"], ["We **don't** need more people.", "人は足りてる"], ["**Do** we need more people?", "もっと人が必要かな？"]]],
+
+  // クリスマス
+  "What are you doing for Christmas?": ["What are you doing ＿?", [["What are you doing **this weekend**?", "今週末は何するの？"], ["What **did you do** for Christmas?", "クリスマスは何したの？"], ["I'm **not** doing anything.", "何もしないよ"], ["I'm gonna **work** on Christmas.", "クリスマスは仕事だよ"]]],
+  "Are you going home for Christmas?": ["Are you going ＿ for Christmas?", [["Are you going **to Italy** for Christmas?", "クリスマスはイタリアに行くの？"], ["Are you going home **for the New Year**?", "お正月は実家に帰るの？"], ["I'm **staying in Japan**.", "日本にいるよ"]]],
+  "We're gonna eat cake at home.": ["We're gonna ＿ at home.", [["We're gonna **have a party** at home.", "家でパーティーをするよ"], ["We're gonna eat **out**.", "外で食べるよ"], ["We're **not** gonna eat cake.", "ケーキは食べないよ"], ["**Are** you gonna eat cake?", "ケーキ食べる？"]]],
+  "Did you get a present for your wife?": ["Did you get ＿ for ＿?", [["Did you get a present for your **kids**?", "子どもにプレゼント買った？"], ["**What** did you get for your wife?", "奥さんに何を買ったの？"], ["I **haven't** decided yet.", "まだ決めてない"]]],
+  "What do you eat for Christmas in Italy?": ["What do you ＿ in Italy?", [["What do you **do for Christmas** in Italy?", "イタリアではクリスマスに何をするの？"], ["What do you do **for the New Year** in Italy?", "イタリアではお正月に何をするの？"], ["**Do** you eat cake in Italy too?", "イタリアでもケーキを食べる？"]]],
+  "In Japan, many people eat fried chicken.": ["In Japan, many people ＿.", [["In Japan, many people eat **cake**.", "日本ではケーキを食べる人が多いよ"], ["In Japan, many people **go on dates**.", "日本ではデートに行く人が多いよ"], ["In Japan, Christmas **isn't** a holiday.", "日本ではクリスマスは祝日じゃないよ"]]],
+
+  // 年末年始
+  "Do you have any plans for the New Year?": ["Do you have any plans ＿?", [["Do you have any plans **for the weekend**?", "週末の予定はある？"], ["Do you have any plans **tonight**?", "今夜の予定はある？"], ["I **don't** have any plans.", "予定は何もないよ"]]],
+  "I'm gonna visit my parents.": ["I'm gonna visit ＿.", [["I'm gonna visit my **wife's parents**.", "妻の実家に行くよ"], ["I'm gonna visit **Kyoto**.", "京都に行くよ"], ["I'm **not** gonna visit my parents this year.", "今年は実家に帰らないよ"], ["**Are** you gonna visit your parents?", "実家に帰るの？"]]],
+  "I'm gonna relax at home.": ["I'm gonna ＿ at home.", [["I'm gonna **play games** at home.", "家でゲームするよ"], ["I'm gonna **watch anime** at home.", "家でアニメを見るよ"], ["I'm gonna **clean** my house.", "家の掃除をするよ"], ["I **can't** relax at home.", "家ではゆっくりできないよ"]]],
+  "In Japan, we go to a shrine on New Year's Day.": ["In Japan, we ＿.", [["In Japan, we **eat soba** on New Year's Eve.", "日本では大みそかにそばを食べるよ"], ["In Japan, we **give money to kids**.", "日本では子どもにお年玉をあげるよ"], ["**Do** you wanna go to a shrine?", "神社に行ってみたい？"]]],
+  "Have a happy New Year!": ["Have a ＿!", [["Have a **good holiday**!", "よい休みを"], ["Have a **nice weekend**!", "よい週末を"], ["See you **next year**!", "また来年"]]],
+  "How was your holiday?": ["How was your ＿?", [["How was your **weekend**?", "週末はどうだった？"], ["How was your **trip**?", "旅行はどうだった？"], ["**Did** you have a good holiday?", "いい休みだった？"]]],
+  "It was fun. I ate too much.": ["It was fun. I ＿.", [["It was fun. I **went to Kyoto**.", "楽しかった。京都に行ったよ"], ["It was **relaxing**. I slept a lot.", "ゆっくりできた。たくさん寝たよ"], ["I **didn't** do anything.", "何もしなかったよ"]]],
+  "Let's have a great year!": ["Let's have ＿!", [["Let's have a great **trip**!", "いい旅にしよう"], ["Let's have a **party**!", "パーティーしよう"], ["Let's **do our best** this year!", "今年もがんばろう"]]],
 };
