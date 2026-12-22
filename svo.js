@@ -222,7 +222,6 @@ const SVO = [
   "2|{S|We}{V|'re} {C|**off**} {M|from December 29th} {M|to January 3rd}.",
   "1|{S|Work} {V|starts} {M|on January **4th**}.",
   "3|{M|When} {V|are} {S|you} {V|gonna take} {O|time **off**}?",
-  "5|{V|Let} {O|me} {C|know your days **off**} {M|by Friday}.",
   "5|{V|Let}{O|'s} {C|finish this} {M|before the **holidays**}.",
   "3|{M|If it's **urgent**}, {V|message} {O|me} {M|on chat}.",
   // 経費・事務連絡

@@ -272,7 +272,6 @@ const VARY = {
   "We're off from December 29th to January 3rd.": ["We're off ＿.", [["We're off **on Monday**.", "月曜は休みです"], ["**I'm** off **next Friday**.", "来週の金曜は休みます"], ["We're **not** off on Monday.", "月曜は休みじゃないです"], ["**Are** you off tomorrow?", "明日は休み？"]]],
   "Work starts on January 4th.": ["＿ starts ＿.", [["Work starts **on Monday**.", "仕事は月曜からです"], ["**The meeting** starts **at ten**.", "会議は10時からです"], ["**When** does work start?", "仕事はいつから？"]]],
   "When are you gonna take time off?": ["When are you gonna ＿?", [["When are you gonna **come back**?", "いつ戻ってくる？"], ["I'm gonna take **Friday** off.", "金曜に休みを取るつもり"], ["I'm **not** gonna take time off.", "休みは取らないつもり"]]],
-  "Let me know your days off by Friday.": ["Let me know ＿ by Friday.", [["Let me know **your plans** by Friday.", "予定を金曜までに教えて"], ["Let me know your days off **by tomorrow**.", "休みたい日を明日までに教えて"], ["You **don't** have to decide now.", "今決めなくていいよ"]]],
   "Let's finish this before the holidays.": ["Let's ＿ before the holidays.", [["Let's **check everything** before the holidays.", "休みの前に全部確認しよう"], ["Let's do this **after** the holidays.", "休みが明けたらこれをやろう"], ["We **don't** have to finish this before the holidays.", "休みの前に終わらせなくていいよ"]]],
   "If it's urgent, message me on chat.": ["If it's urgent, ＿.", [["If it's urgent, **call me**.", "急ぎなら電話して"], ["If it's **not** urgent, let's talk next year.", "急ぎじゃないなら、来年話そう"], ["I **can't** reply during the holidays.", "休み中は返事できない"]]],
 

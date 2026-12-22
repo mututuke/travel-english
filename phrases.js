@@ -416,7 +416,6 @@ const SCENES = [
       ["s", "12月29日から1月3日まで休みです", "We're **off** from December 29th to January 3rd.", "wɪr ɔːf frəm dɪˈsɛmbɚ ˌtwɛntiˈnaɪnθ tə ˈdʒænjuˌɛri θɝːd"],
       ["s", "仕事は1月4日からです", "Work starts on January **4th**.", "wɝːk stɑːrts ɑːn ˈdʒænjuˌɛri fɔːrθ"],
       ["s", "休みはいつ取る？", "When are you gonna take time **off**?", "wɛn ɑːr ju ˈɡʌnə teɪk taɪm ɔːf"],
-      ["s", "休みたい日を金曜までに教えて", "Let me know your days **off** by Friday.", "lɛt mi noʊ jɚ deɪz ɔːf baɪ ˈfraɪdeɪ"],
       ["s", "休みの前にこれを終わらせよう", "Let's finish this before the **holidays**.", "lɛts ˈfɪnɪʃ ðɪs bɪˈfɔːr ðə ˈhɑːləˌdeɪz"],
       ["s", "急ぎなら、休み中でもチャットして", "If it's **urgent**, message me on chat.", "ɪf ɪts ˈɝːdʒənt, ˈmɛsɪdʒ mi ɑːn tʃæt"],
     ],

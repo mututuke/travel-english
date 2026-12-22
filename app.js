@@ -32,7 +32,7 @@ ALL.forEach((it, i) => {
 const byKey = new Map(ALL.map(it => [it.en, it]));
 // 2つ以上の場面にある文は、重要度や数を数えるときは1つにまとめる
 const UNIQ = ALL.filter(it => byKey.get(it.en) === it);
-// 単語タブの語。重要度の一覧には出さず、練習の範囲としてだけ選べる
+// 単語タブの語。重要度は単語タブでつけ、重要度の一覧には出さず、練習の範囲として選べる
 const VOCAB_TABS = { travel: '旅行', expo: '出張', work: '仕事', art: 'アート' };
 const VOCAB_KEY = 'vocab-v1';
 let vocabTab = localStorage.getItem(VOCAB_KEY);
@@ -567,14 +567,16 @@ function wordsView() {
   const q = qInput.value.trim().toLowerCase();
   const hit = ([en, ja, , ex, exJa]) => !q || [en, ja, plain(ex), exJa].join(' ').toLowerCase().includes(q);
   // 検索のときは、どの分類の単語かを気にせず全部から探す
-  const groups = VOCAB.filter(g => q || g.group === vocabTab).map(g => ({ ...g, items: g.items.filter(hit) })).filter(g => g.items.length);
+  const sorted = items => sortByRank ? items.slice().sort((a, b) => rankOf({ en: b[0] }) - rankOf({ en: a[0] })) : items;
+  const groups = VOCAB.filter(g => q || g.group === vocabTab).map(g => ({ ...g, items: sorted(g.items.filter(hit)) })).filter(g => g.items.length);
   const seg = q ? '' : `<div class="seg">${Object.entries(VOCAB_TABS).map(([k, label]) =>
     `<button class="${k === vocabTab ? 'on' : ''}" data-act="vocab" data-v="${k}">${label}</button>`).join('')}</div>`;
   const chips = q ? '' : `<div class="chips">${groups.map(g => `<button data-act="jump" data-id="${g.id}">${esc(g.name)}</button>`).join('')}</div>`;
-  view.innerHTML = `<div class="bar"><h2>単語</h2></div>` + seg + `<p class="note">▶ の付いた行を押すと読み上げます。</p>` + chips + (groups.length
+  view.innerHTML = `<div class="bar"><h2>単語</h2>${sortButton()}</div>` + seg + `<p class="note">▶ の付いた行を押すと読み上げます。</p>` + chips + (groups.length
     ? groups.map(g => `<h3 id="g-${g.id}">${esc(g.name)}</h3>` + g.items.map(([en, ja, ipa, ex, exJa]) =>
       `<div class="acard"><div class="aw" data-say="${esc(en)}"><span class="awen">${esc(en)}</span><span class="awja">${esc(ja)}</span><span class="ipa">/${esc(ipa)}/</span><span class="play" aria-hidden="true">${IC.play}${WAVE}</span></div>
-        <div class="gex" data-say="${esc(ex)}"><span class="en">${fmt(ex)}</span><small>${esc(exJa)}</small><span class="play" aria-hidden="true">${IC.play}${WAVE}</span></div></div>`).join('')).join('')
+        <div class="gex" data-say="${esc(ex)}"><span class="en">${fmt(ex)}</span><small>${esc(exJa)}</small><span class="play" aria-hidden="true">${IC.play}${WAVE}</span></div>
+        <div class="foot">${rankRow({ en })}</div></div>`).join('')).join('')
     : `<div class="empty">見つかりませんでした</div>`);
 }
 
