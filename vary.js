@@ -215,6 +215,7 @@ const VARY = {
   // ミーティング
   "We've gotta finish this by Friday.": ["We've gotta ＿.", [["We've gotta **send it by tomorrow**.", "明日までに送らないといけない"], ["We've gotta **fix this first**.", "まずこれを直さないといけない"], ["**I've** gotta **leave at six**.", "6時に出ないといけない"], ["We **don't** have to finish this by Friday.", "金曜までに終わらせなくていい"], ["**Do** we have to finish this by Friday?", "金曜までに終わらせないといけない？"]]],
   "I'm gonna do it next week.": ["I'm gonna ＿.", [["I'm gonna do it **tomorrow**.", "明日やるつもり"], ["I'm gonna **check it later**.", "あとで確認するつもり"], ["I'm **not** gonna **change it**.", "それは変えないつもり"], ["**Are** you gonna do it next week?", "来週やるつもり？"]]],
+  "Let's propose it!": ["Let's propose ＿!", [["Let's propose **this idea**!", "このアイデアを提案しよう！"], ["Let's propose it **to the client**!", "クライアントに提案しよう！"], ["Let's propose **two ideas**!", "2案提案しよう！"], ["**Should** we propose it?", "提案した方がいい？"], ["**I'm gonna** propose it.", "自分が提案するつもり"]]],
   "Any questions?": ["Any ＿?", [["Any **comments**?", "何かコメントある？"], ["Any **other ideas**?", "他にアイデアある？"], ["Any **problems**?", "何か問題ある？"], ["**No** questions?", "質問はない？"]]],
 
   // 1on1

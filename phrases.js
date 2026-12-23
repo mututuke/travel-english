@@ -367,6 +367,7 @@ const SCENES = [
       ["s", "少々お待ちください", "Just a **moment**, please.", "dʒʌst ə ˈmoʊmənt, pliːz"],
       ["s", "金曜までに終わらせないといけない", "We've gotta finish this by **Friday**.", "wiv ˈɡɑːtə ˈfɪnɪʃ ðɪs baɪ ˈfraɪdeɪ"],
       ["s", "来週やるつもり", "I'm gonna do it **next week**.", "aɪm ˈɡʌnə duː ɪt nɛkst wiːk"],
+      ["s", "提案しましょう！", "Let's **propose** it!", "lɛts prəˈpoʊz ɪt"],
       ["s", "質問ある？", "Any **questions**?", "ˈɛni ˈkwɛstʃənz"],
     ],
   },
