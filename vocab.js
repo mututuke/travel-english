@@ -1,5 +1,5 @@
-// 単語タブ。group で 旅行・出張・仕事・アート に分ける: [英語, 意味, 発音記号, 例文（**〜** が単語）, 例文の訳]
-// 単語と例文の音声も make-audio.js が作る
+// 単語タブ。group で 旅行・出張・仕事・アート・こども に分ける: [英語, 意味, 発音記号, 例文（**〜** が単語）, 例文の訳]
+// 単語と例文の音声も make-audio.js が作る。こども（kids）は kids-art.js に同じ単語の絵が要る
 const VOCAB = [
   {
     group: "travel", id: "v-air", name: "空港・移動",
@@ -149,4 +149,76 @@ const VOCAB = [
       ["clean", "すっきり・きれい", "kliːn", "It looks **clean**.", "すっきりして見える"],
     ],
   },
+  {
+    group: "kids", id: "k-food", name: "たべもの",
+    items: [
+      ["rice ball", "おにぎり", "ˈraɪs ˌbɔːl", "It's a **rice ball**.", "おにぎりだよ"],
+      ["apple", "りんご", "ˈæpəl", "It's an **apple**.", "りんごだよ"],
+      ["banana", "バナナ", "bəˈnænə", "It's a **banana**.", "バナナだよ"],
+      ["strawberry", "いちご", "ˈstrɔːˌbɛri", "It's a **strawberry**.", "いちごだよ"],
+      ["watermelon", "すいか", "ˈwɔːtɚˌmɛlən", "It's a **watermelon**.", "すいかだよ"],
+      ["bread", "パン", "brɛd", "It's **bread**.", "パンだよ"],
+      ["egg", "たまご", "ɛɡ", "It's an **egg**.", "たまごだよ"],
+      ["milk", "ぎゅうにゅう", "mɪlk", "It's **milk**.", "ぎゅうにゅうだよ"],
+      ["ice cream", "アイスクリーム", "ˈaɪs ˌkriːm", "It's **ice cream**.", "アイスクリームだよ"],
+    ],
+  },
+  {
+    group: "kids", id: "k-animal", name: "どうぶつ",
+    items: [
+      ["dog", "いぬ", "dɔːɡ", "It's a **dog**.", "いぬだよ"],
+      ["cat", "ねこ", "kæt", "It's a **cat**.", "ねこだよ"],
+      ["rabbit", "うさぎ", "ˈræbɪt", "It's a **rabbit**.", "うさぎだよ"],
+      ["panda", "パンダ", "ˈpændə", "It's a **panda**.", "パンダだよ"],
+      ["elephant", "ぞう", "ˈɛləfənt", "It's an **elephant**.", "ぞうだよ"],
+      ["lion", "ライオン", "ˈlaɪən", "It's a **lion**.", "ライオンだよ"],
+      ["penguin", "ペンギン", "ˈpɛŋɡwɪn", "It's a **penguin**.", "ペンギンだよ"],
+      ["frog", "かえる", "frɔːɡ", "It's a **frog**.", "かえるだよ"],
+      ["bear", "くま", "bɛr", "It's a **bear**.", "くまだよ"],
+    ],
+  },
+  {
+    group: "kids", id: "k-ride", name: "のりもの",
+    items: [
+      ["car", "くるま", "kɑːr", "It's a **car**.", "くるまだよ"],
+      ["bus", "バス", "bʌs", "It's a **bus**.", "バスだよ"],
+      ["train", "でんしゃ", "treɪn", "It's a **train**.", "でんしゃだよ"],
+      ["bullet train", "しんかんせん", "ˈbʊlɪt ˌtreɪn", "It's a **bullet train**.", "しんかんせんだよ"],
+      ["airplane", "ひこうき", "ˈɛrˌpleɪn", "It's an **airplane**.", "ひこうきだよ"],
+      ["fire truck", "しょうぼうしゃ", "ˈfaɪɚ ˌtrʌk", "It's a **fire truck**.", "しょうぼうしゃだよ"],
+      ["police car", "パトカー", "pəˈliːs ˌkɑːr", "It's a **police car**.", "パトカーだよ"],
+      ["ambulance", "きゅうきゅうしゃ", "ˈæmbjələns", "It's an **ambulance**.", "きゅうきゅうしゃだよ"],
+      ["bicycle", "じてんしゃ", "ˈbaɪsɪkəl", "It's a **bicycle**.", "じてんしゃだよ"],
+    ],
+  },
+  {
+    group: "kids", id: "k-out", name: "おそと",
+    items: [
+      ["sun", "たいよう", "sʌn", "It's the **sun**.", "たいようだよ"],
+      ["moon", "つき", "muːn", "It's the **moon**.", "つきだよ"],
+      ["star", "ほし", "stɑːr", "It's a **star**.", "ほしだよ"],
+      ["rain", "あめ", "reɪn", "It's **raining**.", "あめがふってるよ"],
+      ["snowman", "ゆきだるま", "ˈsnoʊˌmæn", "It's a **snowman**.", "ゆきだるまだよ"],
+      ["rainbow", "にじ", "ˈreɪnˌboʊ", "It's a **rainbow**.", "にじだよ"],
+      ["flower", "はな", "ˈflaʊɚ", "It's a **flower**.", "はなだよ"],
+      ["mountain", "やま", "ˈmaʊntən", "It's a **mountain**.", "やまだよ"],
+      ["tree", "き", "triː", "It's a **tree**.", "きだよ"],
+    ],
+  },
+  {
+    group: "kids", id: "k-thing", name: "みのまわり",
+    items: [
+      ["umbrella", "かさ", "ʌmˈbrɛlə", "It's an **umbrella**.", "かさだよ"],
+      ["hat", "ぼうし", "hæt", "It's a **hat**.", "ぼうしだよ"],
+      ["shoes", "くつ", "ʃuːz", "They're **shoes**.", "くつだよ"],
+      ["school bag", "ランドセル", "ˈskuːl ˌbæɡ", "It's a **school bag**.", "ランドセルだよ"],
+      ["book", "ほん", "bʊk", "It's a **book**.", "ほんだよ"],
+      ["ball", "ボール", "bɔːl", "It's a **ball**.", "ボールだよ"],
+      ["mailbox", "ポスト", "ˈmeɪlˌbɑːks", "It's a **mailbox**.", "ポストだよ"],
+      ["clock", "とけい", "klɑːk", "It's a **clock**.", "とけいだよ"],
+      ["house", "いえ", "haʊs", "It's a **house**.", "いえだよ"],
+    ],
+  },
 ];
+// 絵カードで絵を見せるときの問いかけ。くつのように2つで1組のものは後ろを使う
+const KID_ASK = ["What's this?", "What are these?"];

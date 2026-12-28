@@ -48,7 +48,7 @@ h1,.nm,.hd-t,.btn,.mt{font-feature-settings:"palt"}
 
 /* ---------- 上のバー ---------- */
 #hd{position:sticky;top:0;z-index:6;height:calc(var(--top) + 52px);padding:var(--top) 8px 0}
-#hd::before{content:"";position:absolute;inset:0;background:rgba(12,13,17,.8);-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);
+#hd::before{content:"";position:absolute;inset:0;background:rgba(12,13,17,.9);-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);
   border-bottom:.5px solid rgba(255,255,255,.1);opacity:0;transition:opacity .22s}
 #hd.scrolled::before{opacity:1}
 #hd.snap::before,#hd.snap .hd-t{transition:none}
@@ -203,7 +203,7 @@ h3:first-child{margin-top:8px}
 .seg.lv button{padding:7px 0 6px}
 
 /* ---------- 文法・単語 ---------- */
-.gnav{position:sticky;top:calc(var(--top) + 52px);z-index:4;display:flex;gap:8px;overflow-x:auto;margin:0 -20px;padding:8px 20px 10px;scrollbar-width:none;background:linear-gradient(var(--bg) 70%,transparent)}
+.gnav{position:sticky;top:calc(var(--top) + 52px);z-index:4;display:flex;gap:8px;overflow-x:auto;margin:0 -20px;padding:8px 20px 10px;scrollbar-width:none;background:linear-gradient(var(--bg) 88%,transparent)}
 .gnav::-webkit-scrollbar{display:none}
 .gnav button{flex:none;height:34px;padding:0 14px;border-radius:17px;background:var(--s1);font-size:13px;font-weight:500;color:var(--sub);white-space:nowrap;transition:transform .42s var(--spring),background-color .25s,color .25s}
 .gnav button.on{background:var(--accent-soft);color:var(--accent)}
@@ -379,8 +379,45 @@ nav a.on .k{stroke:#23263a}
 .done .t{font-size:24px;font-weight:700}
 .done .d{color:var(--sub);font-size:15px;margin-top:8px}
 
+/* ---------- こどもの絵 ---------- */
+.pic{display:block;width:100%;height:auto;pointer-events:none;-webkit-user-drag:none}
+#list>.mode{margin-bottom:12px}
+.kgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.ktile{display:flex;flex-direction:column;align-items:center;padding:10px 6px 11px;border-radius:18px;background:#fff6e6;color:#4a382c;font-family:ui-rounded,"Hiragino Maru Gothic ProN",var(--sans)}
+.ktile .pic{width:82%;margin-bottom:6px}
+.ktile b{font-size:14px;font-weight:700;line-height:1.3}
+.ktile small{font-size:11px;line-height:1.4;color:#806b5a}
+.stage.kid .pcard:not(.last){background:#fff6e6;color:#4a382c;box-shadow:0 18px 40px -12px rgba(0,0,0,.5),0 2px 6px rgba(0,0,0,.25)}
+.stage.kid .pcard.last{background:#5c5850}
+.kpic{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:26px 20px 0;transition:transform .42s var(--spring)}
+.kpic.dn{transform:scale(.95);transition-duration:.09s}
+.kpic .pic{width:auto;height:auto;max-width:86%;max-height:100%}
+.kw{flex:none;height:176px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-family:ui-rounded,"Hiragino Maru Gothic ProN",var(--sans);padding:0 12px 14px}
+.kw>b{font-size:44px;line-height:1.15;font-weight:700;letter-spacing:.01em}
+.kw small{font-size:16px;color:#806b5a;margin-top:2px}
+.kq{display:flex;align-items:center;gap:10px;height:54px;padding:0 24px 0 18px;border-radius:27px;font-size:23px;font-weight:600;color:#806b5a}
+.kq svg{width:22px;height:22px}
+.kq.playing{background:rgba(91,98,201,.14);color:#4c55c4}
+.kh{display:flex;align-items:center;min-height:36px}
+.kh .pill{margin:0 0 0 auto;letter-spacing:0}
+.apic{float:left;width:64px;height:64px;margin:0 14px 10px 0;padding:6px;border-radius:16px;background:#fff6e6}
+.apic~.gex{clear:both}
+.ksen{display:flex;align-items:center;gap:8px;height:44px;margin-top:10px;padding:0 18px 0 14px;border-radius:22px;background:rgba(90,67,52,.09);font-size:17px;color:#4a382c}
+.ksen svg{width:19px;height:19px;color:#5b62c9}
+.ksen b{font-size:1em;color:#4c55c4}
+.ksen.playing{background:rgba(91,98,201,.18)}
+.stage.kid .rb.big{position:relative}
+.stage.kid .rb.big svg{fill:none;stroke-width:2;transition:opacity .15s}
+.stage.kid .rb.big .eq{height:28px;gap:4px;color:var(--on-accent)}
+.stage.kid .rb.big .eq i{width:4.5px}
+.stage.kid .rb.big.playing svg{opacity:0}
+.stage.kid .rb.big.playing .eq{opacity:1;transform:none}
+.stage.kid .dock.flow .rb:not(.big) svg{fill:none;stroke-width:2.2}
+.ppic{width:148px;margin:0 0 18px;padding:12px;border-radius:24px;background:#fff6e6}
+
 .ghost{position:fixed;left:0;right:0;z-index:3;overflow:hidden;pointer-events:none}
 @media (max-height:700px){
+  .kw{height:150px}.kw>b{font-size:36px}.kpic{padding-top:16px}.ppic{width:104px;margin-bottom:12px}
   .pja{font-size:23px}.pen{font-size:27px}.ph{height:52px}.wf{height:34px;margin-bottom:10px}.cb.main .o{width:64px;height:64px}.cb.main .ring{width:78px;height:78px}.cb .o{margin:7px 0}.pctl{padding-bottom:14px}
 }
 @media (prefers-reduced-motion:reduce){
@@ -412,6 +449,7 @@ nav a.on .k{stroke:#23263a}
 <script src="vary.js"></script>
 <script src="svo.js"></script>
 <script src="vocab.js"></script>
+<script src="kids-art.js"></script>
 <script src="app.js"></script>
 <script>
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
@@ -422,7 +460,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   // 新しい版が有効になったらその場で読み直す。練習や聞き流しの途中は止めないよう読み直さない
   let reloaded = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (reloaded || (typeof F !== 'undefined' && (P || (F && F.playing)))) return;
+    if (reloaded || (typeof F !== 'undefined' && (P || K || (F && F.playing)))) return;
     reloaded = true;
     location.reload();
   });

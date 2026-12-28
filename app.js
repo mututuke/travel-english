@@ -33,6 +33,8 @@ const IC = {
   say: icon('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/>'),
   listen: icon('<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4.5" height="6.5" rx="1.8"/><rect x="16.5" y="14" width="4.5" height="6.5" rx="1.8"/>'),
   reply: icon('<path d="M13.5 4H6.5A2.5 2.5 0 0 0 4 6.5v9l3-2.5h6.5A2.5 2.5 0 0 0 16 10.5v-4A2.5 2.5 0 0 0 13.5 4z"/><path d="M19 9.5a2 2 0 0 1 1 1.7V20l-3-2.5h-5.5a2.5 2.5 0 0 1-1.8-.8"/>'),
+  cards: icon('<rect x="8.5" y="3.5" width="12" height="15" rx="2.5"/><path d="M5.5 7.5l-1.3.3a2 2 0 0 0-1.5 2.4l1.9 8.3a2 2 0 0 0 2.4 1.5l6.5-1.5M11.5 14.5l2.5-3 2 2 1.5-1.5"/>'),
+  speaker: icon('<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/>'),
   flow: icon('<path d="M4 10v4M8 6.5v11M12 9v6M16 4.5v15M20 10v4"/>'),
 };
 const RING = '<svg class="ring" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18.8" pathLength="1"/></svg>';
@@ -57,10 +59,11 @@ const byKey = new Map(ALL.map(it => [it.en, it]));
 // 2つ以上の場面にある文は、重要度や数を数えるときは1つにまとめる
 const UNIQ = ALL.filter(it => byKey.get(it.en) === it);
 // 単語タブの語。重要度は単語タブでつけ、重要度の一覧には出さず、練習の範囲として選べる
-const VOCAB_TABS = { travel: '旅行', expo: '出張', work: '仕事', art: 'アート' };
+const VOCAB_TABS = { travel: '旅行', expo: '出張', work: '仕事', art: 'アート', kids: 'こども' };
 const VOCAB_KEY = 'vocab-v1';
 let vocabTab = localStorage.getItem(VOCAB_KEY);
 if (!(vocabTab in VOCAB_TABS)) vocabTab = 'travel';
+const KIDS = VOCAB.filter(g => g.group === 'kids').flatMap(g => g.items.map(([en, ja, , ex]) => ({ en, ja, ex, g: g.id })));
 const VOC = VOCAB.flatMap(g => g.items.map(([en, ja, ipa]) => ({ t: 'w', ja, en, ipa, sc: g })));
 VOC.forEach(it => { if (!byKey.has(it.en)) byKey.set(it.en, it); });
 const inArea = () => area === 'all' ? UNIQ : ALL.filter(it => modeOf(it.sc) === area);
@@ -203,8 +206,8 @@ const fadeIn = (el, ms = 200) => anim(el, [{ opacity: 0.35 }, { opacity: 1 }], {
 
 // 押した感じ。iOS の :active は反応が遅いので、触れた瞬間に自分で印を付ける。
 // 一覧の行はスクロールの始まりと区別がつくまで少し待ち、軽く触れただけでも沈んで見えるよう最低限の長さは保つ
-const PRESS = 'button,a,.srow,.card,.opt,.pa,[data-say]';
-const SLOW = '.srow,.card,.opt,[data-say]:not(.pa)';
+const PRESS = 'button,a,.srow,.card,.opt,.pa,.kpic,[data-say]';
+const SLOW = '.srow,.card,.opt,.ktile,[data-say]:not(.pa,button)';
 let press = null;
 function pressOn(p) { p.on = performance.now(); p.el.classList.add('dn'); }
 function pressOff(cancel) {
@@ -214,7 +217,7 @@ function pressOff(cancel) {
   clearTimeout(p.timer);
   if (cancel) { p.el.classList.remove('dn'); return; }
   if (!p.on) pressOn(p);
-  if (p.el.closest('.stage') && p.el.tagName === 'BUTTON') sureClick(p.el);
+  if (p.el.closest('.stage') && p.el.matches('button,.kpic')) sureClick(p.el);
   setTimeout(() => p.el.classList.remove('dn'), Math.max(0, 110 - (performance.now() - p.on)));
 }
 // カードをはじいた直後の1押しは、ブラウザがクリックとして届けないことがある。
@@ -230,6 +233,7 @@ document.addEventListener('click', e => {
   sure.done = true;
 }, true);
 document.addEventListener('pointerdown', e => {
+  dragged = false;
   pressOff(true);
   const el = e.target.closest(PRESS);
   if (!el || el.disabled || e.target.closest('.fold')) return;
@@ -237,6 +241,7 @@ document.addEventListener('pointerdown', e => {
   // 指を離すまでのあいだに録音を読み込んでおく
   const key = el.dataset.say || el.dataset.k;
   if (key) loadClip(key);
+  if (el.dataset.act === 'kid') loadClip(el.dataset.v);
   if (el.matches(SLOW)) press.timer = setTimeout(() => { if (press && press.el === el) pressOn(press); }, 70);
   else pressOn(press);
 }, { passive: true });
@@ -461,6 +466,9 @@ function card(it) {
     ${PLAY}
   </div>`;
 }
+// こどもの単語の絵。1枚ずつ別の画像にして、切り抜きの指定がほかの絵と混ざらないようにする
+const kidPic = en => KID_ART[en] ? `<img class="pic" alt="" decoding="sync" draggable="false" src="data:image/svg+xml,${encodeURIComponent(
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="400" height="400" fill="none" stroke="#5a4334" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><style>.n{stroke:none}</style>${KID_ART[en]}</svg>`)}">` : '';
 const sceneNo = sc => String(SCENES.filter(s => modeOf(s) === modeOf(sc)).indexOf(sc) + 1).padStart(2, '0');
 function refreshRank(key, from, to) {
   const it = byKey.get(key);
@@ -618,9 +626,16 @@ function wordsView() {
   const groups = VOCAB.filter(g => q || g.group === vocabTab).map(g => ({ ...g, items: sorted(g.items.filter(hit)) })).filter(g => g.items.length);
   const seg = q ? '' : segHTML('vocab', 'vocab', Object.entries(VOCAB_TABS), vocabTab);
   const chips = q || groups.length < 2 ? '' : `<div class="gnav">${groups.map(g => `<button data-act="jump" data-id="${g.id}">${esc(g.name)}</button>`).join('')}</div>`;
+  if (vocabTab === 'kids' && !q) {
+    page({ title: '単語', search: true, html: seg + `<div id="list"><button class="mode tap" data-act="kidall"><span class="ic">${IC.cards}</span><span class="tx"><span class="mt">絵カードであそぶ</span><small>絵を見せて、押すと英語が流れる</small></span><span class="n">${KIDS.length}枚</span></button>`
+      + chips + groups.map(g => `<h3 id="g-${g.id}" class="kh">${esc(g.name)}<button class="pill tap" data-act="kidall" data-v="${g.id}">${IC.cards}${g.items.length}枚であそぶ</button></h3><div class="kgrid">${g.items.map(([en, ja]) =>
+        `<button class="ktile tap" data-act="kid" data-v="${esc(en)}">${kidPic(en)}<b>${esc(en)}</b><small>${esc(ja)}</small></button>`).join('')}</div>`).join('') + '</div>' });
+    markSection();
+    return;
+  }
   page({ title: '単語', search: true, html: seg + `<div id="list">` + (groups.length ? listHead(`${groups.reduce((n, g) => n + g.items.length, 0)}語`) : '') + chips + (groups.length
     ? groups.map(g => `<h3 id="g-${g.id}">${esc(g.name)}</h3>` + g.items.map(([en, ja, ipa, ex, exJa]) =>
-      `<div class="acard" data-id="${esc(en)}"><div class="aw" data-say="${esc(en)}"><span class="awen">${esc(en)}</span><span class="ipa">/${esc(ipa)}/</span><span class="awja">${esc(ja)}</span>${PLAY}</div>
+      `<div class="acard" data-id="${esc(en)}">${kidPic(en) && `<div class="apic">${kidPic(en)}</div>`}<div class="aw" data-say="${esc(en)}"><span class="awen">${esc(en)}</span><span class="ipa">/${esc(ipa)}/</span><span class="awja">${esc(ja)}</span>${PLAY}</div>
         <div class="gex" data-say="${esc(ex)}"><span class="en">${fmt(ex)}</span><small>${esc(exJa)}</small>${PLAY}</div>
         <div class="foot">${rankRow({ en })}</div></div>`).join('')).join('')
     : `<div class="empty">見つかりませんでした</div>`) + `</div>` });
@@ -730,7 +745,7 @@ function deckPrev(v = 0) {
   follow(D.top, springPath(xOf(D.top), 0, v, 0.42), x => topAt(x, W), reset);
   deckRest();
 }
-let drag = null, dragEnd = 0;
+let drag = null, dragged = false;
 function dragTo(x) {
   const W = D.host.clientWidth, base = D.top;
   drag.x = x;
@@ -776,10 +791,12 @@ function dropDrag(e, cancelled) {
   const g = drag;
   drag = null;
   if (!g.on || !D) return;
-  dragEnd = performance.now();
+  dragged = true;
   const W = D.host.clientWidth, a = g.log[0], b = g.log[g.log.length - 1];
   const v = performance.now() - b[0] > 80 || b[0] === a[0] ? 0 : (b[1] - a[1]) / (b[0] - a[0]);
   const aim = cancelled ? 0 : g.x + v * 160;
+  // 小さい子の指は押すつもりでもすべるので、少しのずれは押したことにする
+  if (K && !cancelled && Math.abs(g.x) < 26 && Math.abs(v) < 0.5) setTimeout(() => { if (K) kidSay(); });
   if (g.x < 0 && aim < -W * 0.33 && D.next) { D.go(1, v); return; }
   if (g.x > 0 && aim > W * 0.33 && D.prev) { D.go(-1, v); return; }
   follow(D.top, springPath(xOf(D.top), 0, g.x < 0 ? v : 0, 0.36, 0.86), x => topAt(x, W), () => { if (D) D.top.style.transform = ''; });
@@ -799,6 +816,7 @@ function stageOpen(bottom) {
   stage.innerHTML = `<div class="sbar"><button class="ib tap" data-act="end" aria-label="やめる">${IC.x}</button>
     <div class="sprog"><i style="--p:0"></i></div><div class="scount"></div></div><div class="deck"></div>${bottom}`;
   stage.hidden = false;
+  stage.classList.remove('kid');
   document.body.classList.add('lock');
   stageMove(true, 560, EASE.out);
 }
@@ -807,7 +825,7 @@ function stageClose(now) {
   drag = null;
   if (stage.hidden) return;
   document.body.classList.remove('lock');
-  const end = () => { if (!P && !F) { stage.hidden = true; stage.innerHTML = ''; } };
+  const end = () => { if (!P && !F && !K) { stage.hidden = true; stage.innerHTML = ''; } };
   if (now || calm.matches) { end(); return; }
   stageMove(false, 340, 'cubic-bezier(.4,0,.75,.7)', end);
 }
@@ -903,6 +921,8 @@ function practiceCard(i) {
   if (i === n) return `<div class="done"><svg viewBox="0 0 48 48" aria-hidden="true"><circle class="c1" cx="24" cy="24" r="21" pathLength="1"/><path class="c2" d="M15 24.500l6.500 6.500L34 18" pathLength="1"/></svg><p class="t">おつかれさまでした</p><p class="d">${PMODES[P.mode].name}　${n}文</p></div>`;
   const it = P.list[i], shown = P.shown && i === P.i, m = P.mode;
   const big = `<div class="pen">${enHTML(it.en)}</div>`, ipa = `<div class="pipa">/${esc(it.ipa)}/</div>`;
+  // こどもの単語は絵で出題する。聞く練習では、答えを見るまで絵を隠す
+  const pic = shown || m === 'say' ? kidPic(it.en) : '';
   let mid;
   if (!shown) mid = `<div class="pja">${m === 'say' ? jaHTML(it.ja) : m === 'listen' ? '何と言っていますか？' : 'どう答えますか？'}</div>`;
   else if (m === 'say') mid = `<div class="pja s">${jaHTML(it.ja)}</div>${big}${ipa}`;
@@ -914,7 +934,7 @@ function practiceCard(i) {
     <button class="cb${loopOn ? ' on' : ''}" data-act="loop" aria-pressed="${loopOn}"><span class="o">${IC.loop}</span>くり返し</button>
     <button class="cb main${shown ? '' : ' soft'}" data-act="replay"><span class="o">${IC.tri}${EQ}${RING}</span><span class="cap">もう一度聞く</span></button>
     ${shown && it.t !== 'w' ? `<button class="cb" data-act="words" aria-expanded="false"><span class="o">${IC.book}</span>詳細</button>` : ''}</div></div>`;
-  return `<div class="ph"><span>${shown ? cardLabel(it) : PMODES[m].ask}</span>${rankRow(it)}</div><div class="pmid t-${it.t}"><div class="in">${mid}</div></div>${ctl}`;
+  return `<div class="ph"><span>${shown ? cardLabel(it) : PMODES[m].ask}</span>${rankRow(it)}</div><div class="pmid t-${it.t}"><div class="in">${pic && `<div class="ppic">${pic}</div>`}${mid}</div></div>${ctl}`;
 }
 function practiceDock() {
   const el = $('.dock', stage), done = P.i >= P.list.length, was = el.dataset.st;
@@ -1169,9 +1189,9 @@ if (navigator.mediaSession) {
   on('previoustrack', () => flowGo(-1));
 }
 function flowCard(i) {
-  const it = F.list[flowAt(i)];
+  const it = F.list[flowAt(i)], pic = kidPic(it.en);
   return `<div class="ph"><span>${cardLabel(it)}</span><span class="live">${EQ}</span></div>
-    <div class="pmid t-${it.t}"><div class="in"><div class="pja s">${jaHTML(it.ja)}</div><div class="pen">${enHTML(it.en)}</div><div class="pipa">/${esc(it.ipa)}/</div></div></div>`;
+    <div class="pmid t-${it.t}"><div class="in">${pic && `<div class="ppic">${pic}</div>`}<div class="pja s">${jaHTML(it.ja)}</div><div class="pen">${enHTML(it.en)}</div><div class="pipa">/${esc(it.ipa)}/</div></div></div>`;
 }
 const flowOpts = () => segHTML('forder', 'forder', Object.entries(ORDERS), flowOpt.order)
   + segHTML('freps', 'freps', [[1, '英語 1回'], [2, '2回'], [3, '3回']], flowOpt.reps) + '<p>画面を消しても、ほかのアプリに切り替えても流れ続けます</p>';
@@ -1200,8 +1220,56 @@ function practice() {
   // ほかの画面へ移って戻ってきたときは、続きから出す
   if (P && stage.hidden) practiceOpen();
 }
+// ---------- 絵カード（こども） ----------
+// 字が読めなくても遊べるように、絵を押すと英語が流れ、横になぞると次の絵が出るだけにする。最後まで行くと最初に戻る
+let K = null;
+const kidAt = i => K.list[((i % K.list.length) + K.list.length) % K.list.length];
+const kidWord = it => `<b>${esc(it.en)}</b><small>${esc(it.ja)}</small><button class="ksen tap" data-act="kidsen" data-say="${esc(it.ex)}">${IC.speaker}<span>${fmt(it.ex)}</span></button>`;
+const kidAsk = it => KID_ASK[it.ex.startsWith('They') ? 1 : 0];
+function kidCard(i) {
+  const it = kidAt(i);
+  return `<div class="kpic">${kidPic(it.en)}</div><div class="kw">${K.shown && i === K.i ? kidWord(it) : `<button class="kq tap" data-act="kidsen" data-say="${kidAsk(it)}">${IC.speaker}${kidAsk(it)}</button>`}</div>`;
+}
+function kidOpen(list, i, shown) {
+  K = { list, i, shown };
+  stageOpen(`<div class="dock flow"><button class="rb tap" data-act="kidprev" aria-label="前の絵">${IC.back}</button>
+    <button class="rb big tap" data-act="kidsay" aria-label="英語を聞く">${IC.speaker}${EQ}</button><button class="rb tap" data-act="kidnext" aria-label="次の絵">${IC.chev}</button></div>`);
+  stage.classList.add('kid');
+  deckMount($('.deck', stage), kidCard, i);
+  D.canPrev = () => true;
+  D.go = kidGo;
+  requestWake();
+  kidSync();
+  if (shown) speak(kidAt(i).en);
+}
+function kidSync() {
+  const n = K.list.length;
+  stageCount(K.list.indexOf(kidAt(K.i)) + 1, n);
+  $('.rb.big', stage).dataset.say = kidAt(K.i).en;
+  [0, 1, -1].forEach(d => { const it = kidAt(K.i + d); [it.en, it.ex, kidAsk(it)].forEach(loadClip); });
+}
+function kidGo(step, v = 0) {
+  hush();
+  K.i += step;
+  K.shown = false;
+  if (step > 0) deckNext(v); else deckPrev(v);
+  kidSync();
+}
+function kidSay() {
+  const it = kidAt(K.i), kw = $('.kw', D.top);
+  if (!K.shown) {
+    K.shown = true;
+    kw.innerHTML = kidWord(it);
+    anim($('b', kw), [{ opacity: 0, transform: 'scale(.6)' }, { opacity: 1, transform: 'none' }], { duration: 520, easing: EASE.bounce });
+    $$('small,.ksen', kw).forEach((el, n) => anim(el, [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 380, delay: 120 + n * 80 }));
+  }
+  if (!calm.matches) $('.pic', D.top).animate([{ transform: 'scale(.94)' }, { transform: 'scale(1.07) rotate(-2deg)', offset: 0.35 }, { transform: 'scale(.99) rotate(1deg)', offset: 0.7 }, { transform: 'none' }], { duration: 560, easing: 'ease-out' });
+  speak(it.en);
+}
+
 function stageEnd() {
   hush();
+  K = null;
   releaseWake();
   flowEnd();
   if (P) resumeSave();
@@ -1213,7 +1281,7 @@ function stageEnd() {
 // ---------- 画面の移り変わり ----------
 function render() {
   const h = location.hash || '#/';
-  if (h !== '#/practice') { flowEnd(); hush(); releaseWake(); stageClose(true); stage.hidden = true; }
+  if (h !== '#/practice') { flowEnd(); hush(); K = null; releaseWake(); stageClose(true); stage.hidden = true; }
   let tab = 'home';
   if (h.startsWith('#/s/')) scene(h.slice(4));
   else if (h === '#/rank' || h === '#/fav') { tab = 'rank'; rankView(); }
@@ -1422,6 +1490,13 @@ const ACTS = {
   },
   end: stageEnd,
 
+  kid(b) { kidOpen(KIDS, KIDS.findIndex(it => it.en === b.dataset.v), true); },
+  kidall(b) { kidOpen(shuffle(KIDS.filter(it => !b.dataset.v || it.g === b.dataset.v)), 0, false); },
+  kidsay() { kidSay(); },
+  kidsen(b) { speak(b.dataset.say); },
+  kidnext() { kidGo(1); },
+  kidprev() { kidGo(-1); },
+
   flow() {
     F = { list: scopeList('flow'), i: 0, playing: false, token: 0 };
     flowOpen();
@@ -1442,8 +1517,8 @@ const ACTS = {
 };
 let lastStar = {};
 document.addEventListener('click', e => {
-  // カードを指で動かしたあとに届くクリックは、押したことにしない
-  if (performance.now() - dragEnd < 300 && D && D.host.contains(e.target)) return;
+  // カードを指で動かしたあとに届くクリックは、押したことにしない。次に指を置いたら元に戻す
+  if (dragged && D && D.host.contains(e.target)) { dragged = false; return; }
   const star = e.target.closest('[data-r]');
   if (star) {
     const key = star.closest('.rank').dataset.k, was = rankOf(byKey.get(key)), n = Number(star.dataset.r);
@@ -1461,6 +1536,7 @@ document.addEventListener('click', e => {
   if (e.target.closest('.fold')) return;
   const say = e.target.closest('[data-say]');
   if (say) { if (P && D) practiceSay(say.dataset.say); else speak(say.dataset.say); return; }
+  if (K && D && D.top.contains(e.target)) { kidSay(); return; }
   if (P && D && D.top.contains(e.target)) {
     if (P.i >= P.list.length) return;
     if (P.shown) ACTS.replay(); else practiceShow();
@@ -1473,7 +1549,7 @@ document.addEventListener('click', e => {
 // 画面の常時点灯は、アプリを裏に回すと解除されるので戻ったときに取り直す
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState !== 'visible') return;
-  if ((F && F.playing) || (P && loopOn && !stage.hidden)) requestWake();
+  if ((F && F.playing) || K || (P && loopOn && !stage.hidden)) requestWake();
 });
 
 render();
