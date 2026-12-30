@@ -297,8 +297,7 @@ function mark(phase, ms) {
   });
   if (P) markPractice(phase, ms);
 }
-// 録音を先に読み込み、声が始まるところと終わるところを調べておく。
-// 録音の前後には合わせて1秒近い無音があり、飛ばさないと聞き直すたびに待たされる
+// 録音を先に読み込み、声が始まるところと終わるところを調べておく（波形と、再生中の表示に使う）
 const clips = new Map();
 const Offline = window.OfflineAudioContext || window.webkitOfflineAudioContext;
 function loadClip(en) {
@@ -334,6 +333,7 @@ function ttsSpeak(en, done) {
 }
 function cutSound() {
   clearTimeout(gapTimer);
+  gapTimer = 0;
   clearTimeout(endTimer);
   if (synth) synth.cancel();
   player.onended = player.onerror = player.onplaying = null;
@@ -352,6 +352,7 @@ function speak(en) {
   if (!clip) loadClip(en);
   const done = () => {
     clearTimeout(endTimer);
+    player.onended = null;
     if (nowKey !== en) return;
     if (loopOn && P && !stage.hidden) {
       const gap = Math.round((clip ? clip.end - clip.start : player.duration || 1.5) * 1250 + 900);
@@ -367,12 +368,13 @@ function speak(en) {
     const left = ((clip ? clip.end : player.duration) - player.currentTime) * 1000;
     mark('play', left);
     clearTimeout(endTimer);
-    if (clip) endTimer = setTimeout(() => { player.pause(); done(); }, left);
+    // 表示だけを声の終わりに合わせる。音はイヤホンなどで遅れて届くので、ここで止めると語尾が切れる
+    if (clip) endTimer = setTimeout(done, left);
   };
   player.onerror = () => ttsSpeak(en, done);
-  const src = clip ? clip.url : 'audio/' + audioName(en) + '.mp3';
-  if (player.getAttribute('src') !== src) player.src = src;
-  player.currentTime = clip ? clip.start : 0;
+  // 同じ録音でも入れ直して頭から鳴らす。currentTime で移動すると、iPhone は移動が終わる前に鳴り始めて途中からになる。
+  // 頭の無音（約0.27秒）も、音が出るまでの遅れで最初の音が欠けないように残す
+  player.src = clip ? clip.url : 'audio/' + audioName(en) + '.mp3';
   player.play().catch(e => { if (e.name !== 'AbortError') ttsSpeak(en, done); });
 }
 // 声の強さを波形として見せる。強く読むところが目でもわかる
@@ -394,13 +396,15 @@ async function drawWave(el, en) {
   const g = `<path d="${d}"/>`;
   el.innerHTML = `<svg class="b" viewBox="0 0 ${w} ${h}">${g}</svg><svg class="p" viewBox="0 0 ${w} ${h}">${g}</svg>`;
   anim(el, [{ transform: 'scaleY(.1)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 480, easing: EASE.spring });
-  if (c && nowKey === en && !player.paused) waveRun(el, (c.end - player.currentTime) * 1000, (player.currentTime - c.start) / (c.end - c.start));
+  if (c && nowKey === en && !player.paused) waveRun(el, c);
 }
-function waveRun(el, ms, from = 0) {
+function waveRun(el, c) {
   const p = $('.p', el);
   if (!p) return;
   p.getAnimations().forEach(a => a.cancel());
-  if (ms > 0) p.animate([{ clipPath: `inset(-4px ${100 - Math.max(0, from) * 100}% -4px -4px)` }, { clipPath: 'inset(-4px 0% -4px -4px)' }], { duration: ms, fill: 'forwards' });
+  if (!c) return;
+  const at = player.currentTime, from = Math.max(at, c.start), ms = (c.end - from) * 1000;
+  if (ms > 0) p.animate([{ clipPath: `inset(-4px ${100 - (from - c.start) / (c.end - c.start) * 100}% -4px -4px)` }, { clipPath: 'inset(-4px 0% -4px -4px)' }], { duration: ms, delay: (from - at) * 1000, fill: 'both' });
 }
 
 // ---------- 表示部品 ----------
@@ -1008,7 +1012,7 @@ function markPractice(phase, ms) {
   const ring = $('.ring circle', b);
   ring.getAnimations().forEach(a => a.cancel());
   if (phase === 'gap') ring.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: ms, fill: 'forwards' });
-  if (wf) waveRun(wf, phase === 'play' ? ms : 0);
+  if (wf) waveRun(wf, phase === 'play' && ms ? clipOf(nowKey) : null);
 }
 function practiceShow() {
   const top = D.top, it = P.list[P.i], ja = $('.pja', top), ctl = $('.pctl', top);
@@ -1117,6 +1121,7 @@ async function flowPlay() {
   flowSync();
   if (F.marks) { track.play().catch(() => {}); return; }
   // iOS はタップの中で鳴らし始めた音声しか流せないので、つないでいる間は無音を流しておく
+  track.muted = false;
   track.src = SILENT_URL;
   track.play().catch(() => {});
   const made = await buildTrack(F.list, flowOpt);
@@ -1125,8 +1130,12 @@ async function flowPlay() {
   track.src = made.url;
   track.addEventListener('loadedmetadata', () => {
     if (!F || F.url !== made.url) return;
-    track.currentTime = made.marks[F.i];
     F.marks = made.marks;
+    if (!F.marks[F.i]) return;
+    // 目当ての文へ移るまでのあいだ、1文目が聞こえないようにする
+    track.muted = true;
+    track.addEventListener('seeked', () => { track.muted = false; }, { once: true });
+    track.currentTime = F.marks[F.i];
   }, { once: true });
   track.play().catch(() => {});
   flowMeta();
@@ -1136,6 +1145,8 @@ function flowStop() {
   F.playing = false;
   F.token++;
   track.pause();
+  // 次に再生したとき、文の途中からにならないよう頭へ戻しておく
+  if (F.marks) track.currentTime = F.marks[F.i];
   releaseWake();
 }
 function flowEnd() {
@@ -1472,7 +1483,7 @@ const ACTS = {
     b.setAttribute('aria-pressed', loopOn);
     anim($('svg', b), [{ transform: `rotate(${loopOn ? -180 : 180}deg)` }, { transform: 'none' }], { duration: 520, easing: EASE.spring });
     if (loopOn) { requestWake(); if (!nowKey) practiceSay(P.cur || P.list[P.i].en); }
-    else { releaseWake(); if (nowKey && player.paused) hush(); }
+    else { releaseWake(); if (gapTimer) hush(); }
   },
   resume() {
     P = { ...resumeLoad(), shown: false };
