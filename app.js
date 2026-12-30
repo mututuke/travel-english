@@ -63,7 +63,7 @@ const VOCAB_TABS = { travel: '旅行', expo: '出張', work: '仕事', art: 'ア
 const VOCAB_KEY = 'vocab-v1';
 let vocabTab = localStorage.getItem(VOCAB_KEY);
 if (!(vocabTab in VOCAB_TABS)) vocabTab = 'travel';
-const KIDS = VOCAB.filter(g => g.group === 'kids').flatMap(g => g.items.map(([en, ja, , ex]) => ({ en, ja, ex, g: g.id })));
+const KIDS = VOCAB.filter(g => g.group === 'kids').flatMap(g => g.items.map(([en, ja, ipa, ex]) => ({ en, ja, ipa, ex, g: g.id })));
 const VOC = VOCAB.flatMap(g => g.items.map(([en, ja, ipa]) => ({ t: 'w', ja, en, ipa, sc: g })));
 VOC.forEach(it => { if (!byKey.has(it.en)) byKey.set(it.en, it); });
 const inArea = () => area === 'all' ? UNIQ : ALL.filter(it => modeOf(it.sc) === area);
@@ -628,8 +628,8 @@ function wordsView() {
   const chips = q || groups.length < 2 ? '' : `<div class="gnav">${groups.map(g => `<button data-act="jump" data-id="${g.id}">${esc(g.name)}</button>`).join('')}</div>`;
   if (vocabTab === 'kids' && !q) {
     page({ title: '単語', search: true, html: seg + `<div id="list"><button class="mode tap" data-act="kidall"><span class="ic">${IC.cards}</span><span class="tx"><span class="mt">絵カードであそぶ</span><small>絵を見せて、押すと英語が流れる</small></span><span class="n">${KIDS.length}枚</span></button>`
-      + chips + groups.map(g => `<h3 id="g-${g.id}" class="kh">${esc(g.name)}<button class="pill tap" data-act="kidall" data-v="${g.id}">${IC.cards}${g.items.length}枚であそぶ</button></h3><div class="kgrid">${g.items.map(([en, ja]) =>
-        `<button class="ktile tap" data-act="kid" data-v="${esc(en)}">${kidPic(en)}<b>${esc(en)}</b><small>${esc(ja)}</small></button>`).join('')}</div>`).join('') + '</div>' });
+      + chips + groups.map(g => `<h3 id="g-${g.id}" class="kh">${esc(g.name)}<button class="pill tap" data-act="kidall" data-v="${g.id}">${IC.cards}${g.items.length}枚であそぶ</button></h3><div class="kgrid">${g.items.map(([en, ja, ipa]) =>
+        `<button class="ktile tap" data-act="kid" data-v="${esc(en)}">${kidPic(en)}<b>${esc(en)}</b><span class="kipa">/${esc(ipa)}/</span><small>${esc(ja)}</small></button>`).join('')}</div>`).join('') + '</div>' });
     markSection();
     return;
   }
@@ -1224,7 +1224,7 @@ function practice() {
 // 字が読めなくても遊べるように、絵を押すと英語が流れ、横になぞると次の絵が出るだけにする。最後まで行くと最初に戻る
 let K = null;
 const kidAt = i => K.list[((i % K.list.length) + K.list.length) % K.list.length];
-const kidWord = it => `<b>${esc(it.en)}</b><small>${esc(it.ja)}</small><button class="ksen tap" data-act="kidsen" data-say="${esc(it.ex)}">${IC.speaker}<span>${fmt(it.ex)}</span></button>`;
+const kidWord = it => `<b>${esc(it.en)}</b><span class="kipa">/${esc(it.ipa)}/</span><small>${esc(it.ja)}</small><button class="ksen tap" data-act="kidsen" data-say="${esc(it.ex)}">${IC.speaker}<span>${fmt(it.ex)}</span></button>`;
 const kidAsk = it => KID_ASK[it.ex.startsWith('They') ? 1 : 0];
 function kidCard(i) {
   const it = kidAt(i);
@@ -1261,7 +1261,7 @@ function kidSay() {
     K.shown = true;
     kw.innerHTML = kidWord(it);
     anim($('b', kw), [{ opacity: 0, transform: 'scale(.6)' }, { opacity: 1, transform: 'none' }], { duration: 520, easing: EASE.bounce });
-    $$('small,.ksen', kw).forEach((el, n) => anim(el, [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 380, delay: 120 + n * 80 }));
+    $$('.kipa,small,.ksen', kw).forEach((el, n) => anim(el, [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 380, delay: 120 + n * 80 }));
   }
   if (!calm.matches) $('.pic', D.top).animate([{ transform: 'scale(.94)' }, { transform: 'scale(1.07) rotate(-2deg)', offset: 0.35 }, { transform: 'scale(.99) rotate(1deg)', offset: 0.7 }, { transform: 'none' }], { duration: 560, easing: 'ease-out' });
   speak(it.en);
