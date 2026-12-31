@@ -12,14 +12,17 @@ const TAG = { q: '聞かれる', w: '単語' };
 const MODES = { travel: '旅行', expo: '出張', work: '仕事', chat: '雑談' };
 const icon = (d, box = 24) => `<svg viewBox="0 0 ${box} ${box}" aria-hidden="true">${d}</svg>`;
 const IC = {
+  // 星だけだと「お気に入りに入れる」に見えるので、星の付いた一覧の形にする
+  ranks: icon('<path fill="currentColor" stroke-width="1" d="M6.4 2.6l1.3 2.6 2.9.4-2.1 2 .5 2.9-2.6-1.4-2.6 1.4.5-2.9-2.1-2 2.9-.4z"/><path d="M14.4 6.6h6.400M3.600 13.400h17.200M3.600 19.400h17.200"/>'),
   star: icon('<path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-2.9-5.6 2.9 1.1-6.2L3 9.6l6.2-.9z"/>'),
-  back: icon('<path d="M15 5l-7 7 7 7"/>'),
+  back: icon('<path d="M14.8 4.5L7.3 12l7.5 7.5"/>'),
   chev: icon('<path d="M9 5l7 7-7 7"/>'),
   down: icon('<path d="M5 9l7 7 7-7"/>'),
-  x: icon('<path d="M6 6l12 12M18 6L6 18"/>'),
-  search: icon('<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.3-4.3"/>'),
-  help: icon('<circle cx="12" cy="12" r="8.8"/><path d="M9.6 9.6a2.5 2.5 0 1 1 3.7 2.2c-.9.5-1.3 1-1.3 1.9"/><path d="M12 16.7v.01" stroke-width="2.3"/>'),
-  sort: icon('<path d="M8 5v14M4.5 15.5L8 19l3.5-3.5M16 19V5M12.5 8.5L16 5l3.5 3.5"/>'),
+  x: icon('<path d="M5.5 5.5l13 13M18.5 5.5l-13 13"/>'),
+  // 1本の線で描く。輪と柄を分けると、薄い色のとき重なりだけ明るく見える
+  search: icon('<path d="M17.3 10.5a6.8 6.8 0 1 1-13.6 0 6.8 6.8 0 0 1 13.6 0zM20 20l-4.6-4.6"/>'),
+  help: icon('<path d="M8.3 8.2a3.8 3.8 0 1 1 5.7 3.3c-1.4.8-2 1.6-2 3.2"/><path d="M12 19v.01" stroke-width="2.8"/>'),
+  sort: icon('<path d="M7.5 19V5M3.8 8.7L7.5 5l3.7 3.7M16.5 5v14M12.8 15.3l3.7 3.7 3.7-3.7"/>'),
   copy: icon('<rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6.5a2.5 2.5 0 0 0-2.5-2.5h-7A2.5 2.5 0 0 0 4 6.5v7A2.5 2.5 0 0 0 6.5 16H8"/>'),
   check: icon('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
   updown: '<svg viewBox="0 0 14 18" aria-hidden="true"><path d="M3 6.5L7 2.5l4 4M3 11.5l4 4 4-4"/></svg>',
@@ -28,18 +31,62 @@ const IC = {
   tri: '<svg class="tri" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 1.6v8.8L10 6z"/></svg>',
   pplay: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>',
   ppause: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 6v12M16.5 6v12" stroke-width="4.2"/></svg>',
-  pnext: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6v12l9-6z"/><path d="M18.5 6v12" stroke-width="2.2"/></svg>',
-  pprev: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 6v12l-9-6z"/><path d="M5.5 6v12" stroke-width="2.2"/></svg>',
+  pnext: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.8 6.6v10.8L11 12zM12.6 6.6v10.8L20.8 12z"/></svg>',
+  pprev: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.2 6.6v10.8L13 12zM11.4 6.6v10.8L3.2 12z"/></svg>',
   say: icon('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/>'),
-  listen: icon('<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4.5" height="6.5" rx="1.8"/><rect x="16.5" y="14" width="4.5" height="6.5" rx="1.8"/>'),
+  listen: icon('<path d="M4 14.2V12a8 8 0 0 1 16 0v2.2"/><rect x="3" y="14" width="4.5" height="6.5" rx="1.8"/><rect x="16.5" y="14" width="4.5" height="6.5" rx="1.8"/>'),
   reply: icon('<path d="M13.5 4H6.5A2.5 2.5 0 0 0 4 6.5v9l3-2.5h6.5A2.5 2.5 0 0 0 16 10.5v-4A2.5 2.5 0 0 0 13.5 4z"/><path d="M19 9.5a2 2 0 0 1 1 1.7V20l-3-2.5h-5.5a2.5 2.5 0 0 1-1.8-.8"/>'),
   cards: icon('<rect x="8.5" y="3.5" width="12" height="15" rx="2.5"/><path d="M5.5 7.5l-1.3.3a2 2 0 0 0-1.5 2.4l1.9 8.3a2 2 0 0 0 2.4 1.5l6.5-1.5M11.5 14.5l2.5-3 2 2 1.5-1.5"/>'),
   speaker: icon('<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/>'),
   flow: icon('<path d="M4 10v4M8 6.5v11M12 9v6M16 4.5v15M20 10v4"/>'),
 };
+// シーンの絵柄。線の太さと角の丸みをそろえた自作（iOS の記号は Web のアプリには使えない）
+const PASSPORT = '<rect x="4.5" y="2.8" width="15" height="18.4" rx="2.9"/><circle cx="12" cy="10.2" r="4.1"/><path stroke-width="1.15" d="M8 10.2h8M12 6.2c2.3 2.5 2.3 5.5 0 8-2.3-2.5-2.3-5.5 0-8z"/><path d="M9.6 17.7h4.8"/>';
+const BUBBLES = '<path d="M13.3 3.5H6.2A2.7 2.7 0 0 0 3.5 6.2v8.9c0 .6.6.9 1.1.5l2.6-2.2h6.1A2.7 2.7 0 0 0 16 10.7V6.2a2.7 2.7 0 0 0-2.7-2.7z"/><path d="M18.9 9.1a2.7 2.7 0 0 1 1.6 2.5v8.1c0 .6-.6.9-1.1.5l-2.4-2h-5.3a2.7 2.7 0 0 1-2.3-1.3"/>';
+const SCENE_IC = {
+  basic: '<path d="M12 3.8c-4.8 0-8.6 3.2-8.6 7.2 0 2.2 1.2 4.2 3 5.5-.1 1.2-.6 2.4-1.3 3.3-.2.3 0 .7.4.7 1.6-.2 3.2-.8 4.5-1.7.7.1 1.3.2 2 .2 4.8 0 8.6-3.2 8.6-7.2S16.8 3.8 12 3.8z"/><path d="M10 9.1a2 2 0 1 1 3 1.8c-.7.4-1 .8-1 1.5"/><path d="M12 14.8v.01" stroke-width="2.1"/>',
+  airport: '<path transform="rotate(45 12 12)" d="M12 1.300c1.200 0 1.900 1.500 1.900 3v4.500l7.700 5.300v2.300l-7.700-2.200v4.100l2.400 1.900v1.700L12 20.800l-4.300 1.100v-1.700l2.400-1.900v-4.100l-7.700 2.200v-2.300l7.700-5.300V4.300c0-1.500.7-3 1.900-3z"/>',
+  plane: '<rect x="5" y="2.8" width="14" height="18.4" rx="6.2"/><path d="M9.3 16.3h5.6a2 2 0 0 0 .3-4 3 3 0 0 0-5.7-.7 2.4 2.4 0 0 0-.2 4.7z"/><path d="M5.2 7.6h13.6"/>',
+  immigration: PASSPORT,
+  move: '<path d="M5.4 11l1.5-4.2a2.4 2.4 0 0 1 2.3-1.6h5.6a2.4 2.4 0 0 1 2.3 1.6L18.6 11"/><path d="M3.6 13.4A2.4 2.4 0 0 1 6 11h12a2.4 2.4 0 0 1 2.4 2.4v3.8H3.6zM5.2 17.2v1.4c0 .5.4.9.9.9h1.1c.5 0 .9-.4.9-.9v-1.4M15.9 17.2v1.4c0 .5.4.9.9.9h1.1c.5 0 .9-.4.9-.9v-1.4"/><path d="M7.2 14.2h.01M16.8 14.2h.01" stroke-width="2.1"/>',
+  hotel: '<path d="M3 19.2v-5.7a2.3 2.3 0 0 1 2.3-2.3h13.4a2.3 2.3 0 0 1 2.3 2.3v5.7M3 16.5h18"/><path d="M5.2 11.2V7a2.3 2.3 0 0 1 2.3-2.3h9A2.3 2.3 0 0 1 18.8 7v4.2"/><path d="M8.2 11.2V9.8c0-.7.5-1.2 1.2-1.2h5.2c.7 0 1.2.5 1.2 1.2v1.4"/>',
+  food: '<path d="M5 3.3v4.6a2.7 2.7 0 0 0 5.4 0V3.3M7.7 3.3v17.4"/><path d="M17.6 20.7V3.3c-2.3 1.2-3.5 4-3.5 7.3 0 1.9.3 2.9.9 3.5h2.6"/>',
+  shop: '<path d="M6.1 7.7h11.8c.7 0 1.2.5 1.3 1.2l.9 9.7a2 2 0 0 1-2 2.2H5.9a2 2 0 0 1-2-2.2l.9-9.7c.1-.7.6-1.2 1.3-1.2z"/><path d="M8.6 10.7V6.6a3.4 3.4 0 0 1 6.8 0v4.1"/>',
+  sightseeing: '<path d="M11.4 3.5L4.2 7.6c-.8.5-.5 1.7.4 1.7h14.8c.9 0 1.2-1.2.4-1.7l-7.2-4.1a1.2 1.2 0 0 0-1.2 0z"/><path d="M6.2 9.5v7.6M10.1 9.5v7.6M13.9 9.5v7.6M17.8 9.5v7.6M4.3 17.3h15.4M3.2 20.5h17.6"/>',
+  trouble: '<path d="M10.5 4.4L3 17.5A1.75 1.75 0 0 0 4.5 20.1h15a1.75 1.75 0 0 0 1.5-2.6L13.5 4.4a1.75 1.75 0 0 0-3 0z"/><path d="M12 9.3v4.5"/><path d="M12 16.7v.01" stroke-width="2.2"/>',
+  numbers: '<circle cx="12" cy="12" r="8.8"/><path d="M12 6.9V12l3.3 2.2"/>',
+  'x-talk': '<path d="M6.2 3.2h11.6M6.2 20.8h11.6M7.7 3.2v2.9c0 2.9 4.3 3.9 4.3 5.9s-4.3 3-4.3 5.9v2.9M16.3 3.2v2.9c0 2.9-4.3 3.9-4.3 5.9s4.3 3 4.3 5.9v2.9"/>',
+  'x-immigration': PASSPORT,
+  intro: '<rect x="2.8" y="5" width="18.4" height="14" rx="2.8"/><circle cx="8.4" cy="10.1" r="1.9"/><path d="M5.5 15.5c.3-1.7 1.5-2.7 2.9-2.7s2.6 1 2.9 2.7M14.6 10h3.6M14.6 14h3.6"/>',
+  venue: '<path d="M12 21.2c4.3-4.5 6.8-7.9 6.8-11.4a6.8 6.8 0 0 0-13.6 0c0 3.5 2.5 6.9 6.8 11.4z"/><circle cx="12" cy="9.8" r="2.5"/>',
+  booth: '<path d="M5.7 3.7h12.6c.5 0 .9.3 1.1.8l1.6 4.3a2.5 2.5 0 0 1-4.6 1.5 2.5 2.5 0 0 1-4.4 0 2.5 2.5 0 0 1-4.4 0A2.5 2.5 0 0 1 3 8.8l1.6-4.3c.2-.5.6-.8 1.1-.8z"/><path d="M5 11.7v7a1.6 1.6 0 0 0 1.6 1.6h10.8a1.6 1.6 0 0 0 1.6-1.6v-7M9.6 20.3v-4.2c0-.6.5-1.1 1.1-1.1h2.6c.6 0 1.1.5 1.1 1.1v4.2"/>',
+  'w-direct': '<path d="M3.6 10.3v3.2c0 .8.6 1.4 1.4 1.4h2.7l7.7 3.8c.7.3 1.4-.1 1.4-.8V5.9c0-.7-.7-1.1-1.4-.8L7.7 8.9H5c-.8 0-1.4.6-1.4 1.4zM7.7 14.9l.9 4.2c.1.6.6 1 1.2 1 .8 0 1.4-.7 1.2-1.5l-.5-2.3M20.1 9.7c.5 1.4.5 3 0 4.4"/>',
+  'w-fix': '<path d="M3.5 7.2h8.3M17.2 7.2h3.3M3.5 16.8h3.3M12.2 16.8h8.3"/><circle cx="14.5" cy="7.2" r="2.6"/><circle cx="9.5" cy="16.8" r="2.6"/>',
+  'w-opinion': '<path d="M9.2 16.4c0-1.5-.8-2.4-1.6-3.4a5.7 5.7 0 1 1 8.8 0c-.8 1-1.6 1.9-1.6 3.4zM9.8 19h4.4M10.8 21.3h2.4"/>',
+  'w-ok': '<path d="M8.1 10.6l2.9-6.2c.3-.7 1-1.1 1.7-1.1 1.1 0 2 .9 2 2v3.5h3.7a2.3 2.3 0 0 1 2.3 2.7l-1 6.6a2.3 2.3 0 0 1-2.3 1.9H8.1z"/><path d="M8.1 10.6H5.2c-.8 0-1.4.6-1.4 1.4v6.6c0 .8.6 1.4 1.4 1.4h2.9"/>',
+  'w-check': '<rect x="3.5" y="12.6" width="4.3" height="7.7" rx="1.4"/><rect x="9.85" y="8.2" width="4.3" height="12.1" rx="1.4"/><rect x="16.2" y="3.7" width="4.3" height="16.6" rx="1.4"/>',
+  'w-list': '<path d="M9.3 6.2h11M9.3 12h11M9.3 17.8h11"/><path d="M4.5 6.2h.01M4.5 12h.01M4.5 17.8h.01" stroke-width="2.9"/>',
+  'w-meeting': '<circle cx="12" cy="8.2" r="2.8"/><path d="M6.9 18.3c0-3 2.2-5 5.1-5s5.1 2 5.1 5c0 .4-.3.7-.7.7H7.6c-.4 0-.7-.3-.7-.7z"/><circle cx="4.9" cy="10" r="1.8"/><circle cx="19.1" cy="10" r="1.8"/><path d="M4.5 14.1c-1.5.4-2.5 1.6-2.5 3.3M19.5 14.1c1.5.4 2.5 1.6 2.5 3.3"/>',
+  'w-1on1': '<circle cx="8.3" cy="8" r="3"/><path d="M2.8 18.3c0-3.2 2.4-5.4 5.5-5.4s5.5 2.2 5.5 5.4c0 .4-.3.7-.7.7H3.5c-.4 0-.7-.3-.7-.7z"/><circle cx="16.7" cy="8.8" r="2.4"/><path d="M15.9 13.7c3-.4 5.3 1.6 5.3 4.6 0 .4-.3.7-.7.7h-3.6"/>',
+  'w-care': '<path d="M12 20.1c-5-3.5-8.6-6.8-8.6-10.8a4.7 4.7 0 0 1 4.7-4.8c1.6 0 3 .8 3.9 2.2.9-1.4 2.3-2.2 3.9-2.2a4.7 4.7 0 0 1 4.7 4.8c0 4-3.6 7.3-8.6 10.8z"/>',
+  'w-chat': BUBBLES,
+  'w-off': '<rect x="3.3" y="4.7" width="17.4" height="16" rx="3.2"/><path d="M3.5 9.7h17M8 2.9v3.5M16 2.9v3.5"/><path d="M8 13.3h.01M12 13.3h.01M16 13.3h.01M8 17h.01M12 17h.01" stroke-width="2.1"/>',
+  'w-admin': '<path d="M5.7 4.9a1.7 1.7 0 0 1 1.7-1.7h9.2a1.7 1.7 0 0 1 1.7 1.7v15.2c0 .5-.5.7-.9.5l-1.7-1-1.7 1.1a.9.9 0 0 1-1 0L12 20l-1.3.7a.9.9 0 0 1-1 0L8 19.6l-1.4 1c-.4.2-.9 0-.9-.5z"/><path d="M9.5 6.9l2.5 3.5 2.5-3.5M12 10.4v5M9.7 12.1h4.6"/>',
+  'w-team': '<circle cx="10" cy="7.7" r="3.3"/><path d="M3.7 18.9c0-3.5 2.7-5.9 6.3-5.9 1.2 0 2.3.3 3.2.7M17.3 14.2v6.2M14.2 17.3h6.2"/>',
+  'c-office': '<path d="M5 20.5V5.4a2 2 0 0 1 2-2h5.6a2 2 0 0 1 2 2v15.1M14.6 9.7h2.7a2 2 0 0 1 2 2v8.8M3 20.5h18"/><path d="M8.3 7.4h.01M11.4 7.4h.01M8.3 11h.01M11.4 11h.01M8.3 14.6h.01M11.4 14.6h.01" stroke-width="2.1"/>',
+  'c-lunch': '<path d="M3.9 11.8h16.2c.5 0 .8.4.7.9-.5 3.1-2.5 5.7-5.3 6.9v.5c0 .5-.3.8-.8.8H9.3c-.5 0-.8-.3-.8-.8v-.5c-2.8-1.2-4.8-3.8-5.3-6.9-.1-.5.2-.9.7-.9zM5.5 11.6c.4-2.7 2.9-4.5 5.9-4.5.7 0 1.3.1 1.9.3M12.9 11.6l7.1-8.3M16.2 11.6l5.1-5.9"/>',
+  'c-dinner': '<path d="M5.6 9v10a1.8 1.8 0 0 0 1.8 1.8h6.8A1.8 1.8 0 0 0 16 19V9M16 11.3h1.6a2.4 2.4 0 0 1 2.4 2.4v1.6a2.4 2.4 0 0 1-2.4 2.4H16"/><path d="M6.1 9.1a2.5 2.5 0 0 1 .7-4.8 3.5 3.5 0 0 1 6-.4 2.7 2.7 0 0 1 3.8 2.5c0 1.5-1.2 2.7-2.7 2.7zM9.2 12.5v4.8M12.4 12.5v4.8"/>',
+  'c-family': '<path d="M3.2 11.2l7.5-6.7a2 2 0 0 1 2.6 0l7.5 6.7"/><path d="M5.3 9.6v8.9a2 2 0 0 0 2 2h9.4a2 2 0 0 0 2-2V9.6"/><path d="M12 17.1c-2-1.4-3.1-2.5-3.1-3.8a1.65 1.65 0 0 1 3.1-.9 1.65 1.65 0 0 1 3.1.9c0 1.3-1.1 2.4-3.1 3.8z"/>',
+  'c-hobby': '<path d="M7.6 6.8h8.8a4.7 4.7 0 0 1 4.6 3.9l.8 4.9a2.5 2.5 0 0 1-4.4 2.1l-1.7-2.1H8.3l-1.7 2.1a2.5 2.5 0 0 1-4.4-2.1l.8-4.9a4.7 4.7 0 0 1 4.6-3.9z"/><path d="M8.3 9.6v3.4M6.6 11.3H10"/><path d="M14.7 10.2h.01M16.9 12.4h.01" stroke-width="2.2"/>',
+  'c-holiday': '<circle cx="12" cy="12" r="4.1"/><path d="M12 2.9v2M12 19.1v2M2.9 12h2M19.1 12h2M5.6 5.6L7 7M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4"/>',
+  'c-xmas': '<path d="M11.3 3.1L7.4 8.2c-.3.4 0 1 .5 1H9L5.9 13c-.3.4 0 1 .5 1h1.4l-3.1 3.7c-.3.4 0 1 .5 1h13.6c.5 0 .8-.6.5-1L16.2 14h1.4c.5 0 .8-.6.5-1L15 9.2h1.1c.5 0 .8-.6.5-1l-3.9-5.1a.9.9 0 0 0-1.4 0zM12 18.7v2.5"/>',
+  'c-newyear': '<path d="M2.9 16.9h18.2M6.3 20.4h11.4M7.2 16.7a4.8 4.8 0 0 1 9.6 0M12 6.3v2.4M4.3 9.8l1.8 1.5M19.7 9.8l-1.8 1.5"/>',
+  'c-english': '<path d="M2.7 18.2L7.4 5.7l4.7 12.5M4.2 14.3h6.4"/><circle cx="17.3" cy="14.6" r="3.5"/><path d="M20.8 11v7.2"/>',
+};
 const RING = '<svg class="ring" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18.8" pathLength="1"/></svg>';
 const EQ = '<span class="eq"><i></i><i></i><i></i><i></i></span>';
-const PLAY = `<span class="play" aria-hidden="true">${IC.tri}${EQ}${RING}</span>`;
+const GO = `<span class="go">${IC.tri}</span>`;
+const PLAY = `<span class="play" role="button" aria-label="再生">${IC.tri}${EQ}${RING}</span>`;
 const modeOf = sc => sc.mode || 'travel';
 let mode = localStorage.getItem(MODE_KEY);
 if (!(mode in MODES)) mode = 'travel';
@@ -163,12 +210,52 @@ function setRank(key, n) {
 const byRank = list => list.slice().sort((a, b) => rankOf(b) - rankOf(a));
 
 const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+// 日本語は放っておくと「パスワー/ド」のように語の途中で行が変わる。文節のあたりにだけ、改行できる印を入れる
+const cutter = window.Intl && Intl.Segmenter ? new Intl.Segmenter('ja', { granularity: 'word' }) : null;
+const cuts = new Map();
+// 新しいまとまりを始める語。前の語に付けて長くすると「どうや／って」のように切れる
+const HEAD = /^(ど[うこのれ]|どちら|どんな|いつも?|いく[らつ]|な[にぜ]|もう|まだ|もっと|とても|ちょっと|すぐ|[こそあ][このれ]|あそこ|[こそ]ちら|[こそ]んな)$/;
+// 前の語にくっつく語。長くなっても「もらえ／ますか」「わから／ない」のようには分けない
+const TAIL = /^(ま[すしせ]|せん|です|でし|ない|なかっ|たい|いい|いよ|かっ|くださ|について)/;
+// 1字の漢字のあとに助詞が来れば名詞の続き（受取／所は）、送りがなが来れば動詞の始まり（もう一度／言って）
+const NOUN = /^([はがをにのでともへやだな]|じゃ|なら|なので|[でにと]は|[でに]も|まで|から|です|でし|だっ|[^ぁ-ん].*)$/;
+function newPart(last, w) {
+  // 「くまだよ」を「く／まだよ」としないよう、助詞や読点のあとだけにする
+  if (HEAD.test(w)) return /[はがをにへでともてばら、。／]$|[^ぁ-ん]$/.test(last);
+  if (/(は|あとで)$/.test(last) && w.length > 1 && !TAIL.test(w)) return true;
+  if (/少し$/.test(last) && !/^[はものでだずしくば]/.test(w)) return true;
+  return w.length > 2 && w !== 'くらい' && /^(ど[のれ]くらい|とても|もっと|ちょっと|(ど[これ]|どちら|いつ|[こそあ][これ])[をにへでも])$/.test(last);
+}
+function cut(text) {
+  if (!cutter) return esc(text);
+  if (!cuts.has(text)) {
+    const out = [];
+    [...cutter.segment(text)].forEach(({ segment: w }, i, all) => {
+      const last = out[out.length - 1], next = all[i + 1] ? all[i + 1].segment : 'は';
+      const joined = last !== undefined && (/^[、。，．！？!?…）〕」』・：ー～〜％%／]/.test(w) || /[（〔〕「『・]$/.test(last) || (/[!-~]$/.test(last) && /^[!-~]/.test(w))
+        || (/^[ぁ-ん]+$/.test(w) && !/を$/.test(last) && !newPart(last, w) && !(/^[おご]$/.test(w) && /^[^ぁ-ん]/.test(next)) && (w.length === 1 || last.length + w.length <= (TAIL.test(w) ? 13 : 9)))
+        // 「お／名前」「受取／所」「試／作品」「受け／取る」「第／5」「5／文型」のようには分けない
+        || (/^[一-龠々]$/.test(w) && /[一-龠々]$/.test(last) && (NOUN.test(next) || /[書者所口品券]/.test(w)))
+        || (/^[ァ-ヶー]+$/.test(w) && /[ァ-ヶー]$/.test(last) && (w.length < 3 || /^(アウト|イン)$/.test(w))) || (/^[一-龠々]/.test(w) && /^[一-龠々][りきしちみけえれめせびぎじ]?$/.test(last) && last !== '少し') || (w === '目' && /つ$/.test(last)) || /(\d|第|^[おご])$/.test(last));
+      if (joined) out[out.length - 1] += w; else out.push(w);
+    });
+    // 「-ing」の「-」の後ろや「／」の前で折れないよう、見えない「つなぎ」を入れる
+    cuts.set(text, out.map(esc).join('<wbr>').replace(/-(?=[a-z])/g, '-\u2060').replace(/／/g, '\u2060／'));
+  }
+  return cuts.get(text);
+}
 const fmt = en => esc(en).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
 const plain = en => en.replace(/\*\*/g, '');
+// 文の終わりのカッコ書きは、途中で折らずに、まとめて次の行へ送る
+const jaCut = t => {
+  const m = t.match(/^(.+?)(（[^）]{3,}）)$/);
+  return m ? `${cut(m[1])}<wbr><span class="par">${cut(m[2])}</span>` : cut(t);
+};
 // 文型の印は {S|I} のように役割を書き、役割ごとに色を付ける（例文は svo.js、文法タブは grammar.js）
 const SV_RE = /\{([SVOCM])\|([^}]+)\}/g;
-const svo = ex => esc(ex).replace(SV_RE, (_, r, t) => `<span class="sv sv-${r}">${t}<i>${r}</i></span>`)
-  .replace(/(<span class="sv[^>]*>(?:(?!<\/span>).)*<\/span>)([.,?!]+)/g, '<span class="nb">$1$2</span>')
+const svo = ex => esc(ex).replace(SV_RE, (_, r, t) => `<span class="sv sv-${r}">${t}<i aria-hidden="true">${r}</i></span>`)
+  // it's のように続く2つの区切りと、後ろの句読点は、同じ行に置く
+  .replace(/((?:<span class="sv[^>]*>(?:(?!<\/span>).)*<\/span>)+[.,?!]*)/g, '<span class="nb">$1</span>')
   .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
 const SVO_MAP = new Map(SVO.map(t => {
   const i = t.indexOf('|'), body = t.slice(i + 1);
@@ -177,7 +264,8 @@ const SVO_MAP = new Map(SVO.map(t => {
 const enHTML = en => { const v = SVO_MAP.get(en); return v ? svo(v.body) : fmt(en); };
 const kindTag = en => {
   const v = SVO_MAP.get(en);
-  return v ? `<span class="kd">${v.kind.split('+').map(n => '第' + n).join('＋')}文型</span>` : '';
+  // 間隔は余白でなく空白の字で空ける。折り返したときに行の頭がそろう
+  return v ? `\u2003<span class="kd">${v.kind.split('+').map(n => '第' + n).join('＋')}文型</span>` : '';
 };
 
 // ---------- 動き ----------
@@ -206,8 +294,8 @@ const fadeIn = (el, ms = 200) => anim(el, [{ opacity: 0.35 }, { opacity: 1 }], {
 
 // 押した感じ。iOS の :active は反応が遅いので、触れた瞬間に自分で印を付ける。
 // 一覧の行はスクロールの始まりと区別がつくまで少し待ち、軽く触れただけでも沈んで見えるよう最低限の長さは保つ
-const PRESS = 'button,a,.srow,.card,.opt,.pa,.kpic,[data-say]';
-const SLOW = '.srow,.card,.opt,.ktile,[data-say]:not(.pa,button)';
+const PRESS = 'button,a,.gb,.srow,.card,.opt,.pa,.kpic,[data-say]';
+const SLOW = '.srow,.card,.opt,.mode,.ktile,.gnav>button,[data-say]:not(.pa,button)';
 let press = null;
 function pressOn(p) { p.on = performance.now(); p.el.classList.add('dn'); }
 function pressOff(cancel) {
@@ -217,12 +305,12 @@ function pressOff(cancel) {
   clearTimeout(p.timer);
   if (cancel) { p.el.classList.remove('dn'); return; }
   if (!p.on) pressOn(p);
-  if (p.el.closest('.stage') && p.el.matches('button,.kpic')) sureClick(p.el);
+  if (p.el.closest('.stage') ? p.el.matches('button,.kpic') : p.el.matches('button,a') && performance.now() - closedAt < 2500) sureClick(p.el);
   setTimeout(() => p.el.classList.remove('dn'), Math.max(0, 110 - (performance.now() - p.on)));
 }
-// カードをはじいた直後の1押しは、ブラウザがクリックとして届けないことがある。
-// 練習中のボタンだけは、届かなければ自分で押したことにし、あとから届いたら二重に数えない
-let sure = null;
+// カードをはじいた直後や、練習を下へはじいて閉じた直後の1押しは、ブラウザがクリックとして届けないことがある。
+// そのときのボタンだけは、届かなければ自分で押したことにし、あとから届いたら二重に数えない
+let sure = null, closedAt = -9999;
 function sureClick(el) {
   const s = sure = { el, done: false };
   setTimeout(() => { if (!s.done) { s.done = true; s.own = performance.now(); el.click(); } }, 50);
@@ -232,11 +320,27 @@ document.addEventListener('click', e => {
   if (sure.own && performance.now() - sure.own < 400) e.stopImmediatePropagation();
   sure.done = true;
 }, true);
+// 画面が替わった直後に同じ所へ届いた押しは、1回のつもりの2度押しとみて、行った先の物を押したことにしない。
+// 英語が急に鳴ったり、「おつかれさまでした」を見ないまま最初に戻ったりするのを防ぐ
+let tapAt = [-99, -99], swapAt = null, echo = false;
+const swapped = () => { swapAt = { t: performance.now(), x: tapAt[0], y: tapAt[1] }; };
+const again2 = e => !!swapAt && performance.now() - swapAt.t < 600 && Math.hypot(e.clientX - swapAt.x, e.clientY - swapAt.y) < 32 && !e.target.closest('nav,#hd');
+document.addEventListener('pointerdown', e => {
+  echo = again2(e);
+  if (!echo) tapAt = [e.clientX, e.clientY];
+}, { passive: true, capture: true });
+document.addEventListener('click', e => {
+  // 端末が忙しいと、2回目の指が、1回目のクリックより先に届くことがある
+  if (!echo && !(e.isTrusted && again2(e))) return;
+  echo = false;
+  e.preventDefault();
+  e.stopImmediatePropagation();
+}, true);
 document.addEventListener('pointerdown', e => {
   dragged = false;
   pressOff(true);
   const el = e.target.closest(PRESS);
-  if (!el || el.disabled || e.target.closest('.fold')) return;
+  if (echo || !el || el.disabled || e.target.closest('.fold')) return;
   press = { el, x: e.clientX, y: e.clientY, on: 0 };
   // 指を離すまでのあいだに録音を読み込んでおく
   const key = el.dataset.say || el.dataset.k;
@@ -263,9 +367,54 @@ function slideSegs(root) {
     const id = seg.dataset.seg, i = Number(seg.style.getPropertyValue('--i')), from = segLast[id];
     segLast[id] = i;
     if (from === undefined || from === i || calm.matches) return;
-    $('.th', seg).animate([{ transform: `translateX(${from * 100}%)` }, { transform: `translateX(${i * 100}%)` }], { duration: 420, easing: EASE.spring });
+    const held = from % 1 ? { scale: '1.03 1.08' } : {};
+    $('.th', seg).animate([{ transform: `translateX(${from * 100}%)`, ...held }, { transform: `translateX(${i * 100}%)` }], { duration: 420, easing: EASE.spring });
   });
 }
+// 切り替えと下のタブは、選んでいるところを指でつかんで横に滑らせても選べる
+let grip = null;
+document.addEventListener('pointerdown', e => {
+  const cur = e.isPrimary && e.target.closest('.seg button.on,.tabs a.on');
+  if (!cur) return;
+  const host = cur.parentNode, items = $$('button,a', host), i = items.indexOf(cur);
+  grip = { host, items, i, at: i, th: $('.th', host), id: e.pointerId, x: e.clientX, y: e.clientY, w: cur.offsetWidth, on: false };
+  host.classList.add('hold');
+}, { passive: true });
+document.addEventListener('pointermove', e => {
+  if (!grip || e.pointerId !== grip.id) return;
+  const dx = e.clientX - grip.x, g = grip;
+  if (!g.on) {
+    if (Math.abs(dx) < 6 || Math.abs(dx) < Math.abs(e.clientY - g.y)) return;
+    g.on = true;
+    g.host.classList.add('drag');
+    g.th.getAnimations().forEach(a => a.cancel());
+    g.th.style.transition = 'scale .3s';
+    try { g.host.setPointerCapture(g.id); } catch (err) { /* 指が離れた直後は取れないことがある */ }
+    pressOff(true);
+  }
+  const end = g.items.length - 1, at = g.i + dx / g.w;
+  // 端より先へは、帯の内側で少しだけ伸びて止まる
+  g.at = at < 0 ? at / (1 - at * 70) : at > end ? end + (at - end) / (1 + (at - end) * 70) : at;
+  g.th.style.transform = `translateX(${g.at * 100}%)`;
+  g.items.forEach((b, n) => b.classList.toggle('on', n === Math.round(g.at)));
+}, { passive: true });
+function dropGrip(e, cancelled) {
+  if (!grip || e.pointerId !== grip.id) return;
+  const g = grip, to = cancelled ? g.i : Math.round(g.at), seg = g.host.dataset.seg;
+  grip = null;
+  g.host.classList.remove('hold', 'drag');
+  if (!g.on) return;
+  g.items.forEach((b, n) => b.classList.toggle('on', n === to));
+  g.th.style.transition = g.th.style.transform = '';
+  g.host.style.setProperty('--i', to);
+  if (seg) {
+    segLast[seg] = g.at;
+    if (to === g.i) slideSegs(g.host.parentNode);
+  }
+  if (to !== g.i) g.items[to].click();
+}
+document.addEventListener('pointerup', e => dropGrip(e, false), { passive: true });
+document.addEventListener('pointercancel', e => dropGrip(e, true), { passive: true });
 
 // ---------- 音声 ----------
 // 録音済みの音声ファイルを優先し、無いときだけ端末の読み上げを使う
@@ -287,7 +436,7 @@ let endTimer = 0;
 function mark(phase, ms) {
   const same = c => (c.dataset.k || c.dataset.say) === nowKey;
   $$('.playing[data-k],.playing[data-say]').forEach(c => {
-    $$('.ring circle', c).forEach(r => r.getAnimations().forEach(a => a.cancel()));
+    ending(c);
     if (phase !== 'play' || !same(c)) c.classList.remove('playing');
   });
   if (phase === 'play') $$('.card,[data-say]').filter(same).forEach(c => {
@@ -296,6 +445,12 @@ function mark(phase, ms) {
     if (ring && ms) ring.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: ms, fill: 'forwards' });
   });
   if (P) markPractice(phase, ms);
+}
+// 止めた瞬間に輪と棒が初めの形へ跳ねないよう、消えきるまでそのまま動かしておく
+function ending(el) {
+  const old = $$('.ring circle', el).flatMap(r => r.getAnimations());
+  el.classList.add('ending');
+  setTimeout(() => { el.classList.remove('ending'); old.forEach(a => a.cancel()); }, 220);
 }
 // 録音を先に読み込み、声が始まるところと終わるところを調べておく（波形と、再生中の表示に使う）
 const clips = new Map();
@@ -394,7 +549,7 @@ async function drawWave(el, en) {
     d += `M${x.toFixed(1)} ${(h / 2 - y).toFixed(1)}V${(h / 2 + y).toFixed(1)}`;
   }
   const g = `<path d="${d}"/>`;
-  el.innerHTML = `<svg class="b" viewBox="0 0 ${w} ${h}">${g}</svg><svg class="p" viewBox="0 0 ${w} ${h}">${g}</svg>`;
+  el.innerHTML = `<svg class="b" aria-hidden="true" viewBox="0 0 ${w} ${h}">${g}</svg><svg class="p" aria-hidden="true" viewBox="0 0 ${w} ${h}">${g}</svg>`;
   anim(el, [{ transform: 'scaleY(.1)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 480, easing: EASE.spring });
   if (c && nowKey === en && !player.paused) waveRun(el, c);
 }
@@ -431,14 +586,18 @@ function glossList(en) {
   }
   return out;
 }
+// 品詞ごとに行を分ける。「・」の後ろでは改行してよい
+const meanHTML = m => m.split(/ (?=〔)/).map(x => `<i>${cut(x).replace(/・/g, '・<wbr>')}</i>`).join('');
 function glossHTML(it) {
   const words = glossList(it.en).map(([w, m]) =>
-    `<div class="gw"><b>${esc(w)}</b><span>${esc(m)}</span></div>`).join('');
+    `<div class="gw"><b>${esc(w)}</b><span>${meanHTML(m)}</span></div>`).join('');
   const v = VARY[plain(it.en)];
   const vary = v ? `<div class="gh">入れ替え例<span>${esc(v[0])}</span></div>` + v[1].map(([en, ja]) =>
-    `<div class="gv"><div class="gven">${fmt(en)}</div><div class="gvja">${esc(ja)}</div></div>`).join('') : '';
+    `<div class="gv"><div class="gven">${fmt(en)}</div><div class="gvja">${cut(ja)}</div></div>`).join('') : '';
   return `<div class="fold"><div class="gloss"><div class="gh">単語</div>${words}${vary}</div></div>`;
 }
+const below = el => el.classList.toggle('below', el.scrollHeight - el.clientHeight - el.scrollTop > 14);
+stage.addEventListener('scroll', e => { if (e.target.matches?.('.pmid')) below(e.target); }, { capture: true, passive: true });
 function toggleGloss(btn, host, it, scroller) {
   const open = btn.getAttribute('aria-expanded') !== 'true';
   btn.setAttribute('aria-expanded', open);
@@ -446,11 +605,13 @@ function toggleGloss(btn, host, it, scroller) {
   let box = $('.fold', host);
   const from = box ? box.offsetHeight : 0;
   if (!box) { host.insertAdjacentHTML('beforeend', glossHTML(it)); box = $('.fold', host); }
+  if (scroller) scroller.parentNode.classList.toggle('free', !open && !scroller.parentNode.classList.contains('t3'));
   box.getAnimations().forEach(a => a.cancel());
   const full = box.offsetHeight;
-  if (calm.matches) { if (!open) box.remove(); return; }
+  if (scroller && open) below(scroller);
+  if (calm.matches) { if (!open) { box.remove(); if (scroller) below(scroller); } return; }
   const a = box.animate([{ height: from + 'px', opacity: from / full }, { height: (open ? full : 0) + 'px', opacity: open ? 1 : 0 }], { duration: open ? 460 : 340, easing: EASE.out, fill: 'forwards' });
-  a.onfinish = () => { if (open) a.cancel(); else box.remove(); };
+  a.onfinish = () => { if (open) a.cancel(); else box.remove(); if (scroller) below(scroller); };
   if (!open) return;
   // 英文は見えたままにする。小さい画面で単語が隠れるときだけ、顔を出すぶんだけ送る
   if (scroller) setTimeout(() => {
@@ -463,7 +624,7 @@ const ipaLine = it => `/${esc(it.ipa)}/${kindTag(it.en)}`;
 
 function card(it) {
   return `<div class="card t-${it.t}" data-k="${esc(it.en)}">
-    <div class="ja">${it.t !== 's' ? `<span class="tag">${TAG[it.t]}</span>` : ''}${esc(it.ja)}</div>
+    <div class="ja">${it.t !== 's' ? `<span class="tag">${TAG[it.t]}</span><wbr>` : ''}${jaCut(it.ja)}</div>
     <div class="en">${enHTML(it.en)}</div>
     <div class="ipa">${ipaLine(it)}</div>
     <div class="foot">${rankRow(it)}${moreBtn(it)}</div>
@@ -473,7 +634,19 @@ function card(it) {
 // こどもの単語の絵。1枚ずつ別の画像にして、切り抜きの指定がほかの絵と混ざらないようにする
 const kidPic = en => KID_ART[en] ? `<img class="pic" alt="" decoding="sync" draggable="false" src="data:image/svg+xml,${encodeURIComponent(
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="400" height="400" fill="none" stroke="#5a4334" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><style>.n{stroke:none}</style>${KID_ART[en]}</svg>`)}">` : '';
-const sceneNo = sc => String(SCENES.filter(s => modeOf(s) === modeOf(sc)).indexOf(sc) + 1).padStart(2, '0');
+// 相手に言われる文とその返事は1つの箱に、自分から言う文は続けて1つの箱にまとめる
+function boxes(list) {
+  const out = [];
+  let talk = false;
+  list.forEach((it, i) => {
+    const q = it.t === 'q', reply = it.a && talk;
+    if (!i || q || (talk && !reply)) out.push([]);
+    talk = q || reply;
+    out[out.length - 1].push(it);
+  });
+  return out.map(box).join('');
+}
+const box = list => `<div class="box">${list.map(card).join('')}</div>`;
 function refreshRank(key, from, to) {
   const it = byKey.get(key);
   $$('.rank').forEach(row => {
@@ -491,83 +664,181 @@ function refreshRank(key, from, to) {
     }
   });
 }
-const sortButton = () =>
-  `<button class="pill tap${sortByRank ? ' on' : ''}" data-act="sort">${IC.sort}${sortByRank ? '重要度順' : '元の順'}</button>`;
-const listHead = text => `<div class="rankhead"><span>${text}</span>${sortButton()}</div>`;
-const searchBtn = `<button class="ib tap" data-act="find" aria-label="検索">${IC.search}</button>`;
+const barLink = (href, label, ic, cls = '') => `<a class="gb ${cls}" href="${href}" aria-label="${label}">${ic}</a>`;
+const sortBtn = () => `<button class="gb${sortByRank ? ' on' : ''}" data-act="sort" aria-pressed="${sortByRank}" aria-label="重要度順に並べる">${IC.sort}</button>`;
+// 絵だけのボタンで何が変わったかを、すぐ下に一言だけ出す
+function tip(el, text) {
+  $$('.tip').forEach(t => t.remove());
+  const r = el.getBoundingClientRect(), t = document.createElement('div');
+  t.className = 'tip';
+  t.setAttribute('role', 'status');
+  t.textContent = text;
+  t.style.cssText = `top:${r.bottom + 10}px;right:${innerWidth - r.right}px`;
+  document.body.append(t);
+  const show = { opacity: 1, transform: 'none' };
+  t.animate(calm.matches ? [{ opacity: 1 }, { opacity: 1 }] : [{ opacity: 0, transform: 'translateY(-8px) scale(.94)' }, { ...show, offset: 0.13 }, { ...show, offset: 0.84 }, { opacity: 0, transform: 'none' }], { duration: 1700, easing: 'ease-out' }).onfinish = () => t.remove();
+}
 
 // ---------- 画面 ----------
 // どの画面も「大きな見出し → 本文」の形にそろえる。スクロールすると見出しは上のバーに移る
-function page({ title, no = '', back = '', right = '', search = false, html }) {
-  $('#title').innerHTML = (no ? `<span class="no">${no}</span>` : '') + esc(title);
-  $('#hdT').textContent = title;
-  $('#hdL').innerHTML = back ? `<a href="${back[0]}" class="back tap">${IC.back}${esc(back[1])}</a>` : '';
-  $('#hdR').innerHTML = right;
+function page({ title, sub = '', back = '', right = '', search = false, html }) {
+  main.classList.toggle('root', !back);
+  main.classList.toggle('finding', search);
+  $('#title').innerHTML = esc(title) + (sub ? `<small>${sub}</small>` : '');
+  $('#hdT').textContent = search ? '' : title;
+  // 戻るボタンが続けて出るときは、押した感じが途切れないように同じものを使う
+  const was = $('#hdL a');
+  if (was && back) { was.setAttribute('href', back[0]); was.setAttribute('aria-label', back[1] + 'へ戻る'); }
+  else bar('#hdL', back ? barLink(back[0], back[1] + 'へ戻る', IC.back, 'glass') : '');
+  bar('#hdR', right);
   $('.search').hidden = !search;
   view.innerHTML = html;
+  const nav = $('.gnav', view);
+  if (nav) { moreChips(nav); nav.addEventListener('scroll', () => moreChips(nav), { passive: true }); nav.classList.add('snap'); requestAnimationFrame(() => requestAnimationFrame(() => nav.classList.remove('snap'))); }
   slideSegs(view);
-  fit($$('.en', view));
+  fitView();
+}
+const moreChips = nav => nav.classList.toggle('melt', !$('.gbs', nav) && nav.scrollWidth - nav.clientWidth - nav.scrollLeft > 6);
+window.addEventListener('resize', () => { const nav = $('.gnav', view); if (nav) moreChips(nav); });
+// 中身が同じなら作り直さない。押している途中のボタンが入れ替わって、ちらつくのを防ぐ
+const bars = {};
+function bar(id, html) {
+  if (bars[id] !== html) $(id).innerHTML = bars[id] = html;
 }
 // 1つのまとまりが画面の幅より長いときだけ、入る大きさまで文字を縮める
 function fit(els) {
-  els = els.filter(el => $$('.sv', el).some(s => s.textContent.length > 20));
   els.map(el => [el, el.scrollWidth, el.clientWidth]).forEach(([el, need, has]) => {
     if (has && need > has + 1) el.style.fontSize = Math.floor(parseFloat(getComputedStyle(el).fontSize) * has / need * 10) / 10 + 'px';
   });
 }
+// 長い一覧（300文）を一度に測ると0.1秒ほど固まる。最初の画面の分だけすぐに測り、残りは画面の動きが終わってから少しずつ測る
+let rest = [], restTimer = 0;
+function fitView() {
+  rest = $$('.en', view);
+  clearTimeout(restTimer);
+  if (!$('.long', view)) return fitSome(rest.length);
+  fitSome(12);
+  restTimer = setTimeout(fitRest, 600);
+}
+function fitSome(n = 24) {
+  const part = rest.splice(0, n);
+  part.forEach(el => { const card = el.closest('.long .card'); if (card) card.classList.add('set'); });
+  fit(part);
+}
+function fitRest() {
+  fitSome();
+  if (rest.length) restTimer = setTimeout(fitRest, 24);
+}
+// 前に見ていた位置へ戻す。そこまでの高さを先に決めないと、違う文の所に戻る
+function backTo(y) {
+  while (rest.length && rest[0].getBoundingClientRect().top + window.scrollY < y + innerHeight) fitSome();
+  window.scrollTo(0, y);
+}
 const MODE_OPTS = Object.entries(MODES);
 const AREA_OPTS = [['all', 'すべて'], ...MODE_OPTS];
 const areaSeg = () => segHTML('area', 'area', AREA_OPTS, area);
-const helpBtn = `<a class="ib tap" href="#/settings" aria-label="使い方">${IC.help}</a>`;
+const rankLink = barLink('#/rank', '重要度の一覧', IC.ranks);
+// ★の一覧は、どの画面の右上からでも開けるようにする。★0をまとめて写すまでの手間を増やさない
+const rankBar = (more = '', link = rankLink) => `<div class="gbs glass${more ? '' : ' one'}">${link}${more}</div>`;
 
+// 紫陽花の花びらのように、水色から青紫、藤色へ少しずつ移る色
+const PETALS = [[165, 218, 245], [180, 196, 253], [192, 191, 254], [214, 189, 248]];
+const petal = (i, n) => {
+  const x = n > 1 ? i / (n - 1) * (PETALS.length - 1) : 1, k = Math.min(PETALS.length - 2, Math.floor(x));
+  return `rgb(${PETALS[k].map((c, j) => Math.round(c + (PETALS[k + 1][j] - c) * (x - k)))})`;
+};
 function home() {
-  const q = qInput.value.trim().toLowerCase();
-  if (q) {
-    let r = inArea().filter(it => it.ja.toLowerCase().includes(q) || plain(it.en).toLowerCase().includes(q));
-    if (sortByRank) r = byRank(r);
-    page({ title: 'シーン', right: helpBtn, search: true, html: areaSeg() + (r.length
-      ? `${listHead(r.length + '件')}<div class="cards">${byScene(r)}</div>`
-      : `<div class="empty">「${esc(qInput.value.trim())}」は見つかりませんでした</div>`) });
-    return;
-  }
-  page({ title: 'シーン', right: helpBtn, search: true, html: segHTML('mode', 'mode', MODE_OPTS, mode)
-    + `<div class="group" id="list">${SCENES.filter(sc => modeOf(sc) === mode).map(sc =>
-      `<a class="srow" href="#/s/${sc.id}"><span class="no">${sceneNo(sc)}</span><span class="nm">${esc(sc.name)}</span><span class="ct">${sc.items.length}</span>${IC.chev}</a>`
+  page({ title: 'シーン', right: rankBar(barLink('#/settings', '使い方', IC.help), `<a class="gb tx" href="#/rank">${IC.ranks}重要度</a>`), html: segHTML('mode', 'mode', MODE_OPTS, mode)
+    + `<div class="group" id="list">${SCENES.filter(sc => modeOf(sc) === mode).map((sc, i, all) =>
+      `<a class="srow" href="#/s/${sc.id}"><span class="si" style="color:${petal(i, all.length)}">${icon(SCENE_IC[sc.id] || SCENE_IC.basic)}</span><span class="nm">${esc(sc.name)}</span><span class="ct">${sc.items.length}</span>${IC.chev}</a>`
     ).join('')}</div>` });
 }
 
 function scene(id) {
   const sc = SCENES.find(s => s.id === id);
   if (!sc) { location.hash = '#/'; return; }
-  let list = ALL.filter(it => it.sc === sc);
-  if (sortByRank) list = byRank(list);
-  page({ title: sc.name, no: sceneNo(sc), back: ['#/', MODES[modeOf(sc)]], right: searchBtn,
-    html: (sc.note ? `<p class="note">${esc(sc.note)}</p>` : '') + SV_LEGEND + listHead(`${list.length}文`) + `<div class="cards">${list.map(card).join('')}</div>` });
+  const list = ALL.filter(it => it.sc === sc);
+  page({ title: sc.name, sub: `${list.length}文${sortByRank ? '・重要度順' : ''}`, back: ['#/', 'シーン'], right: rankBar(sortBtn()),
+    html: (sc.note ? `<p class="note">${cut(sc.note)}</p>` : '') + SV_LEGEND + (sortByRank ? box(byRank(list)) : boxes(list)) });
+}
+
+// ---------- 検索。文、単語、文法をまとめて探す ----------
+const HINTS = ['予約', 'トイレ', 'いくら', 'おすすめ', '確認', 'later'];
+const FEW = 12;
+let find = { from: '', scope: 'all', all: '' };
+// ★0の文をまとめて写すまでの手間を、どの画面からでも同じにする
+const RANK_ROW = `<div class="group more-ways"><a class="srow" href="#/rank"><span class="si">${IC.ranks}</span><span class="nm">重要度の一覧</span>${IC.chev}</a></div>`;
+function searchView() {
+  const word = qInput.value.trim(), q = word.toLowerCase();
+  if (!q) {
+    page({ title: '検索', search: true, html: `<h3 class="from">たとえば</h3><div class="group">${HINTS.map(h =>
+      `<button class="srow hint" data-act="hint" data-v="${h}"><span class="si">${IC.search}</span><span class="nm">${h}</span></button>`).join('')}</div>
+      ${RANK_ROW}` });
+    return;
+  }
+  const got = findAll(q, find.scope), n = got.reduce((sum, g) => sum + g.list.length, 0);
+  const wide = n || find.scope === 'all' ? 0 : findAll(q, 'all').reduce((sum, g) => sum + g.list.length, 0);
+  page({ title: '検索', search: true, html: segHTML('scope', 'scope', AREA_OPTS, find.scope)
+    + (n ? `<div class="gnav">${got.map(g => `<button data-act="jump" data-id="${g.id}">${g.name}<span class="n">${g.list.length}</span></button>`).join('')}${rankBar(sortBtn())}</div>` : '')
+    + (n ? got.map((g, i) => {
+      const few = g.list.length > FEW + 3 && find.all !== g.id + q ? g.list.slice(0, FEW) : g.list;
+      return `<section id="g-${g.id}">${i ? `<h3>${g.name}</h3>` : ''}${g.html(few)}${few === g.list ? '' :
+        `<button class="srow rest" data-act="all" data-v="${g.id}">残りの${g.list.length - FEW}件を見る</button>`}</section>`;
+    }).join('') : `<div class="empty">${IC.search}「${esc(word)}」は<wbr>見つかりませんでした${wide
+      ? `<small>「${MODES[find.scope]}」の中だけを探しました</small><button class="btn primary tap" data-act="scope" data-v="all">すべてから探す（${wide}件）</button>`
+      : `<small>${/^[ぁ-んー]+$/.test(word) ? '漢字にするか、英語でも探せます' : 'ほかの言葉や、英語でも探せます'}</small>`}</div>` + RANK_ROW) });
+  markSection();
+}
+function findAll(q, scope) {
+  const has = t => t.toLowerCase().includes(q);
+  const order = list => sortByRank ? byRank(list) : list;
+  const got = [
+    { id: 's', name: '文', html: byScene, list: order((scope === 'all' ? UNIQ : ALL.filter(it => modeOf(it.sc) === scope)).filter(it => has(it.ja) || has(plain(it.en)))) },
+    { id: 'w', name: '単語', html: wordRows, list: order(VOCAB.filter(g => scope === 'all' || g.group === scope).flatMap(g => g.items)
+      .filter(([en, ja, , ex, exJa]) => has([en, ja, plain(ex), exJa].join(' '))).map(v => ({ en: v[0], v }))).map(x => x.v) },
+    { id: 'g', name: '文法', html: termRows, list: scope === 'all' ? GRAMMAR.flatMap(sec => sec.items).filter(it => has(it.join(' ').replace(/\*\*/g, '').replace(SV_RE, '$2'))) : [] },
+  ].filter(g => g.list.length);
+  // 単語や文法の画面から来たときは、その種類を先に出す
+  const first = { '#/words': 'w', '#/grammar': 'g' }[find.from];
+  return got.sort((a, b) => (b.id === first) - (a.id === first));
 }
 
 // 場面の名前は、前の文と場面が替わったところにだけ出す
-const byScene = list => list.map((it, i) =>
-  (i && list[i - 1].sc === it.sc ? '' : `<div class="from">${esc(it.sc.name)}</div>`) + card(it)).join('');
+const byScene = list => list.reduce((out, it, i) => {
+  if (i && list[i - 1].sc === it.sc) out[out.length - 1].push(it); else out.push([it]);
+  return out;
+}, []).map(part => `<h4 class="from">${esc(part[0].sc.name)}</h4>${box(part)}`).join('');
 let rankTab = null;
+// 重要度は、どの画面からでも開ける。戻る先は開いた場所
+let rankFrom = '#/', rankNext = '';
 const RANK_NOTE = {
-  0: '消す候補です。「コピー」してチャットに貼ってください。',
+  0: '消す候補です。右上のボタンでまとめて写せます。',
   1: '最初はどの文も★1です。★1をもう一度押すと★0になります。',
 };
 const rankCount = n => inArea().filter(it => rankOf(it) === n).length;
+// 何文を写すのかをボタンに書く。絞り込みに気づかずに、違う一覧を写すのを防ぐ
+let copied = 0;
+const copyBtn = () => {
+  const n = rankCount(rankTab);
+  return `<button class="gb glass tx${rankTab ? '' : ' pri'}" data-act="copy"${n ? '' : ' disabled'}><span>${n}文をコピー</span></button>`;
+};
 function rankView() {
-  if (rankTab === null) rankTab = rankCount(0) ? 0 : 1;
+  if (rankTab === null) {
+    // ★0があるときは写しに来たとみて、前の絞り込みに関係なく全部を出す
+    rankTab = UNIQ.some(it => !rankOf(it)) ? 0 : 1;
+    if (!rankTab) area = 'all';
+  }
   const list = inArea().filter(it => rankOf(it) === rankTab);
-  const cards = byScene(list);
-  page({ title: '重要度', html: areaSeg()
-    + segHTML('rank', 'rtab', [0, 1, 2, 3, 4, 5].map(n => [n, `★${n}<small>${rankCount(n)}</small>`]), rankTab, 'lv')
-    + `<div id="list"><div class="rankhead"><b>★${rankTab}</b><span>${list.length}文</span>`
-    + (list.length ? `<button class="pill tap" data-act="copy" data-n="${rankTab}">${IC.copy}<span>コピー</span></button>` : '') + `</div>`
-    + (RANK_NOTE[rankTab] ? `<p class="note">${RANK_NOTE[rankTab]}</p>` : '')
-    + (cards ? `<div class="cards${list.length > 40 ? ' long' : ''}">${cards}</div>` : `<div class="empty">この重要度の文はありません</div>`) + `</div>` });
+  page({ title: '重要度', back: [rankFrom, '前の画面'],
+    right: list.length ? copyBtn() : '',
+    html: areaSeg() + segHTML('rank', 'rtab', [0, 1, 2, 3, 4, 5].map(n => [n, `★${n}<small>${rankCount(n)}文</small>`]), rankTab, 'lv')
+    + `<div id="list">` + (list.length && RANK_NOTE[rankTab] ? `<p class="note">${cut(RANK_NOTE[rankTab])}</p>` : '')
+    + (list.length ? `<div class="${list.length > 40 ? 'long' : ''}">${byScene(list)}</div>` : `<div class="empty">${IC.star}★${rankTab}の文はありません<small>${cut(rankTab ? '文の下の★を押すと付けられます' : '★1をもう一度押すと★0になります')}</small></div>`) + `</div>` });
 }
 // 星を押すたびに一覧を描き直すと文が消えて位置がずれるので、その場に残して薄くするだけにする
 function refreshRankView(key) {
-  $$('.seg.lv button').forEach(b => { $('small', b).textContent = rankCount(Number(b.dataset.v)); });
+  $$('.seg.lv button').forEach(b => { $('small', b).textContent = rankCount(Number(b.dataset.v)) + '文'; });
+  if (bars['#hdR']) bar('#hdR', copyBtn());
   const it = byKey.get(key);
   $$('.card').forEach(c => { if (c.dataset.k === key) c.classList.toggle('off', rankOf(it) !== rankTab); });
 }
@@ -586,81 +857,83 @@ function copyText(text) {
   return ok ? Promise.resolve() : Promise.reject();
 }
 
-const SV_LEGEND = `<p class="svleg">${[['S', '主語'], ['V', '動詞'], ['O', '目的語'], ['C', '補語'], ['M', '修飾語']]
-  .map(([r, n]) => `<span class="sv-${r}"><b>${r}</b>${n}</span>`).join('')}</p>`;
+const SV_KEYS = [['S', '主語'], ['V', '動詞'], ['O', '目的語'], ['C', '補語'], ['M', '修飾語']]
+  .map(([r, n]) => `<span class="sv-${r}"><b>${r}</b>${n}</span>`).join('');
+const SV_LEGEND = `<p class="svleg">${SV_KEYS}</p>`;
+const termRows = list => `<div class="group">${list.map(([term, alias, mean, ex, exJa]) =>
+  `<div class="gcard"><div class="gterm">${esc(term)}${alias ? `<span>${esc(alias)}</span>` : ''}</div>
+    <div class="gmean">${cut(mean)}</div>
+    <div class="gex"><span class="en">${ex.includes('{') ? svo(ex) : fmt(ex)}</span>${exJa ? `<small>${cut(exJa)}</small>` : ''}</div></div>`).join('')}</div>`;
+// 帯は9つを見渡せるように短い名前にする。元の名前は見出しに出る
+const GRAM_CHIP = { parts: '部品', patterns: '5文型', svoc: 'SVOC', pos: '品詞', forms: '動詞の形', modal: '助動詞', tense: '時制', diff: '似た表現', more: 'その他' };
 function grammarView() {
-  const q = qInput.value.trim().toLowerCase();
-  const hit = it => !q || it.join(' ').replace(/\*\*/g, '').replace(SV_RE, '$2').toLowerCase().includes(q);
-  const secs = GRAMMAR.map(sec => ({ ...sec, items: sec.items.filter(hit) })).filter(sec => sec.items.length);
-  const chips = q ? '' : `<div class="gnav">${GRAMMAR.map(sec => `<button data-act="jump" data-id="${sec.id}">${esc(sec.name)}</button>`).join('')}</div>`;
-  page({ title: '文法用語', search: true, html: chips + (secs.length
-    ? secs.map(sec => `<h3 id="g-${sec.id}">${esc(sec.name)}</h3>` + (sec.legend ? SV_LEGEND : '') + sec.items.map(([term, alias, mean, ex, exJa]) =>
-      `<div class="gcard"><div class="gterm">${esc(term)}${alias ? `<span>${esc(alias)}</span>` : ''}</div>
-        <div class="gmean">${esc(mean)}</div>
-        <div class="gex"><span class="en">${ex.includes('{') ? svo(ex) : fmt(ex)}</span>${exJa ? `<small>${esc(exJa)}</small>` : ''}</div></div>`).join('')).join('')
-    : `<div class="empty">見つかりませんでした</div>`) });
+  page({ title: '文法', right: rankBar(), html: `<div class="gnav">${GRAMMAR.map(sec => `<button data-act="jump" data-id="${sec.id}" aria-label="${esc(sec.name)}">${GRAM_CHIP[sec.id] || esc(sec.name)}</button>`).join('')}</div>`
+    + GRAMMAR.map(sec => `<section id="g-${sec.id}"><h3>${esc(sec.name)}</h3>${sec.legend ? SV_LEGEND : ''}${termRows(sec.items)}</section>`).join('') });
   markSection();
 }
 
+// 帯のボタンで飛んでいるあいだは、選び直さない。途中で帯を動かすと、本体の動きがそこで止まる
 let jumping = 0;
+const freeJump = () => { clearTimeout(jumping); jumping = 0; };
+const holdJump = ms => { clearTimeout(jumping); jumping = setTimeout(freeJump, ms); };
+window.addEventListener('touchstart', freeJump, { passive: true });
 function markSection() {
   const nav = $('.gnav');
-  if (!nav || performance.now() < jumping) return;
-  const line = nav.getBoundingClientRect().bottom + 16;
+  if (jumping) holdJump(160);
+  if (!nav || jumping) return;
+  const line = nav.getBoundingClientRect().bottom + 44;
   let cur = null;
-  for (const h of $$('h3[id^="g-"]', view)) {
+  for (const h of $$('section[id^="g-"]', view)) {
     if (cur && h.getBoundingClientRect().top > line) break;
     cur = h.id.slice(2);
   }
   pickChip(nav, cur);
 }
 function pickChip(nav, id) {
-  for (const b of nav.children) {
+  // 検索の帯には並べ替えのボタンも並ぶ。その印まで外さないよう、飛び先のある札だけを見る
+  for (const b of $$('[data-id]', nav)) {
     const on = b.dataset.id === id;
-    if (on && !b.classList.contains('on')) nav.scrollTo({ left: b.offsetLeft - (nav.clientWidth - b.offsetWidth) / 2, behavior: 'smooth' });
+    if (on && !b.classList.contains('on')) nav.scrollTo({ left: b.offsetLeft - (nav.clientWidth - b.offsetWidth) / 2, behavior: nav.classList.contains('snap') || calm.matches ? 'auto' : 'smooth' });
     b.classList.toggle('on', on);
   }
 }
 
+const wordRows = list => `<div class="group">${list.map(([en, ja, ipa, ex, exJa]) =>
+  `<div class="acard" data-id="${esc(en)}">${kidPic(en) && `<div class="apic">${kidPic(en)}</div>`}<div class="aw" data-say="${esc(en)}"><span class="awen">${esc(en)}</span>\u2003<span class="ipa">/${esc(ipa)}/</span><span class="awja">${cut(ja)}</span>${PLAY}</div>
+    <div class="gex" data-say="${esc(ex)}"><span class="en">${fmt(ex)}</span><small>${cut(exJa)}</small>${PLAY}</div>
+    <div class="foot">${rankRow({ en })}</div></div>`).join('')}</div>`;
 function wordsView() {
-  const q = qInput.value.trim().toLowerCase();
-  const hit = ([en, ja, , ex, exJa]) => !q || [en, ja, plain(ex), exJa].join(' ').toLowerCase().includes(q);
-  // 検索のときは、どの分類の単語かを気にせず全部から探す
+  const kids = vocabTab === 'kids';
+  const groups = VOCAB.filter(g => g.group === vocabTab);
   const sorted = items => sortByRank ? items.slice().sort((a, b) => rankOf({ en: b[0] }) - rankOf({ en: a[0] })) : items;
-  const groups = VOCAB.filter(g => q || g.group === vocabTab).map(g => ({ ...g, items: sorted(g.items.filter(hit)) })).filter(g => g.items.length);
-  const seg = q ? '' : segHTML('vocab', 'vocab', Object.entries(VOCAB_TABS), vocabTab);
-  const chips = q || groups.length < 2 ? '' : `<div class="gnav">${groups.map(g => `<button data-act="jump" data-id="${g.id}">${esc(g.name)}</button>`).join('')}</div>`;
-  if (vocabTab === 'kids' && !q) {
-    page({ title: '単語', search: true, html: seg + `<div id="list"><button class="mode tap" data-act="kidall"><span class="ic">${IC.cards}</span><span class="tx"><span class="mt">絵カードであそぶ</span><small>絵を見せて、押すと英語が流れる</small></span><span class="n">${KIDS.length}枚</span></button>`
-      + chips + groups.map(g => `<h3 id="g-${g.id}" class="kh">${esc(g.name)}<button class="pill tap" data-act="kidall" data-v="${g.id}">${IC.cards}${g.items.length}枚であそぶ</button></h3><div class="kgrid">${g.items.map(([en, ja, ipa]) =>
-        `<button class="ktile tap" data-act="kid" data-v="${esc(en)}">${kidPic(en)}<b>${esc(en)}</b><span class="kipa">/${esc(ipa)}/</span><small>${esc(ja)}</small></button>`).join('')}</div>`).join('') + '</div>' });
-    markSection();
-    return;
-  }
-  page({ title: '単語', search: true, html: seg + `<div id="list">` + (groups.length ? listHead(`${groups.reduce((n, g) => n + g.items.length, 0)}語`) : '') + chips + (groups.length
-    ? groups.map(g => `<h3 id="g-${g.id}">${esc(g.name)}</h3>` + g.items.map(([en, ja, ipa, ex, exJa]) =>
-      `<div class="acard" data-id="${esc(en)}">${kidPic(en) && `<div class="apic">${kidPic(en)}</div>`}<div class="aw" data-say="${esc(en)}"><span class="awen">${esc(en)}</span><span class="ipa">/${esc(ipa)}/</span><span class="awja">${esc(ja)}</span>${PLAY}</div>
-        <div class="gex" data-say="${esc(ex)}"><span class="en">${fmt(ex)}</span><small>${esc(exJa)}</small>${PLAY}</div>
-        <div class="foot">${rankRow({ en })}</div></div>`).join('')).join('')
-    : `<div class="empty">見つかりませんでした</div>`) + `</div>` });
+  const chips = groups.length < 2 ? '' : `<div class="gnav">${groups.map(g => `<button data-act="jump" data-id="${g.id}">${esc(g.name)}</button>`).join('')}</div>`;
+  page({ title: '単語', right: rankBar(kids ? '' : sortBtn()), html: segHTML('vocab', 'vocab', Object.entries(VOCAB_TABS), vocabTab) + `<div id="list">`
+    + (kids ? `<button class="mode tap" data-act="kidall"><span class="ic">${IC.cards}</span><span class="tx"><span class="mt">絵カード<span class="n">${KIDS.length}枚</span></span><small>${cut('絵を見せて、押すと英語が流れる')}</small></span>${GO}</button>` : '')
+    + chips + groups.map(g => `<section id="g-${g.id}"><h3 class="kh">${esc(g.name)}${kids ? `<button class="pill tap" data-act="kidall" data-v="${g.id}">${IC.cards}${g.items.length}枚であそぶ</button>` : `<span class="ct">${g.items.length}語</span>`}</h3>`
+      + (kids ? `<div class="kgrid">${g.items.map(([en, ja, ipa]) =>
+        `<button class="ktile tap" data-act="kid" data-v="${esc(en)}">${kidPic(en)}<b>${esc(en)}</b><span class="kipa">/${esc(ipa)}/</span><small>${esc(ja)}</small></button>`).join('')}</div>` : wordRows(sorted(g.items))) + '</section>').join('') + '</div>' });
+  fit($$('.ktile b,.ktile .kipa', view));
   markSection();
 }
 
 function settings() {
-  const row = (k, v, sub) => `<div class="lr"><div class="lk">${k}</div><div class="lv">${v}${sub ? `<small>${sub}</small>` : ''}</div></div>`;
-  page({ title: '使い方', back: ['#/', 'シーン'], html: `
+  const wrap = t => t[0] === '<' ? t : t.split('<br>').map(cut).join('<br>');
+  const row = (k, v, sub) => `<div class="lr"><div class="lk">${k}</div><div class="lv0">${wrap(v)}${sub ? `<small>${wrap(sub)}</small>` : ''}</div></div>`;
+  page({ title: '使い方', back: ['#/', 'シーン'], right: rankBar(), html: `
     <h3>音声</h3><div class="group">
-    <div class="lr"><div class="lv">録音した男性の声<small>ネットなしでも再生できます</small></div><button class="pill tap" data-act="vtest">試しに聞く</button></div>
+    <div class="lr"><div class="lv0">録音した男性の声<small>${cut('ネットなしでも再生できます')}</small></div><button class="pill tap" data-act="vtest">${IC.tri}聞いてみる</button></div>
     ${row('日本語の声', 'VOICEVOX Nemo')}
     ${row('声が出ない', '消音スイッチと音量を確認')}</div>
     <h3>英文の見方</h3><div class="group">
     <div class="lsample en">${svo('{S|I} {V|have} {O|a **reservation**}.')}</div>
-    ${row('下の線', '文の中での役割', 'S\u00a0主語・V\u00a0動詞・O\u00a0目的語・C\u00a0補語・M\u00a0修飾語<br>明るい線が動詞、点線が修飾語')}
+    ${row('下の線', '文の中での役割', `<span class="svk">${SV_KEYS}</span>`)}
     ${row('線なし', '主語や動詞を省いた短い言い方')}
-    ${row('<span class="en"><b>太字</b></span>', '強く読む単語')}
+    ${row('<b>色つきの語</b>', '強く読む単語')}
     ${row('<span class="tag">聞かれる</span>', '相手に言われる文')}
     ${row('<span class="tag tag-w">単語</span>', '聞き取り用の単語')}</div>
     <h3>重要度</h3><div class="group">
+    ${row('一覧', `<span class="ex">${cut('右上の')}${IC.ranks}${cut('で開く')}</span>`, '練習中のほかは、どの画面からでも開けます')}
+    ${row('並べ替え', `<span class="ex lead">${IC.sort}${cut('を押すたびに替わる')}</span>`, '元の順と、重要度が高い順')}
     ${row('★1', '最初の状態', 'どの文も★1から始まります')}
     ${row('★0', '消す候補', '★1をもう一度押すと★0。練習と聞き流しに出ません')}
     ${row('★2〜5', '大事な文', '練習で「★3以上」などの範囲に選べます')}</div>
@@ -697,7 +970,30 @@ function deckMount(host, html, i) {
   deckRest();
 }
 function deckRest() {
-  fit([D.top, D.next].flatMap(c => c ? $$('.pen', c) : [])); D.last.style.visibility = D.html(D.i + 2) == null ? 'hidden' : ''; }
+  [D.top, D.next].forEach(room);
+  D.last.style.visibility = D.html(D.i + 2) == null ? 'hidden' : '';
+}
+// 小さい画面や大きい文字で答えが入りきらないときは、文字の大きさ、波形、余白の順に場所を譲る
+function room(card) {
+  const mid = card && $('.pmid', card);
+  if (!mid) return;
+  const pens = $$('.pen', card), asks = $$('.pja:not(.s)', card), full = () => mid.scrollHeight > mid.clientHeight + 1;
+  card.classList.remove('t1', 't2', 't3');
+  for (const step of ['', 't1', 't2', 't3']) {
+    if (step) card.classList.add(step);
+    pens.forEach(oneLine);
+    asks.forEach(el => { el.style.fontSize = ''; });
+    fit(pens.concat(asks));
+    if (!full()) break;
+  }
+  card.classList.toggle('free', !full());
+}
+// 「I」だけが1行目に残るような折れ方をするくらいなら、少し小さくして1行に収める
+function oneLine(pen) {
+  pen.style.cssText = 'white-space:nowrap';
+  const need = pen.scrollWidth, has = pen.clientWidth, size = parseFloat(getComputedStyle(pen).fontSize);
+  pen.style.cssText = need > has && has / need > 0.84 ? `font-size:${Math.floor(size * has / need * 10) / 10}px` : '';
+}
 const xOf = el => new DOMMatrixReadOnly(getComputedStyle(el).transform).m41;
 const topAt = (x, W) => `translateX(${x}px) rotate(${x / W * 4}deg)`;
 function follow(el, path, frame, done) {
@@ -716,6 +1012,12 @@ function settle(el, to, veil, ms = 460) {
   el.animate([{ transform: from }, { transform: to || 'none' }], { duration: ms, easing: EASE.out });
   if (v) v.animate([{ opacity: fromV }, { opacity: veil }], { duration: ms, easing: EASE.out });
 }
+// ガラスごしに2枚の字が重ならないよう、下のカードの字は消しておき、上に来たら出す
+function ink(card, on, ms = 320) {
+  const items = $$(':scope>*:not(.veil)', card), from = items[0] ? getComputedStyle(items[0]).opacity : 0;
+  card.style.removeProperty('--t');
+  items.forEach(el => anim(el, [{ opacity: from }, { opacity: on ? 1 : 0 }], { duration: ms, easing: 'ease-out' }));
+}
 function deckNext(v = 0) {
   const W = D.host.clientWidth, out = D.top;
   out.inert = true;
@@ -724,13 +1026,14 @@ function deckNext(v = 0) {
   D.i++;
   D.top = D.next;
   settle(D.top, 'none', 0);
+  ink(D.top, true);
   D.top.classList.remove('under');
   D.top.inert = false;
   D.next = newCard(D.i + 1);
   if (D.next) {
     toUnder(D.next);
     D.host.insertBefore(D.next, D.top);
-    anim(D.next, [{ transform: LAST }, { transform: UNDER }], { duration: 460 });
+    anim(D.next, [{ transform: LAST, opacity: 0 }, { opacity: 1, offset: 0.4 }, { transform: UNDER, opacity: 1 }], { duration: 460 });
   }
   deckRest();
 }
@@ -738,14 +1041,15 @@ function deckPrev(v = 0) {
   const W = D.host.clientWidth, old = D.top;
   D.i--;
   // 2枚目だったカードは、束のいちばん下へ下がって消える
-  if (D.next) { const c = D.next; settle(c, LAST, 0.7); setTimeout(() => c.remove(), 460); }
+  if (D.next) { const c = D.next; settle(c, LAST, 0.3); c.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 460, easing: 'ease-in', fill: 'forwards' }); setTimeout(() => c.remove(), 460); }
   if (!D.prev) { D.prev = newCard(D.i); D.prev.style.transform = topAt(-W * 1.1, W); D.host.append(D.prev); }
   D.top = D.prev;
   D.prev = null;
   D.next = old;
+  ink(old, false, 200);
   toUnder(old);
   settle(old, UNDER, 0.3);
-  const reset = () => { if (D && D.next === old) old.innerHTML = D.html(D.i + 1) + '<span class="veil" style="opacity:.3"></span>'; };
+  const reset = () => { if (D && D.next === old) old.innerHTML = D.html(D.i + 1) + '<span class="veil" style="opacity:.3"></span>'; room(old); };
   follow(D.top, springPath(xOf(D.top), 0, v, 0.42), x => topAt(x, W), reset);
   deckRest();
 }
@@ -759,12 +1063,14 @@ function dragTo(x) {
     base.style.transform = topAt(x, W);
     D.next.style.transform = `translateY(${13 * (1 - t)}px) scale(${0.945 + 0.055 * t})`;
     $('.veil', D.next).style.opacity = 0.3 * (1 - t);
+    D.next.style.setProperty('--t', t);
   } else if (x > 0 && D.canPrev()) {
     if (!D.prev) { D.prev = newCard(D.i - 1); D.host.append(D.prev); }
     const t = Math.min(1, x / W);
     D.prev.style.transform = topAt(Math.min(0, x - W * 1.06), W);
     base.style.transform = `translateY(${13 * t}px) scale(${1 - 0.055 * t})`;
     $('.veil', base).style.opacity = 0.3 * t;
+    base.style.setProperty('--t', 1 - t);
   } else {
     base.style.transform = topAt(Math.sign(x) * (1 - 1 / (Math.abs(x) * 0.5 / W + 1)) * W * 0.6, W);
   }
@@ -778,7 +1084,12 @@ stage.addEventListener('pointermove', e => {
   const dx = e.clientX - drag.x0, dy = e.clientY - drag.y0;
   if (!drag.on) {
     if (Math.hypot(dx, dy) < 9) return;
-    if (Math.abs(dx) < Math.abs(dy) * 1.15) { drag = null; return; }
+    if (Math.abs(dx) < Math.abs(dy) * 1.15) {
+      drag = null;
+      // 絵カードは小さい子が触るので、まちがって閉じないよう、上の帯と✕だけにする
+      if (dy > 0 && !K && (D.top.classList.contains('free') || !e.target.closest('.pmid'))) pullFrom(e);
+      return;
+    }
     drag.on = true;
     drag.x0 = e.clientX - xOf(D.top);
     D.top.style.transform = getComputedStyle(D.top).transform;
@@ -805,7 +1116,8 @@ function dropDrag(e, cancelled) {
   if (g.x > 0 && aim > W * 0.33 && D.prev) { D.go(-1, v); return; }
   follow(D.top, springPath(xOf(D.top), 0, g.x < 0 ? v : 0, 0.36, 0.86), x => topAt(x, W), () => { if (D) D.top.style.transform = ''; });
   $('.veil', D.top).style.opacity = 0;
-  if (D.next) settle(D.next, UNDER, 0.3);
+  ink(D.top, true);
+  if (D.next) { settle(D.next, UNDER, 0.3); ink(D.next, false, 200); }
   if (D.prev) {
     const p = D.prev;
     D.prev = null;
@@ -816,30 +1128,87 @@ stage.addEventListener('pointerup', e => dropDrag(e, false));
 stage.addEventListener('pointercancel', e => dropDrag(e, true));
 
 // ---------- 練習中の画面の開け閉め ----------
+// 開いている間は後ろの画面を止める（読み上げの対象からも外す）
+const lock = on => { document.body.classList.toggle('lock', on); $$('#hd,#pages,nav').forEach(el => { el.inert = on; }); };
+const fog = document.createElement('div'), pane = document.body.firstElementChild.cloneNode(true);
+fog.className = 'fog';
+fog.append(pane);
 function stageOpen(bottom) {
-  stage.innerHTML = `<div class="sbar"><button class="ib tap" data-act="end" aria-label="やめる">${IC.x}</button>
+  stage.innerHTML = `<div class="sbar"><button class="gb glass" data-act="end" aria-label="やめる">${IC.x}</button>
     <div class="sprog"><i style="--p:0"></i></div><div class="scount"></div></div><div class="deck"></div>${bottom}`;
+  stage.prepend(fog);
+  swapped();
   stage.hidden = false;
   stage.classList.remove('kid');
-  document.body.classList.add('lock');
+  lock(true);
   stageMove(true, 560, EASE.out);
 }
 function stageClose(now) {
   D = null;
   drag = null;
+  pull = null;
   if (stage.hidden) return;
-  document.body.classList.remove('lock');
+  lock(false);
   const end = () => { if (!P && !F && !K) { stage.hidden = true; stage.innerHTML = ''; } };
   if (now || calm.matches) { end(); return; }
   stageMove(false, 340, 'cubic-bezier(.4,0,.75,.7)', end);
 }
+// 上の帯やカードを下へ引いても閉じられる。引いた深さからそのまま続けて動かす
+let pull = null, pulled = null;
+const pullFrom = e => { pull = { id: e.pointerId, y0: e.clientY, y: 0, on: false, log: [] }; };
+stage.addEventListener('pointerdown', e => {
+  if (e.isPrimary && e.target.closest('.sbar') && !e.target.closest('button')) pullFrom(e);
+});
+stage.addEventListener('pointermove', e => {
+  if (!pull || e.pointerId !== pull.id) return;
+  if (!pull.on) {
+    if (e.clientY - pull.y0 < 6) return;
+    pull.on = dragged = true;
+    pull.y0 = e.clientY;
+    pressOff(true);
+    [stage, pane].forEach(el => el.getAnimations().forEach(a => a.cancel()));
+    dry();
+    // 後ろの一覧は、まだ隠れているうちに直す。離してから直すと、見えている行が下へ飛ぶ
+    menuFresh();
+    stage.classList.add('moving');
+    try { stage.setPointerCapture(e.pointerId); } catch (err) { /* 指が離れた直後は取れないことがある */ }
+  }
+  pull.log.push([performance.now(), e.clientY]);
+  if (pull.log.length > 6) pull.log.shift();
+  const dy = e.clientY - pull.y0;
+  pull.y = dy > 0 ? dy : 0;
+  stage.style.transform = `translateY(${pull.y}px)`;
+  pane.style.transform = `translateY(${-pull.y}px)`;
+});
+function dropPull(e, cancelled) {
+  if (!pull || e.pointerId !== pull.id) return;
+  const p = pull, a = p.log[0], b = p.log[p.log.length - 1];
+  pull = null;
+  if (!p.on) return;
+  const v = !a || performance.now() - b[0] > 80 || b[0] === a[0] ? 0 : (b[1] - a[1]) / (b[0] - a[0]);
+  stage.style.transform = pane.style.transform = '';
+  pulled = p.y;
+  if (!cancelled && p.y + v * 230 > innerHeight * 0.3) { closedAt = performance.now(); stageEnd(); }
+  else stageMove(true, 420, EASE.out);
+}
+stage.addEventListener('pointerup', e => dropPull(e, false));
+stage.addEventListener('pointercancel', e => dropPull(e, true));
+// 流れている途中の粒は、幕が窓をおおっているあいだに片づける
+const dry = () => document.querySelectorAll('.run').forEach(e => e.remove());
 function stageMove(open, ms, easing, done) {
-  [stage, $('.shade')].forEach(el => el.getAnimations().forEach(a => a.cancel()));
-  if (calm.matches) { if (open) fadeIn(stage); return; }
-  const y = [{ transform: 'translateY(100%)' }, { transform: 'none' }], o = [{ opacity: 0 }, { opacity: 0.6 }], opt = { duration: ms, easing, fill: 'both' };
+  const from = pulled;
+  pulled = null;
+  if (!open) dry();
+  [stage, pane].forEach(el => el.getAnimations().forEach(a => a.cancel()));
+  if (calm.matches) { stage.classList.remove('moving'); if (open) fadeIn(stage); return; }
+  const opt = { duration: ms, easing, fill: 'both' };
+  // 引いた手を離したあとは、すでに動いているので出だしをゆっくりにしない
+  if (from && !open) Object.assign(opt, { duration: 260, easing: 'cubic-bezier(.2,.6,.4,1)' });
+  const low = innerHeight + 96, y = open ? [from ?? low, 0] : [from ?? 0, low];
   stage.classList.add('moving');
-  const s = $('.shade').animate(open ? o : o.reverse(), opt), a = stage.animate(open ? y : y.reverse(), opt);
-  a.onfinish = () => { stage.classList.remove('moving'); if (done) done(); a.cancel(); s.cancel(); };
+  // 下じきの絵は逆へ同じだけ動かし、窓が止まって見えるようにする
+  const go = (el, k) => el.animate(y.map(v => ({ transform: `translateY(${v * k}px)` })), opt), s = go(pane, -1), a = go(stage, 1);
+  a.onfinish = () => { dry(); stage.classList.remove('moving'); if (done) done(); a.cancel(); s.cancel(); };
 }
 function stageCount(i, n) {
   $('.sprog i', stage).style.setProperty('--p', n ? Math.min(1, i / n) : 0);
@@ -851,10 +1220,10 @@ let P = null;
 let lastScope = null;
 let lastRank = '1';
 const PMODES = {
-  say: { name: '言う練習', sub: '日本語を見て、英語を声に出す', ask: '英語で言う' },
-  listen: { name: '聞く練習', sub: '英語を聞いて、意味を考える', ask: '意味を考える' },
-  reply: { name: '受け答え', sub: '聞かれたことに、英語で答える', ask: '英語で答える' },
-  flow: { name: '聞き流し', sub: '英語と日本語を自動で流し続ける' },
+  say: { name: '言う練習', sub: '日本語を見て、英語を声に出す' },
+  listen: { name: '聞く練習', sub: '英語を聞いて、意味を考える' },
+  reply: { name: '受け答え', sub: '聞かれたことに、英語で答える' },
+  flow: { name: '聞き流し', sub: '英語と日本語を流し続ける' },
 };
 function shuffle(a) {
   for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
@@ -889,56 +1258,65 @@ function resumeLoad() {
 function practiceMenu() {
   if (!lastScope) lastScope = 'all-' + mode;
   const group = m => `<optgroup label="${MODES[m]}"><option value="all-${m}">${MODES[m]}：すべて</option>`
-    + SCENES.filter(sc => modeOf(sc) === m).map(sc => `<option value="${sc.id}">${sceneNo(sc)} ${esc(sc.name)}</option>`).join('')
+    + SCENES.filter(sc => modeOf(sc) === m).map(sc => `<option value="${sc.id}">${esc(sc.name)}</option>`).join('')
     + `</optgroup>`;
   const rankOpts = [[1, 'すべて'], [2, '★2 以上'], [3, '★3 以上'], [4, '★4 以上'], [5, '★5 だけ']]
     .map(([n, label]) => `<option value="${n}">${label}</option>`).join('');
   const r = resumeLoad();
-  page({ title: '練習', html: (r ? `<button class="mode tap resume" data-act="resume"><span class="ic">${IC[r.mode]}</span><span class="tx"><span class="mt">つづきから</span><small>${PMODES[r.mode].name}（${esc(r.scope)}）</small></span><span class="n">${r.i + 1} / ${r.list.length}</span></button>` : '') + `<div class="group">
+  menuOf = localStorage.getItem(RESUME_KEY);
+  page({ title: '練習', right: rankBar(), html: (r ? `<button class="mode tap resume" data-act="resume"><span class="ic">${IC[r.mode]}</span><span class="tx"><span class="mt">つづきから<span class="n">${r.i + 1} / ${r.list.length}</span></span><small>${PMODES[r.mode].name}（${esc(r.scope)}）</small></span>${GO}</button>` : '') + `<div class="group">
       <label class="opt"><span>範囲</span><output></output>${IC.updown}<select id="pScope" aria-label="練習する範囲"><option value="all">すべてのカテゴリー</option>${Object.keys(MODES).map(group).join('')}<optgroup label="単語">${Object.entries(VOCAB_TABS).map(([k, label]) => `<option value="voc-${k}">単語：${label}</option>`).join('')}</optgroup></select></label>
       <label class="opt"><span>重要度</span><output></output>${IC.updown}<select id="pRank" aria-label="重要度">${rankOpts}</select></label></div>
-    <div class="modes">${Object.entries(PMODES).map(([k, m]) =>
-      `<button class="mode tap" data-act="${k}"><span class="ic">${IC[k]}</span><span class="tx"><span class="mt">${m.name}</span><small>${m.sub}</small></span><span class="n"></span></button>`).join('')}</div>` });
+    <div class="group modes">${Object.entries(PMODES).map(([k, m]) =>
+      `<button class="srow" data-act="${k}"><span class="si">${IC[k]}</span><span class="nm">${m.name}<small>${cut(m.sub)}</small></span><span class="ct"></span>${IC.tri}</button>`).join('')}</div>` });
   $('#pScope').value = lastScope;
   $('#pRank').value = lastRank;
   menuSync();
 }
+// 練習をやめたとき。「つづきから」が変わったときだけ作り直し、★を変えただけなら数だけ直す
+let menuOf = null;
+function menuFresh() {
+  if (P) resumeSave();
+  if (here !== '#/practice') return;
+  if (localStorage.getItem(RESUME_KEY) === menuOf) menuSync(); else practiceMenu();
+}
 function menuSync() {
   $$('.opt', view).forEach(o => { const s = $('select', o); $('output', o).textContent = s.selectedOptions[0].textContent; });
-  $$('.modes .mode', view).forEach(b => {
+  $$('.modes .srow', view).forEach(b => {
     const n = scopeList(b.dataset.act).length;
     b.disabled = !n;
-    $('.n', b).textContent = n ? n + (lastScope.startsWith('voc-') ? '語' : '文') : 'なし';
+    $('.ct', b).textContent = n ? n + (lastScope.startsWith('voc-') ? '語' : '文') : 'なし';
   });
 }
-view.addEventListener('change', e => {
+document.addEventListener('change', e => {
   if (e.target.id === 'pScope') lastScope = e.target.value;
-  if (e.target.id === 'pRank') lastRank = e.target.value;
+  else if (e.target.id === 'pRank') lastRank = e.target.value;
+  else return;
   menuSync();
 });
 
-const cardLabel = it => (it.t === 'q' ? `<span class="tag">${TAG.q}</span>` : '') + kindTag(it.en) || PMODES[P ? P.mode : 'flow'].name;
-const jaHTML = ja => esc(ja).replace(/（[^）]*）/g, m => `<small>${m}</small>`);
+const askedTag = it => it.t === 'q' ? `<span class="tag">${TAG.q}</span><wbr>` : '';
+const jaHTML = text => text.split(/(（[^）]*）)/).filter(Boolean).map(t => t[0] === '（' ? `<small>${cut(t)}</small>` : cut(t)).join('');
 function practiceCard(i) {
   const n = P.list.length;
   if (i < 0 || i > n) return null;
   if (i === n) return `<div class="done"><svg viewBox="0 0 48 48" aria-hidden="true"><circle class="c1" cx="24" cy="24" r="21" pathLength="1"/><path class="c2" d="M15 24.500l6.500 6.500L34 18" pathLength="1"/></svg><p class="t">おつかれさまでした</p><p class="d">${PMODES[P.mode].name}　${n}文</p></div>`;
   const it = P.list[i], shown = P.shown && i === P.i, m = P.mode;
-  const big = `<div class="pen">${enHTML(it.en)}</div>`, ipa = `<div class="pipa">/${esc(it.ipa)}/</div>`;
+  const big = `<div class="pen">${enHTML(it.en)}</div>`, ipa = `<div class="pipa">${ipaLine(it)}</div>`;
   // こどもの単語は絵で出題する。聞く練習では、答えを見るまで絵を隠す
   const pic = shown || m === 'say' ? kidPic(it.en) : '';
   let mid;
   if (!shown) mid = `<div class="pja">${m === 'say' ? jaHTML(it.ja) : m === 'listen' ? '何と言っていますか？' : 'どう答えますか？'}</div>`;
   else if (m === 'say') mid = `<div class="pja s">${jaHTML(it.ja)}</div>${big}${ipa}`;
-  else if (m === 'listen') mid = `${big}${ipa}<div class="psub">${esc(it.ja)}</div>`;
-  else mid = `<div class="pq" data-say="${esc(it.en)}"><div class="pen">${enHTML(it.en)}</div><div class="psub">${esc(it.ja)}</div>${PLAY}</div><div class="pans">${it.ans.map(a =>
-    `<div class="pa" data-say="${esc(a.en)}"><div class="pen">${enHTML(a.en)}</div><div class="psub">${esc(a.ja)}</div>${PLAY}</div>`).join('')}</div>`;
+  else if (m === 'listen') mid = `${big}${ipa}<div class="psub">${askedTag(it)}${jaCut(it.ja)}</div>`;
+  else mid = `<div class="pq" data-say="${esc(it.en)}"><div class="pen">${enHTML(it.en)}</div><div class="psub">${jaCut(it.ja)}${kindTag(it.en)}</div>${PLAY}</div><div class="pans">${it.ans.map(a =>
+    `<div class="pa" data-say="${esc(a.en)}"><div class="pen">${enHTML(a.en)}</div><div class="psub">${jaCut(a.ja)}${kindTag(a.en)}</div>${PLAY}</div>`).join('')}</div>`;
   const key = shown && m === 'reply' ? it.ans[0].en : it.en;
   const ctl = m === 'say' && !shown ? '' : `<div class="pctl"><div class="wf" data-w="${esc(key)}"></div><div class="pbtns">
     <button class="cb${loopOn ? ' on' : ''}" data-act="loop" aria-pressed="${loopOn}"><span class="o">${IC.loop}</span>くり返し</button>
     <button class="cb main${shown ? '' : ' soft'}" data-act="replay"><span class="o">${IC.tri}${EQ}${RING}</span><span class="cap">もう一度聞く</span></button>
-    ${shown && it.t !== 'w' ? `<button class="cb" data-act="words" aria-expanded="false"><span class="o">${IC.book}</span>詳細</button>` : ''}</div></div>`;
-  return `<div class="ph"><span>${shown ? cardLabel(it) : PMODES[m].ask}</span>${rankRow(it)}</div><div class="pmid t-${it.t}"><div class="in">${pic && `<div class="ppic">${pic}</div>`}${mid}</div></div>${ctl}`;
+    ${it.t !== 'w' ? `<button class="cb" data-act="words" aria-expanded="false"${shown ? '' : ' disabled'}><span class="o">${IC.book}</span>詳細</button>` : ''}</div></div>`;
+  return `<div class="ph"><span>${PMODES[m].name}</span>${rankRow(it)}</div><div class="pmid t-${it.t}"><div class="in">${pic && `<div class="ppic">${pic}</div>`}${mid}</div></div>${ctl}`;
 }
 function practiceDock() {
   const el = $('.dock', stage), done = P.i >= P.list.length, was = el.dataset.st;
@@ -948,7 +1326,7 @@ function practiceDock() {
     el.innerHTML = done
       ? `<button class="btn tap" data-act="end">範囲を選ぶ</button><button class="btn primary tap" data-act="again">もう一度</button>`
       : `<button class="rb tap" data-act="prev" aria-label="前へ">${IC.back}</button><button class="btn tap" data-act="show"></button>`;
-    if (was) fadeIn(el, 260);
+    if (was) { fadeIn(el, 260); swapped(); }
   }
   if (done) return;
   $('.rb', el).disabled = P.i === 0;
@@ -991,12 +1369,9 @@ function practiceSay(en) {
   const was = P.cur;
   P.cur = en;
   $$('.pa,.pq', D.top).forEach(a => a.classList.toggle('cur', a.dataset.say === en));
-  // 受け答えでは、選んでいる文に合わせて文型と詳細も差し替える
-  if (P.mode === 'reply' && P.shown) {
-    $('.ph>span', D.top).innerHTML = cardLabel(byKey.get(en));
-    const fold = $('.fold', D.top);
-    if (fold && was !== en) fold.outerHTML = glossHTML(byKey.get(en));
-  }
+  // 受け答えでは、選んでいる文に合わせて詳細も差し替える
+  const fold = P.mode === 'reply' && P.shown && was !== en && $('.fold', D.top);
+  if (fold) fold.outerHTML = glossHTML(byKey.get(en));
   const wf = $('.wf', D.top);
   if (wf && wf.dataset.w !== en) { wf.dataset.w = en; drawWave(wf, en); }
   speak(en);
@@ -1005,12 +1380,12 @@ function markPractice(phase, ms) {
   if (!D || !D.top) return;
   const b = $('.cb.main', D.top), wf = $('.wf', D.top);
   if (!b) return;
+  ending(b);
   b.classList.toggle('playing', phase === 'play');
   b.classList.toggle('gap', phase === 'gap');
   const cap = phase === 'gap' ? (P.shown ? 'まねして言う' : 'もう一度流れます') : phase === 'play' ? '再生中' : 'もう一度聞く';
   if ($('.cap', b).textContent !== cap) $('.cap', b).textContent = cap;
   const ring = $('.ring circle', b);
-  ring.getAnimations().forEach(a => a.cancel());
   if (phase === 'gap') ring.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: ms, fill: 'forwards' });
   if (wf) waveRun(wf, phase === 'play' && ms ? clipOf(nowKey) : null);
 }
@@ -1021,12 +1396,17 @@ function practiceShow() {
   P.shownAt = performance.now();
   top.innerHTML = practiceCard(P.i) + '<span class="veil"></span>';
   practiceDock();
-  fit($$('.pen', top));
-  const b = $('.pja', top);
+  const b = $('.pja', top), k = a && b ? a.f / parseFloat(getComputedStyle(b).fontSize) : 1;
+  // 縮めたあとも同じ所で改行させ、1つの文字のかたまりがそのまま動いて見えるようにする
+  if (a && b) b.style.width = Math.ceil(a.r.width / k) + 1 + 'px';
+  room(top);
   if (a && b) {
-    const r = b.getBoundingClientRect(), k = a.f / parseFloat(getComputedStyle(b).fontSize);
-    anim(b, [{ transform: `translate(${a.r.x - r.x}px,${a.r.y - r.y}px) scale(${k})`, color: css.getPropertyValue('--ink') }, { transform: 'none' }], { duration: 430 });
+    const r = b.getBoundingClientRect();
+    anim(b, [{ transform: `translate(${a.r.x - r.x}px,${a.r.y - r.y}px) scale(${k})`, color: css.getPropertyValue('--ink') }, { transform: 'none' }], { duration: 460 });
   }
+  // それでも入りきらない受け答えは、1つ目の答えが見える所まで先に送っておく
+  const mid = $('.pmid', top), first = $('.pa', top);
+  if (first && !top.classList.contains('free')) mid.scrollTop = first.getBoundingClientRect().bottom - mid.getBoundingClientRect().bottom + 24;
   const pop = (el, delay, y = 14) => anim(el, [{ opacity: 0, transform: `translateY(${y}px)` }, { opacity: 1, transform: 'none' }], { duration: 460, delay });
   $$('.pen', top).forEach((pen, n) => {
     pop(P.mode === 'reply' ? pen.parentNode : pen, (a ? 170 : 40) + n * 70);
@@ -1040,7 +1420,7 @@ function practiceShow() {
   });
   if (P.mode !== 'reply') { pop($('.pipa', top), a ? 240 : 110, 8); pop($('.psub', top), 160, 8); }
   if (!ctl) pop($('.pctl', top), 90, 36);
-  else fadeIn($('.cb[data-act=words] .o', top), 300);
+  else fadeIn($('.cb[data-act=words]', top), 300);
   drawWave($('.wf', top), $('.wf', top).dataset.w);
   practiceSay(P.mode === 'reply' ? it.ans[0].en : it.en);
 }
@@ -1048,6 +1428,7 @@ function practiceGo(step, v = 0) {
   if (step > 0 ? P.i >= P.list.length : P.i <= 0) return;
   hush();
   P.i += step;
+  resumeSave();
   P.shown = false;
   P.cur = null;
   if (step > 0) deckNext(v); else deckPrev(v);
@@ -1201,11 +1582,11 @@ if (navigator.mediaSession) {
 }
 function flowCard(i) {
   const it = F.list[flowAt(i)], pic = kidPic(it.en);
-  return `<div class="ph"><span>${cardLabel(it)}</span><span class="live">${EQ}</span></div>
-    <div class="pmid t-${it.t}"><div class="in">${pic && `<div class="ppic">${pic}</div>`}<div class="pja s">${jaHTML(it.ja)}</div><div class="pen">${enHTML(it.en)}</div><div class="pipa">/${esc(it.ipa)}/</div></div></div>`;
+  return `<div class="ph"><span>${PMODES.flow.name}</span><span class="live">${EQ}</span></div>
+    <div class="pmid t-${it.t}"><div class="in">${pic && `<div class="ppic">${pic}</div>`}<div class="pja s">${askedTag(it)}${jaHTML(it.ja)}</div><div class="pen">${enHTML(it.en)}</div><div class="pipa">${ipaLine(it)}</div></div></div>`;
 }
-const flowOpts = () => segHTML('forder', 'forder', Object.entries(ORDERS), flowOpt.order)
-  + segHTML('freps', 'freps', [[1, '英語 1回'], [2, '2回'], [3, '3回']], flowOpt.reps) + '<p>画面を消しても、ほかのアプリに切り替えても流れ続けます</p>';
+const flowOpts = () => [['流す順', segHTML('forder', 'forder', Object.entries(ORDERS), flowOpt.order)], ['英語の回数', segHTML('freps', 'freps', [[1, '1回'], [2, '2回'], [3, '3回']], flowOpt.reps)]]
+  .map(([name, seg]) => `<div class="fo"><span>${name}</span>${seg}</div>`).join('') + '<p>画面を消しても、ほかのアプリに切り替えても流れ続けます</p>';
 function flowOpen() {
   stageOpen(`<div class="dock flow"><button class="rb tap" data-act="fprev" aria-label="前へ">${IC.pprev}</button>
     <button class="rb big tap" data-act="fplay"></button><button class="rb tap" data-act="fnext" aria-label="次へ">${IC.pnext}</button></div><div class="fopts">${flowOpts()}</div>`);
@@ -1283,120 +1664,246 @@ function stageEnd() {
   K = null;
   releaseWake();
   flowEnd();
-  if (P) resumeSave();
+  menuFresh();
   P = null;
   stageClose();
-  if (here === '#/practice') practiceMenu();
 }
 
 // ---------- 画面の移り変わり ----------
 function render() {
   const h = location.hash || '#/';
   if (h !== '#/practice') { flowEnd(); hush(); K = null; releaseWake(); stageClose(true); stage.hidden = true; }
-  let tab = 'home';
+  const tab = tabOf(h);
   if (h.startsWith('#/s/')) scene(h.slice(4));
-  else if (h === '#/rank' || h === '#/fav') { tab = 'rank'; rankView(); }
-  else if (h === '#/practice') { tab = 'practice'; practice(); }
+  else if (h === '#/rank' || h === '#/fav') rankView();
+  else if (h === '#/search') searchView();
+  else if (h === '#/practice') practice();
   else if (h === '#/settings') settings();
-  else if (h === '#/grammar') { tab = 'grammar'; grammarView(); }
-  else if (h === '#/words' || h === '#/art') { tab = 'words'; wordsView(); }
+  else if (h === '#/grammar') grammarView();
+  else if (h === '#/words' || h === '#/art') wordsView();
   else home();
-  $$('nav a').forEach((a, i) => {
+  $$('nav [data-tab]').forEach((a, i) => {
     a.classList.toggle('on', a.dataset.tab === tab);
-    if (a.dataset.tab === tab) $('nav').style.setProperty('--i', i);
+    if (a.dataset.tab === tab && tab !== 'search') $('.tabs').style.setProperty('--i', i);
   });
+  $('.tabs').classList.toggle('none', tab === 'search');
+  document.documentElement.style.setProperty('--k', { home: 0.08, practice: 0.36, grammar: 0.64, words: 0.92 }[tab] || 0.5);
 }
-const depthOf = h => h.startsWith('#/s/') || h === '#/settings' ? 1 : 0;
+const isRank = h => h === '#/rank' || h === '#/fav';
+const tabOf = h => isRank(h) ? tabOf(rankFrom) : { '#/practice': 'practice', '#/grammar': 'grammar', '#/words': 'words', '#/art': 'words', '#/search': 'search' }[h] || 'home';
+const depthOf = h => isRank(h) ? depthOf(rankFrom) + 1 : h.startsWith('#/s/') || h === '#/settings' ? 1 : 0;
 let here = location.hash || '#/';
-const scrolls = {}, queries = {};
+const scrolls = {}, queries = {}, last = {};
 let swiped = false;
 history.scrollRestoration = 'manual';
 // 出ていく画面の写し。前後の画面を同時に動かすために使う
 function makeGhost() {
-  const g = document.createElement('div'), c = main.cloneNode(true), top = $('#hd').offsetHeight;
-  $$('[id]', c).forEach(e => e.removeAttribute('id'));
+  const g = document.createElement('div'), c = main.cloneNode(true), e = $('#edge').cloneNode(true);
+  $$('[id]', c).forEach(el => el.removeAttribute('id'));
+  e.removeAttribute('id');
+  // 長い一覧では、見えていない文の中身を組まない。300文を組み直すと0.1秒ほど固まる
+  const real = $$('.long .card', main);
+  $$('.long .card', c).forEach((el, i) => {
+    const r = real[i].getBoundingClientRect();
+    if (r.bottom < 0 || r.top > innerHeight) el.style.cssText = `height:${r.height}px;content-visibility:hidden`;
+  });
   g.className = 'ghost';
-  g.style.cssText = `top:${top}px;height:${innerHeight - top}px`;
-  c.style.marginTop = main.getBoundingClientRect().top - top + 'px';
-  g.append(c);
+  g.innerHTML = '<div></div>';
+  g.firstChild.append(c, e);
   document.body.append(g);
+  // 見出しの余白の重なり方が元の場所と変わるので、置いてから測って元の位置に合わせる
+  c.style.top = main.getBoundingClientRect().top - c.getBoundingClientRect().top + 'px';
+  const nav = $('.gnav', c);
+  if (nav) nav.scrollLeft = $('.gnav', main).scrollLeft;
   return g;
+}
+// 上の帯。画面を横に送るあいだ、ガラスの台は消さずに幅だけ変え、中の絵を溶かし替える。
+// 台ごと薄くしてから出すと、出入りのたびに帯が光って見える
+const spot = el => el && { el, x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight };
+const parts = el => el.matches('.gbs') ? [...el.children] : [];
+function barBefore() {
+  const r = spot($('#hdR').firstElementChild), t = $('#hdT');
+  if (r) {
+    r.color = getComputedStyle(r.el).backgroundColor;
+    r.icons = new Map(parts(r.el).map(p => [p.outerHTML.replace(' dn', ''), p.offsetLeft]));
+  }
+  let title = null;
+  if ($('#hd').classList.contains('titled') && t.textContent) { title = spot(t); title.el = t.cloneNode(true); title.el.removeAttribute('id'); }
+  return { l: spot($('#hdL').firstElementChild), r, title };
+}
+function barLeave(host, { el, x, y, w, h }, frames, ms) {
+  el.classList.add('was');
+  el.setAttribute('aria-hidden', 'true');
+  el.style.cssText = `${x === null ? 'right:0' : `left:${x}px`};top:${y}px;width:${w}px;height:${h}px`;
+  host.append(el);
+  el.animate(frames, { duration: ms, easing: 'ease-out', fill: 'forwards' }).onfinish = () => el.remove();
+}
+function barAfter({ l, r, title }) {
+  const row = $('.hd-r'), back = $('#hdL').firstElementChild, now = $('#hdR').firstElementChild, t = $('#hdT');
+  const out = [{ opacity: 1 }, { opacity: 0 }], into = [{ opacity: 0 }, { opacity: 1 }];
+  if (l && !back) barLeave(row, l, [{ opacity: 1, transform: 'scale(1.12)' }, { opacity: 0, transform: 'scale(.7)' }], 180);
+  // 出ていく画面の大きな見出しが下を通るので、抜けるころに出す
+  if (!l && back) anim(back, [{ opacity: 0, transform: 'scale(.6)' }, { opacity: 1, transform: 'none' }], { duration: 340, delay: 120 });
+  if (title) barLeave(row, title, out, 150);
+  if ($('#hd').classList.contains('titled')) anim(t, into, { duration: 260, delay: 90, easing: 'ease-out' });
+  if (r && !now) barLeave(row, r, out, 160);
+  if (now && !r) anim(now, into, { duration: 260 });
+  if (!r || !now || r.el === now) return;
+  const w = now.offsetWidth, color = getComputedStyle(now).backgroundColor;
+  // 幅を動かし始めると中の位置も変わるので、先に測る
+  const inner = (parts(now).length ? parts(now) : [now.firstElementChild]).map(p => [p, p.offsetLeft]);
+  if (w !== r.w || color !== r.color) {
+    // 残る絵は枠の左端に付けたまま、枠と一緒に動かす。別々に動かすと、端末が忙しい瞬間に枠とずれる
+    now.style.overflow = 'hidden';
+    now.style.justifyContent = parts(now).length && !inner.some(([p]) => r.icons.has(p.outerHTML)) ? 'flex-end' : '';
+    now.animate([{ width: r.w + 'px', backgroundColor: r.color }, { width: w + 'px', backgroundColor: color }], { duration: 380, easing: EASE.out })
+      .onfinish = () => { now.style.overflow = now.style.justifyContent = ''; };
+  }
+  const same = new Set();
+  for (const [p, to] of inner) {
+    const from = r.icons.get(p.outerHTML);
+    if (from === undefined) { anim(p, into, { duration: 260, delay: 90, easing: 'ease-out' }); continue; }
+    same.add(p.outerHTML);
+    if (from !== to) anim(p, [{ transform: `translateX(${from - to}px)` }, { transform: 'none' }], { duration: 380 });
+  }
+  parts(r.el).forEach(p => { if (same.has(p.outerHTML.replace(' dn', ''))) p.style.visibility = 'hidden'; });
+  const pri = r.el.matches('.pri');
+  if (!pri && now.matches('.pri')) anim(now, into, { duration: 300, pseudoElement: '::after', easing: 'ease-out' });
+  r.el.classList.remove('glass');
+  barLeave(now, { ...r, x: null, y: 0 }, out, pri ? 240 : 130);
 }
 function route() {
   const to = location.hash || '#/', from = here;
+  const tab0 = tabOf(from);
+  scrolls[from] = window.scrollY;
+  last[tab0] = [from, rankFrom];
+  const back = history.state;
+  if (isRank(to) && !isRank(from)) {
+    if (!rankNext && !back) rankTab = null;
+    rankFrom = rankNext || (back ? back.rank : from);
+  }
+  rankNext = '';
+  if (!back) history.replaceState({ from, rank: rankFrom }, '');
   const step = depthOf(to) - depthOf(from), ua = swiped;
   swiped = false;
-  scrolls[from] = window.scrollY;
-  $$('.ghost').forEach(g => g.remove());
-  // 横に動かすのはシーンの出入りだけ。タブの切り替えは待たせず、すぐに出す
-  const move = step !== 0 && (to === '#/' || from === '#/') && !ua && !calm.matches;
-  const ghost = move ? makeGhost() : null;
+  $$('.ghost,.hd-r .was,main>.edge').forEach(g => g.remove());
+  edge.style.visibility = '';
+  // 横に動かすのは同じタブの中の出入りだけ。タブの切り替えは待たせず、すぐに出す
+  const move = step !== 0 && tabOf(to) === tab0 && !ua && !calm.matches;
+  const ghost = move ? makeGhost() : null, bar0 = move && barBefore();
   here = to;
+  swapped();
   queries[from] = qInput.value;
   qInput.value = queries[to] || '';
   qx();
   render();
-  window.scrollTo(0, step > 0 ? 0 : scrolls[to] || 0);
+  backTo(step > 0 && tabOf(to) === tab0 ? 0 : scrolls[to] || 0);
   onScroll();
-  const row = step < 0 && $(`.srow[href="${CSS.escape ? from.replace(/"/g, '') : from}"]`, view);
+  const row = step < 0 && tabOf(to) === tab0 && $(`.srow[href="${CSS.escape ? from.replace(/"/g, '') : from}"]`, view);
   if (row) row.classList.add('sel');
   main.getAnimations().forEach(a => a.cancel());
   $('#hd').classList.add('snap');
   requestAnimationFrame(() => requestAnimationFrame(() => $('#hd').classList.remove('snap')));
   if (!ghost) return;
-  const fwd = step > 0, opt = { duration: 480 };
-  main.style.zIndex = fwd ? 4 : '';
-  ghost.style.zIndex = fwd ? 3 : 4;
-  const front = [{ transform: 'translateX(100%)' }, { transform: 'none' }], behind = [{ transform: 'translateX(-26%)', opacity: 0.35 }, { transform: 'none', opacity: 1 }];
-  const a = main.animate(fwd ? front : behind, { ...opt, easing: EASE.out });
-  const b = ghost.firstChild.animate((fwd ? behind : front).slice().reverse(), { ...opt, easing: EASE.out, fill: 'forwards' });
+  // 窓は動かさず、ガラスの板だけを横へ送る。前後の画面は透けるので、重ねずに並べて動かす
+  const x = step > 0 ? 100 : -100, opt = { duration: 520, easing: EASE.out, fill: 'both' };
+  const slide = (from, to) => [{ transform: `translateX(${from}vw)` }, { transform: `translateX(${to}vw)` }];
+  // 動いているあいだ本体は1枚の重なりになり、上に貼り付く検索欄や帯が、窓の絵の下に隠れてしまう。
+  // そのあいだだけ、窓の写しを本体の中に置く。写しの絵は逆へ同じだけ動かし、止まって見えるようにする
+  const cover = edge.cloneNode(true);
+  cover.removeAttribute('id');
+  cover.style.top = -main.getBoundingClientRect().top + 'px';
+  main.append(cover);
+  edge.style.visibility = 'hidden';
+  $('.sky', cover).animate(slide(-x, 0), opt);
+  $('.sky', ghost).animate(slide(0, x), opt);
+  const a = main.animate(slide(x, 0), opt), b = ghost.firstChild.animate(slide(0, -x), opt);
   b.onfinish = () => ghost.remove();
-  a.onfinish = () => { main.style.zIndex = ''; };
-  ['#hdL', '#hdR'].forEach(s => fadeIn($(s), 260));
+  a.onfinish = () => { a.cancel(); edge.style.visibility = ''; cover.remove(); };
+  barAfter(bar0);
 }
+// どの画面から来たかを履歴に残しておき、戻るときは履歴も1つ戻す。
+// 進めてしまうと、画面の端からなぞって戻ったときに、いま閉じた画面がまた出る
+function goBack(to) {
+  if (history.state && history.state.from === to) history.back(); else location.hash = to;
+}
+$('#hdL').addEventListener('click', e => {
+  const a = e.target.closest('a');
+  if (a) { e.preventDefault(); goBack(a.getAttribute('href')); }
+});
 // iPhone の画面端スワイプで戻ったときは Safari が動きを付けるので、二重に動かさない
 window.addEventListener('popstate', e => { swiped = !!e.hasUAVisualTransition; });
 window.addEventListener('hashchange', () => { if ((location.hash || '#/') !== here) route(); });
+const edge = $('#edge');
 function onScroll() {
   const hd = $('#hd');
-  hd.classList.toggle('scrolled', window.scrollY > 6);
-  hd.classList.toggle('titled', $('#title').getBoundingClientRect().bottom < hd.offsetHeight + 4);
+  // 見出しが上の端に溶けきったら、小さい見出しに替える
+  hd.classList.toggle('titled', $('#title').getBoundingClientRect().bottom < hd.offsetHeight - (main.classList.contains('root') ? 36 : 8));
+  edge.style.setProperty('--o', Math.max(0, Math.min(1, window.scrollY / 40)));
+  const nav = $('.gnav');
+  edge.classList.toggle('tall', !!nav && nav.getBoundingClientRect().top < hd.offsetHeight);
   markSection();
 }
 window.addEventListener('scroll', onScroll, { passive: true });
 
 function qx() { $('#qx').classList.toggle('on', !!qInput.value); }
-qInput.addEventListener('input', () => {
+// 変換の途中（「よやく」→「予約」）で「見つかりませんでした」を出さない。前の結果を残し、変換が決まるか手が止まったら出す
+let noneTimer = 0;
+const findNow = () => { clearTimeout(noneTimer); noneTimer = 0; if (here === '#/search') searchView(); };
+qInput.addEventListener('input', e => {
+  const q = qInput.value.trim().toLowerCase();
   qx();
-  if (location.hash === '#/grammar') grammarView();
-  else if (location.hash === '#/words' || location.hash === '#/art') wordsView();
-  else home();
+  find.all = '';
+  clearTimeout(noneTimer);
+  if (e.isComposing && q && !findAll(q, find.scope).length) noneTimer = setTimeout(findNow, 900);
+  else findNow();
 });
+qInput.addEventListener('compositionend', () => { if (noneTimer) findNow(); });
+// 結果をなぞり始めたら、キーボードをどかして見える所を広くする
+view.addEventListener('touchmove', () => { if (document.activeElement === qInput) qInput.blur(); }, { passive: true });
 qInput.addEventListener('keydown', e => { if (e.key === 'Enter') qInput.blur(); });
 $('#qx').addEventListener('click', () => { qInput.value = ''; qInput.dispatchEvent(new Event('input')); qInput.focus(); });
 $('nav').addEventListener('click', e => {
   const a = e.target.closest('a');
-  if (a && a.getAttribute('href') === here) { e.preventDefault(); window.scrollTo({ top: 0, behavior: calm.matches ? 'auto' : 'smooth' }); }
+  if (!a || !e.isTrusted) return;
+  const root = a.getAttribute('href'), tab = a.dataset.tab;
+  if (root === here) { e.preventDefault(); window.scrollTo({ top: 0, behavior: calm.matches ? 'auto' : 'smooth' }); }
+  // ほかのタブから来たときは、そのタブで最後に見ていた画面に戻す。同じタブをもう一度押すと、いちばん上の一覧に戻る
+  else if (tab !== tabOf(here) && last[tab]) {
+    const [seen, from] = last[tab];
+    e.preventDefault();
+    rankNext = from;
+    location.hash = seen === here ? from : seen;
+  }
 });
 
-// 一覧の中身だけを、選んだ方向から入れ替える
-function swapList(dir) {
-  if (!calm.matches) anim($('#list'), [{ transform: `translateX(${dir * 20}px)` }, { transform: 'none' }], { duration: 400 });
+// 並べ替え。ガラスは透けるので、行をすべらせると、すれ違う字が重なったり、板のふちをまたいだりして読めなくなる。
+// 先に字を消して、板のすき間をつめ、消えているあいだに並べ直してから字を出す
+let sorting = 0;
+const inSight = () => $$('.card,.acard,.gcard,.from,.rest,h3:not(.kh)', view).filter(el => { const r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; });
+function resort(fn) {
+  const at = here;
+  clearTimeout(sorting);
+  if (calm.matches) return fn();
+  inSight().forEach(el => el.animate({ opacity: 0 }, { duration: 120, easing: 'ease-in', fill: 'forwards' }));
+  gather();
+  sorting = setTimeout(() => {
+    if (here !== at) return;
+    fn();
+    gather(true);
+    inSight().forEach((el, i) => anim(el, [{ opacity: 0 }, { opacity: 1 }], { duration: 320, delay: i * 24, easing: 'ease-out' }));
+  }, 130);
 }
-const dirOf = (opts, from, to) => { const k = opts.map(o => String(o[0] ?? o)); return Math.sign(k.indexOf(String(to)) - k.indexOf(String(from))); };
-// 並べ替え：前の位置から新しい位置へ動かす。画面の外のものは動かさない
-function reorder(sel, keyOf, fn) {
-  const old = new Map($$(sel, view).map(el => [keyOf(el), el.getBoundingClientRect().top]));
-  fn();
-  if (calm.matches) return;
-  $$(sel, view).forEach(el => {
-    const r = el.getBoundingClientRect(), y = old.get(keyOf(el));
-    const seen = t => t > -r.height && t < innerHeight;
-    if (y === undefined || (!seen(r.top) && !seen(y)) || Math.abs(y - r.top) < 1) return;
-    const d = Math.max(-innerHeight, Math.min(innerHeight, y - r.top));
-    // 背景を塗って、すれ違う文どうしが透けて重ならないようにする。上へ行く文を手前に出す
-    el.style.cssText = `background:var(--bg);transition:none;z-index:${d > 0 ? 2 : 1}`;
-    el.animate([{ transform: `translateY(${d}px)` }, { transform: 'none' }], { duration: 520, easing: EASE.out }).onfinish = () => { el.style.cssText = ''; };
+// シーンの板は、重要度順では1枚、元の順では何枚かに分かれる。しずくがくっつくようにつなげ、戻すとき（open）は1枚から離す
+function gather(open) {
+  const panes = here.startsWith('#/s/') ? $$('.box', view) : [], n = panes.length;
+  if (n < 2) return;
+  const r = panes.map(el => el.getBoundingClientRect()), gap = parseFloat(getComputedStyle(panes[0]).marginBottom), top = r.findIndex(b => b.bottom > 0);
+  panes.forEach((el, i) => {
+    const y = (top - i) * gap, a = i ? 0 : 26, b = i < n - 1 ? 0 : 26;
+    if (r[i].bottom + y < 0 || r[i].top + y > innerHeight) return;
+    const tight = { transform: `translateY(${y}px)`, borderRadius: `${a}px ${a}px ${b}px ${b}px` }, loose = { transform: 'none', borderRadius: '26px' };
+    el.animate(open ? [tight, loose] : [tight], open ? { duration: 440, easing: EASE.out, fill: 'backwards' } : { duration: 130, easing: 'ease-in', fill: 'forwards' });
   });
 }
 
@@ -1408,29 +1915,48 @@ const ACTS = {
   jump(b) {
     const target = document.getElementById('g-' + b.dataset.id), nav = $('.gnav');
     pickChip(nav, b.dataset.id);
-    jumping = performance.now() + 700;
-    window.scrollTo({ top: target.getBoundingClientRect().top + window.scrollY - $('#hd').offsetHeight - nav.offsetHeight - 4, behavior: calm.matches ? 'auto' : 'smooth' });
+    holdJump(300);
+    window.scrollTo({ top: target.getBoundingClientRect().top + window.scrollY - $('#hd').offsetHeight - nav.offsetHeight - 20, behavior: calm.matches ? 'auto' : 'smooth' });
   },
+  // iPhone は押した流れの中で直接 focus しないとキーボードを出さないので、画面の切り替えを待たずにここで行う
   find() {
-    if (here !== '#/') { queries['#/'] = ''; history.pushState(null, '', '#/'); route(); }
+    if (here !== '#/search') {
+      // 検索から開いた重要度の一覧で押したときは、さっきの検索に戻る
+      if (tabOf(here) !== 'search') {
+        find.from = here;
+        find.scope = 'all';
+        queries['#/search'] = '';
+      }
+      history.pushState(null, '', '#/search');
+      route();
+    }
     window.scrollTo(0, 0);
     qInput.focus({ preventScroll: true });
   },
-  sort() {
-    reorder('.card,.acard', el => el.dataset.k || el.dataset.id, () => {
-      sortByRank = !sortByRank;
-      localStorage.setItem(SORT_KEY, sortByRank ? '1' : '0');
-      render();
-    });
+  unfind() { goBack(find.from || '#/'); },
+  hint(b) { qInput.value = b.dataset.v; qInput.dispatchEvent(new Event('input')); },
+  scope(b) { if (b.dataset.v !== find.scope) { find.scope = b.dataset.v; searchView(); } },
+  all(b) { find.all = b.dataset.v + qInput.value.trim().toLowerCase(); searchView(); },
+  sort(b) {
+    const on = sortByRank = !sortByRank;
+    localStorage.setItem(SORT_KEY, on ? '1' : '0');
+    // ボタンの色は、一覧が並び直るのを待たずに替える
+    if (b.closest('#hdR')) bar('#hdR', rankBar(sortBtn())); else b.outerHTML = sortBtn();
+    const hop = t => {
+      const el = on && $('[data-act=sort] svg'), a = el && anim(el, [{ transform: 'scale(.6)' }, { transform: 'none' }], { duration: 460, easing: EASE.bounce });
+      if (a) a.currentTime = t;
+    };
+    b = $('[data-act=sort]');
+    hop(0);
+    tip(b, on ? '重要度が高い順' : '元の順');
+    resort(() => { render(); if (!b.isConnected) hop(130); });
   },
   mode(b) {
-    const dir = dirOf(MODE_OPTS, mode, b.dataset.v);
-    if (!dir) return;
+    if (b.dataset.v === mode) return;
     mode = b.dataset.v;
     localStorage.setItem(MODE_KEY, mode);
     lastScope = null;
     home();
-    swapList(dir);
   },
   area(b) {
     if (b.dataset.v === area) return;
@@ -1439,34 +1965,34 @@ const ACTS = {
     render();
   },
   rtab(b) {
-    const dir = Math.sign(Number(b.dataset.v) - rankTab);
-    if (!dir) return;
+    if (Number(b.dataset.v) === rankTab) return;
     rankTab = Number(b.dataset.v);
     rankView();
-    swapList(dir);
   },
   vocab(b) {
-    const dir = dirOf(Object.entries(VOCAB_TABS), vocabTab, b.dataset.v);
-    if (!dir) return;
+    if (b.dataset.v === vocabTab) return;
     vocabTab = b.dataset.v;
     localStorage.setItem(VOCAB_KEY, vocabTab);
     wordsView();
-    swapList(dir);
   },
   copy(b) {
-    const n = Number(b.dataset.n);
+    const n = rankTab;
     const lines = inArea().filter(it => rankOf(it) === n).map(it => `${plain(it.en)}（${it.ja}）`);
-    const say = (ic, text, on) => {
+    const say = (ic, text) => {
+      const w = b.offsetWidth;
       b.innerHTML = `${ic}<span>${text}</span>`;
-      b.classList.toggle('on', on);
-      anim(b.firstChild, [{ transform: 'scale(.4)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 420, easing: EASE.bounce });
+      anim(b.firstElementChild, [{ transform: 'scale(.4)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 420, easing: EASE.bounce });
+      anim(b, [{ width: w + 'px' }, { width: b.offsetWidth + 'px' }], { duration: 320 });
     };
     copyText(`★${n}\n` + lines.join('\n'))
-      .then(() => say(IC.check, 'コピーしました', true))
-      .catch(() => say(IC.x, 'コピーできませんでした', false))
-      .then(() => setTimeout(() => { if (b.isConnected) say(IC.copy, 'コピー', false); }, 2200));
+      .then(() => say(IC.check, 'コピー済み'))
+      .catch(() => say(IC.x, '失敗'))
+      .then(() => {
+        clearTimeout(copied);
+        copied = setTimeout(() => { if (b.isConnected) say('', `${lines.length}文をコピー`); }, 2200);
+      });
   },
-  vtest() { speak('Nice to **meet** you.'); },
+  vtest() { speak('Nice to **talk** to you.'); },
 
   say() { startPractice('say'); },
   listen() { startPractice('listen'); },
@@ -1556,6 +2082,57 @@ document.addEventListener('click', e => {
   const c = e.target.closest('.card');
   if (c && byKey.has(c.dataset.k)) speak(c.dataset.k);
 });
+
+// ---------- 窓をつたう粒 ----------
+// ときどき1粒だけ流れ落ち、通ったあとに小さな粒を残す。すべって、ためらって、またすべる。
+// 見ていないとき、1分さわっていないとき、「視差効果を減らす」のときは出さない
+// 道は [左からの位置, 出る高さ, 止まる高さ]。窓の絵（幅440）の道の上には、はじめから粒を置いていない。はじめの2本は、どの画面でも見える左右のふち
+const LANES = [[8, 92, 404], [434, 76, 289], [344, 536, 868], [143, 592, 862], [224, 616, 858], [96, 232, 512]];
+const some = (a, b) => a + Math.random() * (b - a);
+let rainT = 0, touched = performance.now(), laneWas = -1;
+document.addEventListener('pointerdown', () => { touched = performance.now(); }, { passive: true, capture: true });
+function runDrop(n) {
+  const pane = $('.sky'), k = $('.near', pane).offsetWidth / 440, x0 = (pane.offsetWidth - 440 * k) / 2;
+  const [x, from, to] = LANES[n], box = document.createElement('div'), steps = [], shape = [];
+  let t = 0, y = from;
+  const go = (ms, dy, easing) => { t += ms; y = Math.min(to, y + dy); steps.push({ t, y, x: x + some(-0.7, 0.7), easing }); };
+  go(0, 0);
+  go(2400, 2, 'ease-in');
+  while (y < to) {
+    const t0 = t;
+    go(some(620, 1150), some(38, 96), 'cubic-bezier(.45,.05,.35,1)');
+    shape.push([t0, 1, 1, 1], [t0 + (t - t0) * 0.34, 0.92, 1.65, 1.04], [t0 + (t - t0) * 0.62, 0.95, 1.4, 1.02], [t - 40, 1.03, 0.97, 0.95], [t + 240, 1, 1, 1]);
+    if (y < to) go(some(500, 1300), some(2, 6), 'linear');
+  }
+  const when = v => { const i = steps.findIndex(s => s.y >= v), a = steps[i - 1], b = steps[i]; return a.t + (b.t - a.t) * (v - a.y) / (b.y - a.y || 1); };
+  const put = (p, s = 1) => `translate(${x0 + p.x * k}px,${p.y * k}px) scale(${k * s})`;
+  box.className = 'run';
+  // 窓の上のほうの粒は、下側に明るい空が大きく映る
+  box.style.setProperty('--r', from < 300 ? 0 : 1);
+  const drop = box.appendChild(document.createElement('i'));
+  drop.animate(steps.map((s, i) => ({ transform: put(s, i ? 1 : 0.35), opacity: i ? 1 : 0, offset: s.t / t, easing: (steps[i + 1] || s).easing || 'linear' })), { duration: t, fill: 'both' });
+  // 粒は上下に分けて置く。すべるときは上だけがのび、先に進む下は丸いまま
+  drop.innerHTML = '<u></u><u></u>';
+  [...drop.children].forEach((half, n) => half.animate(shape.map(([at, x, up, low]) => ({ transform: `scale(${x},${n ? low : up})`, offset: Math.min(1, at / (t + 260)), easing: 'ease-in-out' })), { duration: t + 260 }));
+  for (let v = from + some(4, 12); v < to - 10; v += some(7, 19)) {
+    const b = box.appendChild(document.createElement('b')), i = Math.floor(some(0, 4));
+    b.style.cssText = `--i:${i};transform:${put({ x: x + some(-0.9, 0.9), y: v })}`;
+    b.animate([{ opacity: 0 }, { opacity: 0.9 }], { duration: 160, delay: when(Math.min(to, v + 9)), fill: 'both' });
+  }
+  pane.append(box);
+  box.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 3600, delay: t + 5200, easing: 'ease-in', fill: 'forwards' }).onfinish = () => box.remove();
+}
+function rain(ms) {
+  rainT = setTimeout(() => {
+    if (!document.hidden && !calm.matches && performance.now() - touched < 60000) {
+      let n;
+      do n = Math.random() < 0.5 ? Math.floor(some(0, 2)) : Math.floor(some(2, LANES.length)); while (n === laneWas);
+      runDrop(laneWas = n);
+    }
+    rain(some(22000, 40000));
+  }, ms);
+}
+rain(7000);
 
 // 画面の常時点灯は、アプリを裏に回すと解除されるので戻ったときに取り直す
 document.addEventListener('visibilitychange', () => {
