@@ -383,6 +383,19 @@ section+section>h3:first-child{margin-top:34px}
 .pill svg{width:16px;height:16px;stroke-width:2}
 .pill .tri{width:11px;height:11px;fill:currentColor;stroke-width:1.2}
 .pill.dn{background-color:var(--fill-dn)}
+.pill:disabled{opacity:.42}
+.copy{row-gap:0}
+/* 済んだ印は、幅を変えずに字と入れ替える。横の説明の折り返しが動かない */
+.tk{min-width:calc(var(--subh)*5);height:auto;min-height:34px;margin:5px 0;padding:3px 15px;justify-content:center}
+.tk svg{position:absolute;left:calc(50% - 9px);top:calc(50% - 9px);width:18px;height:18px;stroke-width:2.6;opacity:0}
+.tk.ok span{opacity:0}.tk.ok svg{opacity:1}
+.put{flex:0 0 100%;overflow:hidden}
+.put>*{margin:10px 0 6px}
+.put .pill{height:auto;min-height:34px;padding:6px 15px;line-height:1.35;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;text-align:left}
+#starN{display:inline-block}
+.lv0 small[role]{overflow:hidden}
+.put textarea{display:block;width:100%;padding:12px 15px;border:0;border-radius:16px;background:var(--well);box-shadow:var(--well-in);color:inherit;font:inherit;font-size:max(16px,var(--subh));line-height:1.5;resize:none;outline:none;-webkit-appearance:none;appearance:none}
+.put textarea::placeholder{color:var(--sub);opacity:1}
 .lsample{font-family:var(--serif);font-size:var(--t1);line-height:1.5;padding:16px 16px 2px}
 
 /* ---------- 下のタブ。検索だけは丸いボタンで離して置く ---------- */

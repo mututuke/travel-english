@@ -192,15 +192,16 @@ const MERGED = {
 };
 // 視察の単語はシーンから単語タブへ移し、太字の印が無くなった
 VOCAB.find(g => g.id === 'v-booth').items.forEach(([en]) => { MERGED[`**${en}**`] = en; });
-if (Object.keys(MERGED).some(k => k in ranks)) {
+function mergeRanks(r) {
   for (const [from, to] of Object.entries(MERGED)) {
-    if (!(from in ranks)) continue;
-    const n = Math.max(ranks[to] ?? 1, ranks[from]);
-    if (n === 1) delete ranks[to]; else ranks[to] = n;
-    delete ranks[from];
+    if (!(from in r)) continue;
+    const n = Math.max(r[to] ?? 1, r[from]);
+    if (n === 1) delete r[to]; else r[to] = n;
+    delete r[from];
   }
-  localStorage.setItem(RANK_KEY, JSON.stringify(ranks));
+  return r;
 }
+if (Object.keys(MERGED).some(k => k in ranks)) localStorage.setItem(RANK_KEY, JSON.stringify(mergeRanks(ranks)));
 const rankOf = it => ranks[it.en] ?? 1;
 function setRank(key, n) {
   if (n === 1) delete ranks[key]; else ranks[key] = n;
@@ -937,6 +938,10 @@ function settings() {
     ${row('★1', '最初の状態', 'どの文も★1から始まります')}
     ${row('★0', '消す候補', '★1をもう一度押すと★0。練習と聞き流しに出ません')}
     ${row('★2〜5', '大事な文', '練習で「★3以上」などの範囲に選べます')}</div>
+    <h3>★を新しいアイコンへ写す</h3><p class="note">${cut('★の記録は、アイコンごとに別です。写し終わるまで、前のアイコンは消さないでください。')}</p><div class="group">
+    ${row('今の★', `<span id="starN">${rated().length}件</span>`, '★1から変えた文と単語の数')}
+    ${starRow('give', '前のアイコンで', '今の★をコピーする', 'コピー', !rated().length)}
+    ${starRow('take', '新しいアイコンで', 'コピーした★を入れる', '入れる')}</div>
     <h3>このアプリ</h3><div class="group">
     ${row('文の数', `${UNIQ.length}文`)}
     ${row('オフライン', '一度開けばネットなしで使えます')}
@@ -945,6 +950,106 @@ function settings() {
     const v = keys.filter(k => k.startsWith('tabi-eigo-')).map(k => k.slice(10)).join(' / ');
     if (v && $('#ver')) $('#ver').textContent = v;
   });
+}
+
+// ---------- ★をほかのアイコンへ写す ----------
+// ホーム画面のアイコンは1つずつ別の記録を持ち、じかには渡せないので、コピーと貼り付けで写す
+const OWN_KEY = 'own-v1', TOOK_KEY = 'took-v1';
+const rated = () => Object.entries(ranks).filter(([k]) => byKey.has(k));
+const starRow = (act, where, what, label, off) => `<div class="lr copy"><div class="lv0">${cut(where)}<small role="status">${cut(what)}</small></div><button class="pill tk tap" data-act="${act}"${off ? ' disabled' : ''}><span>${label}</span>${IC.check}</button></div>`;
+// 貼られる字は何でもありうるので、このアプリの文と単語、0〜5の数だけを受け取る
+function starsIn(text) {
+  try {
+    const { from, stars } = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1));
+    const all = Object.entries(mergeRanks(stars)), list = all.filter(([k, n]) => byKey.has(k) && [0, 2, 3, 4, 5].includes(n));
+    return list.length && typeof from === 'string' ? { from, stars: Object.fromEntries(list), lost: all.length - list.length } : null;
+  } catch (e) { return null; }
+}
+// 結果は、押した行の小さい字で伝える。続きの操作がいるときだけ、行の下に html を開く
+function starShow(b, text, ok, html = '') {
+  // 高さは小数まで測る。整数に丸めると、動き始めと終わりで少しはねる
+  const tall = el => el.getBoundingClientRect().height, row = b.closest('.lr'), s = $('small', row), was = tall(s), old = $('.put:not(.bye)', row);
+  const same = old && old.html === html, out = same ? null : old, nav = $('nav').getBoundingClientRect().top;
+  s.innerHTML = cut(text);
+  if (out) out.classList.add('bye');
+  if (html && !same) row.insertAdjacentHTML('beforeend', `<div class="put">${html}</div>`);
+  const box = html && !same ? row.lastElementChild : null, r = row.getBoundingClientRect();
+  if (box) box.html = html;
+  // 下のタブに隠れるときは、隠れる分だけ送る
+  const over = Math.min(r.bottom - (out ? tall(out) : 0) + 12 - nav, r.top - $('#hd').offsetHeight - 8);
+  if (over > 0) window.scrollBy({ top: over, behavior: calm.matches ? 'auto' : 'smooth' });
+  // 送ったあと、指の下に「合わせる」が来ることがある。2度押しの2回目を、そこへ届かせない
+  swapped();
+  anim(s, [{ height: was + 'px', opacity: 0.35 }, { height: tall(s) + 'px', opacity: 1 }], { duration: 360 });
+  const fold = (el, open) => {
+    const f = [{ height: 0, opacity: 0 }, { height: tall(el) + 'px', opacity: 1 }];
+    return el.animate(open ? f : f.reverse(), { duration: calm.matches ? 0 : open ? 420 : 320, easing: EASE.out });
+  };
+  if (box) fold(box, true);
+  if (out) fold(out).onfinish = () => out.remove();
+  clearTimeout(b.wait);
+  b.classList.toggle('ok', !!ok);
+  if (!ok) return;
+  anim($('svg', b), [{ transform: 'scale(.4)' }, { transform: 'none' }], { duration: 460, easing: EASE.bounce });
+  b.wait = setTimeout(() => b.classList.remove('ok'), 2200);
+}
+function starPut(list) {
+  list.forEach(([k, n]) => { if (n === 1) delete ranks[k]; else ranks[k] = n; });
+  localStorage.setItem(RANK_KEY, JSON.stringify(ranks));
+  const c = $('#starN'), n = rated().length;
+  $('[data-act=give]').disabled = !n;
+  if (c.textContent === n + '件') return;
+  c.textContent = n + '件';
+  anim(c, [{ transform: 'translateY(7px)', opacity: 0.35 }, { transform: 'none', opacity: 1 }], { duration: 460 });
+}
+// 写した★は、相手のアイコンごとに覚えておく。次に写すとき、どちらで変えた★なのかが、これで分かる
+const took = () => JSON.parse(localStorage.getItem(TOOK_KEY) || '{}');
+const tookPut = (from, stars) => localStorage.setItem(TOOK_KEY, JSON.stringify({ ...took(), [from]: stars }));
+// 読めない文があるうちは「写し終わり」と言わない。前のアイコンを消してよいと思わせてしまう
+const starEnd = lost => lost ? `${lost}件は読み取れませんでした。前のアイコンで、もう一度コピーしてください` : '写し終わりです';
+let apart = null;
+function starTake(b, text) {
+  if (!b.isConnected) return;
+  const got = starsIn(text), box = $('.put:not(.bye) textarea', b.closest('.lr'));
+  // 貼った物がちがったときは、貼り直せるように枠を残す
+  const no = why => starShow(b, why, false, box ? box.parentNode.html : '');
+  if (!got) { no('コピーした★がありません。前のアイコンのこの画面で、コピーしてください'); return; }
+  // 自分でコピーした物に「もう入っています」と返すと、写し終わったと思って前のアイコンを消してしまう
+  if (got.from === localStorage.getItem(OWN_KEY)) { no('これは、このアイコンの★です。前のアイコンでコピーしてから、新しいアイコンで入れてください'); return; }
+  // 前に写したときの★とくらべて、前のアイコンで変わった文だけを入れる。★1に戻した文も、これで分かる。
+  // こちらでも変えていた文は、だまって書きかえずに、合わせるかどうかを選んでもらう
+  const base = took()[got.from] || {}, star = (r, k) => r[k] ?? 1, fresh = [], rest = [];
+  // 読めなかった文は、前から変わっていないとみなす。★1に戻したと数えると、ここの★が消えてしまう
+  const done = { ...(got.lost ? base : {}), ...got.stars };
+  new Set([...Object.keys(done), ...Object.keys(base)]).forEach(k => {
+    const n = star(done, k), here = star(ranks, k), was = star(base, k);
+    if (!byKey.has(k) || n === here || n === was) return;
+    if (here === was) { fresh.push([k, n]); return; }
+    rest.push([k, n]);
+    done[k] = was;
+  });
+  if (fresh.length) starPut(fresh);
+  tookPut(got.from, done);
+  apart = { from: got.from, list: rest, lost: got.lost };
+  const say = [];
+  if (fresh.length) say.push(`${fresh.length}件を入れました`);
+  else if (!rest.length && !got.lost) say.push(`前のアイコンの${Object.keys(got.stars).length}件は、写してあります`);
+  say.push(starEnd(got.lost));
+  if (rest.length) say.push(`${rest.length}件は、ここで変えた★のままです`);
+  starShow(b, say.join('。'), !got.lost, rest.length ? `<button class="pill tap" data-act="same"><span>${cut('前のアイコンに合わせる')}</span></button>` : '');
+}
+// 「ペースト」の確認を押さなかったときや、読み取れない iPhone のときは、枠に貼ってもらう
+function starBox(b) {
+  if (!b.isConnected) return;
+  starShow(b, 'もう一度押して、ペーストを許可してください。確認が出ないときは、下の枠を長押しして貼ってください', false,
+    '<textarea rows="1" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="コピーした★を貼る枠" placeholder="ここにペースト"></textarea>');
+  const box = $('.put:not(.bye) textarea', b.closest('.lr'));
+  let wait = 0;
+  // 貼った字は、何回かに分かれて届くことがある
+  box.oninput = () => {
+    clearTimeout(wait);
+    wait = setTimeout(() => { const text = box.value; box.value = ''; starTake(b, text); }, 80);
+  };
 }
 
 // ---------- 練習カードの束 ----------
@@ -1989,6 +2094,25 @@ const ACTS = {
       });
   },
   vtest() { speak('Nice to **talk** to you.'); },
+  give(b) {
+    const list = rated();
+    let own = localStorage.getItem(OWN_KEY);
+    if (!own) localStorage.setItem(OWN_KEY, own = Math.random().toString(36).slice(2, 10));
+    copyText(`英語カンペの★ ${list.length}件\n${JSON.stringify({ from: own, stars: Object.fromEntries(list) })}`).then(
+      () => starShow(b, `${list.length}件をコピーしました。ホーム画面にもどって、新しいアイコンを開いてください`, true),
+      () => starShow(b, 'コピーできませんでした。もう一度押してください'));
+  },
+  take(b) {
+    const clip = navigator.clipboard;
+    (clip && clip.readText ? clip.readText() : Promise.reject()).then(text => starTake(b, text), () => starBox(b));
+  },
+  same() {
+    const { from, list, lost } = apart;
+    // 合わせた★も「写した★」として覚える。覚えないと、このあと★1に直しても、次に入れたとき元に戻る
+    tookPut(from, { ...took()[from], ...Object.fromEntries(list) });
+    starPut(list);
+    starShow($('[data-act=take]'), `${list.length}件を前のアイコンに合わせました。${starEnd(lost)}`, !lost);
+  },
 
   say() { startPractice('say'); },
   listen() { startPractice('listen'); },

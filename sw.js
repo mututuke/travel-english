@@ -1,5 +1,5 @@
 // 文を追加・修正したら VERSION を上げる（上げないと iPhone に古い内容が残る）
-const VERSION = 'v47';
+const VERSION = 'v48';
 const PREFIX = 'tabi-eigo-';
 const CACHE = PREFIX + VERSION;
 // 同じ英文のまま声だけ録り直した音声。前の版から写すと古い声が残るので、これだけはサーバーから取り直す
