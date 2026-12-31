@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#0b0e1e">
 <meta name="color-scheme" content="dark">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon-180.png?v=45">
+<link rel="apple-touch-icon" href="icon-180.png?v=46">
 <title>英語カンペ</title>
 <style>
 /* 雨の日の窓ぎわ。色は雨の紫陽花から取る。青紫が主役で「押す所」と「強く読む語」、水色は「音」、藤色は線の見分け、
@@ -69,21 +69,14 @@ svg{display:block;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:
 :focus-visible{outline:2px solid var(--tint-ink);outline-offset:2px}
 h1,h3,.nm,.hd-t,.btn,.mt{font-feature-settings:"palt"}
 
-/* ---------- 雨の窓。奥に庭、手前に水滴。タブを替えると、窓の外を少し横へ見わたす ---------- */
+/* ---------- 雨の窓。くもったガラスの向こうに庭。タブを替えると、窓の外を少し横へ見わたす ---------- */
 .sky{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;
   /* 絵が読み込まれるまでの下地。窓の色をならしたもの */
   background:linear-gradient(100deg,rgba(64,102,150,.5),transparent 46%,rgba(92,88,158,.5)),linear-gradient(#475784,#505f9a 24%,#4d5c9c 42%,#48528f 56%,#445290 72%,#343f6e)}
 .sky img{position:absolute;display:block;max-width:none}
 .far{transition:transform 1.3s cubic-bezier(.25,.7,.2,1);left:0;top:-1%;width:max(150vw,69vh);aspect-ratio:660/980;transform:translateX(calc((100vw - 100%)*var(--k,.1)))}
-.near{left:50%;top:0;width:max(100vw,46.1vh);aspect-ratio:440/956;translate:-50% 0}
 /* 上の端は、画面のいちばん上の黒い帯につながるように暗くする */
 .sky::after{content:"";position:absolute;inset:0;background:linear-gradient(#0b0e1e,rgba(11,14,30,.6) calc(var(--top) + 16px),rgba(11,14,30,.22) calc(var(--top) + 44px),transparent calc(var(--top) + 84px))}
-
-/* ときどき窓をつたう1粒と、通ったあとに残る小さな粒 */
-.run,.run>*{position:absolute;left:0;top:0;transform-origin:0 0}
-.run u{position:absolute;left:-10px;top:-14px;width:20px;height:14.3px;transform-origin:10px 14px;background:url(rain-drop.webp) 0 calc(var(--r)*-24px)/52px 48px}
-.run u+u{top:0;height:10px;transform-origin:10px 0;background-position:0 calc(var(--r)*-24px - 14px)}
-.run b{width:7px;height:7px;margin:-3.5px 0 0 -3.5px;transform-origin:3.5px 3.5px;background:url(rain-drop.webp) calc(-20.5px - var(--i)*7px) calc(-10.5px - var(--r)*24px)/52px 48px}
 
 /* 中身を押したときは沈み、離すとばねで戻る。.dn は app.js が付ける */
 .tap{transition:transform .42s var(--spring),background-color .3s,opacity .3s,color .2s}
@@ -237,7 +230,7 @@ h3+.from,.from:first-child{margin-top:0}
 .sv-M{--c:rgba(226,233,255,.74)}
 .sv-M::after,.svleg .sv-M::after,.svk .sv-M::after{background:radial-gradient(circle at 1px 50%,var(--c) 1px,transparent 1.3px) 0 0/4.5px 100%}
 .svleg{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 6px;max-width:440px;margin:0 0 14px;padding:9px min(16px,3.8vw) 11px;border-radius:19px;font-size:var(--foot);color:var(--sub);background:var(--grain),var(--pane);-webkit-backdrop-filter:blur(28px) saturate(1.2);backdrop-filter:blur(28px) saturate(1.2);box-shadow:var(--rim)}
-/* 窓に直接のる小さな文字。まわりを少し曇らせ、水滴が濁点や句点に見えないようにする */
+/* 窓に直接のる小さな文字。まわりを少し曇らせ、にじんだ花の明るい所でも読めるようにする */
 h1 small,h3,.note,.from,.empty,.scount{text-shadow:0 0 3px rgba(74,88,146,.95),0 0 5px rgba(74,88,146,.85),0 0 10px rgba(74,88,146,.7)}
 .svk{display:flex;flex-wrap:wrap;gap:7px 14px;margin-top:4px}
 .svleg span,.svk span{position:relative;padding-bottom:5px;line-height:1.4}
@@ -634,7 +627,7 @@ nav a.on .k{stroke:#4a5290}
 </style>
 </head>
 <body>
-<div class="sky" aria-hidden="true"><img class="far" src="rain-far.png" alt=""><img class="near" src="rain-near.webp" alt=""></div>
+<div class="sky" aria-hidden="true"><img class="far" src="rain-far.png" alt=""></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><linearGradient id="flow" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="320" y2="0"><stop stop-color="#a5daf5"/><stop offset=".5" stop-color="#b6bffe"/><stop offset="1" stop-color="#d6bdf8"/></linearGradient></svg>
 <div id="app">
 <header id="hd"><div class="hd-r"><div id="hdL"></div><div class="hd-t" id="hdT"></div><div id="hdR"></div></div></header>

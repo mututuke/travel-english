@@ -1167,7 +1167,6 @@ stage.addEventListener('pointermove', e => {
     pull.y0 = e.clientY;
     pressOff(true);
     [stage, pane].forEach(el => el.getAnimations().forEach(a => a.cancel()));
-    dry();
     // 後ろの一覧は、まだ隠れているうちに直す。離してから直すと、見えている行が下へ飛ぶ
     menuFresh();
     stage.classList.add('moving');
@@ -1193,12 +1192,9 @@ function dropPull(e, cancelled) {
 }
 stage.addEventListener('pointerup', e => dropPull(e, false));
 stage.addEventListener('pointercancel', e => dropPull(e, true));
-// 流れている途中の粒は、幕が窓をおおっているあいだに片づける
-const dry = () => document.querySelectorAll('.run').forEach(e => e.remove());
 function stageMove(open, ms, easing, done) {
   const from = pulled;
   pulled = null;
-  if (!open) dry();
   [stage, pane].forEach(el => el.getAnimations().forEach(a => a.cancel()));
   if (calm.matches) { stage.classList.remove('moving'); if (open) fadeIn(stage); return; }
   const opt = { duration: ms, easing, fill: 'both' };
@@ -1208,7 +1204,7 @@ function stageMove(open, ms, easing, done) {
   stage.classList.add('moving');
   // 下じきの絵は逆へ同じだけ動かし、窓が止まって見えるようにする
   const go = (el, k) => el.animate(y.map(v => ({ transform: `translateY(${v * k}px)` })), opt), s = go(pane, -1), a = go(stage, 1);
-  a.onfinish = () => { dry(); stage.classList.remove('moving'); if (done) done(); a.cancel(); s.cancel(); };
+  a.onfinish = () => { stage.classList.remove('moving'); if (done) done(); a.cancel(); s.cancel(); };
 }
 function stageCount(i, n) {
   $('.sprog i', stage).style.setProperty('--p', n ? Math.min(1, i / n) : 0);
@@ -1894,7 +1890,7 @@ function resort(fn) {
     inSight().forEach((el, i) => anim(el, [{ opacity: 0 }, { opacity: 1 }], { duration: 320, delay: i * 24, easing: 'ease-out' }));
   }, 130);
 }
-// シーンの板は、重要度順では1枚、元の順では何枚かに分かれる。しずくがくっつくようにつなげ、戻すとき（open）は1枚から離す
+// シーンの板は、重要度順では1枚、元の順では何枚かに分かれる。離れた板どうしがくっつくようにつなげ、戻すとき（open）は1枚から離す
 function gather(open) {
   const panes = here.startsWith('#/s/') ? $$('.box', view) : [], n = panes.length;
   if (n < 2) return;
@@ -2082,57 +2078,6 @@ document.addEventListener('click', e => {
   const c = e.target.closest('.card');
   if (c && byKey.has(c.dataset.k)) speak(c.dataset.k);
 });
-
-// ---------- 窓をつたう粒 ----------
-// ときどき1粒だけ流れ落ち、通ったあとに小さな粒を残す。すべって、ためらって、またすべる。
-// 見ていないとき、1分さわっていないとき、「視差効果を減らす」のときは出さない
-// 道は [左からの位置, 出る高さ, 止まる高さ]。窓の絵（幅440）の道の上には、はじめから粒を置いていない。はじめの2本は、どの画面でも見える左右のふち
-const LANES = [[8, 92, 404], [434, 76, 289], [344, 536, 868], [143, 592, 862], [224, 616, 858], [96, 232, 512]];
-const some = (a, b) => a + Math.random() * (b - a);
-let rainT = 0, touched = performance.now(), laneWas = -1;
-document.addEventListener('pointerdown', () => { touched = performance.now(); }, { passive: true, capture: true });
-function runDrop(n) {
-  const pane = $('.sky'), k = $('.near', pane).offsetWidth / 440, x0 = (pane.offsetWidth - 440 * k) / 2;
-  const [x, from, to] = LANES[n], box = document.createElement('div'), steps = [], shape = [];
-  let t = 0, y = from;
-  const go = (ms, dy, easing) => { t += ms; y = Math.min(to, y + dy); steps.push({ t, y, x: x + some(-0.7, 0.7), easing }); };
-  go(0, 0);
-  go(2400, 2, 'ease-in');
-  while (y < to) {
-    const t0 = t;
-    go(some(620, 1150), some(38, 96), 'cubic-bezier(.45,.05,.35,1)');
-    shape.push([t0, 1, 1, 1], [t0 + (t - t0) * 0.34, 0.92, 1.65, 1.04], [t0 + (t - t0) * 0.62, 0.95, 1.4, 1.02], [t - 40, 1.03, 0.97, 0.95], [t + 240, 1, 1, 1]);
-    if (y < to) go(some(500, 1300), some(2, 6), 'linear');
-  }
-  const when = v => { const i = steps.findIndex(s => s.y >= v), a = steps[i - 1], b = steps[i]; return a.t + (b.t - a.t) * (v - a.y) / (b.y - a.y || 1); };
-  const put = (p, s = 1) => `translate(${x0 + p.x * k}px,${p.y * k}px) scale(${k * s})`;
-  box.className = 'run';
-  // 窓の上のほうの粒は、下側に明るい空が大きく映る
-  box.style.setProperty('--r', from < 300 ? 0 : 1);
-  const drop = box.appendChild(document.createElement('i'));
-  drop.animate(steps.map((s, i) => ({ transform: put(s, i ? 1 : 0.35), opacity: i ? 1 : 0, offset: s.t / t, easing: (steps[i + 1] || s).easing || 'linear' })), { duration: t, fill: 'both' });
-  // 粒は上下に分けて置く。すべるときは上だけがのび、先に進む下は丸いまま
-  drop.innerHTML = '<u></u><u></u>';
-  [...drop.children].forEach((half, n) => half.animate(shape.map(([at, x, up, low]) => ({ transform: `scale(${x},${n ? low : up})`, offset: Math.min(1, at / (t + 260)), easing: 'ease-in-out' })), { duration: t + 260 }));
-  for (let v = from + some(4, 12); v < to - 10; v += some(7, 19)) {
-    const b = box.appendChild(document.createElement('b')), i = Math.floor(some(0, 4));
-    b.style.cssText = `--i:${i};transform:${put({ x: x + some(-0.9, 0.9), y: v })}`;
-    b.animate([{ opacity: 0 }, { opacity: 0.9 }], { duration: 160, delay: when(Math.min(to, v + 9)), fill: 'both' });
-  }
-  pane.append(box);
-  box.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 3600, delay: t + 5200, easing: 'ease-in', fill: 'forwards' }).onfinish = () => box.remove();
-}
-function rain(ms) {
-  rainT = setTimeout(() => {
-    if (!document.hidden && !calm.matches && performance.now() - touched < 60000) {
-      let n;
-      do n = Math.random() < 0.5 ? Math.floor(some(0, 2)) : Math.floor(some(2, LANES.length)); while (n === laneWas);
-      runDrop(laneWas = n);
-    }
-    rain(some(22000, 40000));
-  }, ms);
-}
-rain(7000);
 
 // 画面の常時点灯は、アプリを裏に回すと解除されるので戻ったときに取り直す
 document.addEventListener('visibilitychange', () => {
