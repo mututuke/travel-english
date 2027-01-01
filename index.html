@@ -44,8 +44,8 @@
   --navb:max(14px,calc(var(--bottom) - 12px));
 }
 /* 読む文は2倍まで大きくなる。見出しやボタンは1.3倍で止めて、文の場所を残す */
-.card,.acard,.gcard,.srow,.lr,.opt,.note,.pmid{--u:clamp(15px,1rem,34px)}
-:root,.card,.acard,.gcard,.srow,.lr,.opt,.note,.pmid{
+.card,.acard,.gcard,.sd,.bed,.srow,.lr,.opt,.note,.pmid{--u:clamp(15px,1rem,34px)}
+:root,.card,.acard,.gcard,.sd,.bed,.srow,.lr,.opt,.note,.pmid{
   --large:calc(var(--u)*2); --t1:calc(var(--u)*1.647); --t2:calc(var(--u)*1.294); --t3:calc(var(--u)*1.176);
   --body:var(--u); --call:calc(var(--u)*.941); --subh:calc(var(--u)*.882); --foot:calc(var(--u)*.765); --cap2:max(11px,calc(var(--u)*.647))}
 html{font-size:17px}
@@ -89,9 +89,9 @@ h1,h3,.nm,.hd-t,.btn,.mt{font-feature-settings:"palt"}
   background:linear-gradient(rgba(255,255,255,.55),rgba(255,255,255,.14) 36%,rgba(255,255,255,.1) 64%,rgba(214,232,255,.4));
   -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
 /* 画面に張り付く上の帯の中では、ぼかさずに濃くして同じ見た目にする。iOS 26 に、張り付く帯の中でぼかすと、送ったときに帯ごと消える不具合がある（WebKit 298709） */
-#hd .glass,.search .glass,.gnav .glass{background-color:rgba(58,69,117,.86);-webkit-backdrop-filter:none;backdrop-filter:none}
-/* 札の列は横に送れるので、外へ広がる影は端で切れてしまう */
-.gnav .glass{box-shadow:inset 0 8px 9px -7px rgba(255,255,255,.2),inset 0 -8px 9px -7px rgba(200,226,255,.2)}
+#hd .glass,.search .glass,.gnavs .glass{background-color:rgba(58,69,117,.86);-webkit-backdrop-filter:none;backdrop-filter:none}
+/* 札のとなりのボタン。外へ広がる影は、すぐ下の板にかかって重く見える */
+.gnavs .glass{box-shadow:inset 0 8px 9px -7px rgba(255,255,255,.2),inset 0 -8px 9px -7px rgba(200,226,255,.2)}
 /* 上のバーのボタン。ガラスは押すと少しふくらんで明るくなる */
 .gb{position:relative;flex:none;display:flex;align-items:center;justify-content:center;min-width:44px;height:44px;border-radius:22px;color:var(--ink);text-decoration:none;
   transition:transform .5s var(--bounce),background-color .35s,color .25s}
@@ -128,11 +128,18 @@ h1,h3,.nm,.hd-t,.btn,.mt{font-feature-settings:"palt"}
 .hd-t{text-align:center;font-size:var(--body);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   opacity:0;transform:translateY(7px);transition:opacity .2s,transform .4s var(--out)}
 #hd.titled .hd-t{opacity:1;transform:none}
+/* 文法では、見出しの代わりに小さい切り替えが出る。どこを読んでいても、1回で替えられる */
+#hd.sw .hd-t{overflow:visible;visibility:hidden;transition:opacity .12s,transform .4s var(--out),visibility 0s .12s}
+#hd.sw.titled .hd-t{visibility:visible;transition:opacity .2s,transform .4s var(--out)}
+.hd-t .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;margin:0;padding:4px;border-radius:22px;background-image:linear-gradient(168deg,rgba(82,101,142,.54),rgba(60,69,128,.54));box-shadow:0 10px 28px -8px rgba(9,11,38,.5),inset 0 8px 9px -7px rgba(255,255,255,.2),inset 0 -8px 9px -7px rgba(200,226,255,.2);pointer-events:auto}
+.hd-t .seg .th{left:4px;top:4px;bottom:4px;width:calc((100% - 8px)/var(--n));border-radius:18px}
+.hd-t .seg button{height:36px;padding:0 14px}
+.hd-t .seg button::after{inset:-4px 0}
 .edge{opacity:var(--o,0);position:fixed;left:0;right:0;top:0;z-index:4;height:calc(var(--bar) + 28px);overflow:hidden;pointer-events:none;
   -webkit-mask:linear-gradient(#000 calc(100% - 44px),rgba(0,0,0,.88) calc(100% - 34px),rgba(0,0,0,.54) calc(100% - 21px),rgba(0,0,0,.18) calc(100% - 9px),transparent);mask:linear-gradient(#000 calc(100% - 44px),rgba(0,0,0,.88) calc(100% - 34px),rgba(0,0,0,.54) calc(100% - 21px),rgba(0,0,0,.18) calc(100% - 9px),transparent)}
 .edge .sky{position:absolute;inset:0 auto auto calc(50% - 50vw);width:100vw;height:100vh;z-index:0}
 .edge.tall{height:calc(var(--bar) + 74px)}
-#hd.snap .hd-t{transition:none}
+#hd.snap .hd-t,#hd.sw.snap .hd-t{transition:none}
 /* 画面を送るあいだ、消えていくボタンと見出し */
 .hd-r .was{position:absolute;margin:0;pointer-events:none;transition:none;opacity:1;transform:none}
 
@@ -183,7 +190,7 @@ h3:first-child{margin-top:10px}
 .group,.box{background:var(--grain),var(--pane);-webkit-backdrop-filter:blur(28px) saturate(1.2);backdrop-filter:blur(28px) saturate(1.2);box-shadow:var(--rim);border-radius:26px;overflow:hidden}
 .more-ways{margin-top:16px}
 .srow{position:relative;display:flex;align-items:center;gap:14px;width:100%;min-height:52px;padding:6px 16px;font-size:var(--body);text-align:left;color:var(--ink);text-decoration:none;transition:background-color .35s}
-.srow+.srow::before,.lr+.lr::before,.opt+.opt::before,.card+.card::before,.gcard+.gcard::before,.acard+.acard::before{content:"";position:absolute;left:16px;right:16px;top:0;height:.5px;background:var(--sep)}
+.srow+.srow::before,.lr+.lr::before,.opt+.opt::before,.card+.card::before,.gcard+.gcard::before,.acard+.acard::before,.group>.sd+.sd::before{content:"";position:absolute;left:16px;right:16px;top:0;height:.5px;background:var(--sep)}
 .srow+.srow::before{left:58px}
 .si{flex:none;width:28px;color:var(--tint-ink)}
 .si svg{width:28px;height:28px;stroke-width:1.5}
@@ -308,9 +315,13 @@ h1 small,h3,.note,.from,.empty,.scount{text-shadow:0 0 3px rgba(74,88,146,.95),0
 .gnav>button{position:relative;flex:none;height:36px;padding:0 15px;border-radius:18px;background:rgba(62,70,124,.84);box-shadow:inset 0 .75px 0 rgba(255,255,255,.28),inset 0 0 0 .5px rgba(226,233,255,.14);font-size:var(--subh);font-weight:500;color:var(--ink);white-space:nowrap;transition:transform .42s var(--spring),background-color .25s,color .25s}
 .gnav>button::after{content:"";position:absolute;inset:-4px -4px}
 .gnav>button.on{color:#fff;font-weight:600}
+.gnav>button b{margin-right:.3em;font-size:1.15em;line-height:1;letter-spacing:.06em}
 /* 画面を出した瞬間の「いま見ている所」は、色を移さずに最初から付けておく */
 .gnav.snap button,.gnav.snap button::before{transition:none}
-.gnav .gbs{flex:none;position:sticky;right:0;z-index:1;margin:-4px 0 -4px auto}
+/* 検索の結果では、右に★の一覧と並べ替えのボタンが並ぶ。札がその下にもぐらないように、札だけを横に送る */
+.gnavs{position:sticky;top:calc(var(--bar) - 2px);z-index:5;display:flex;align-items:flex-start;margin:0 calc(var(--m)*-1)}
+.gnavs .gnav{position:static;flex:1;min-width:0;margin:0;padding-right:8px}
+.gnavs .gbs{flex:none;margin-right:var(--m)}
 /* 右に続きがあるときは、端を溶かして知らせる */
 .gnav.melt{-webkit-mask:linear-gradient(90deg,#000 calc(100% - 56px),transparent);mask:linear-gradient(90deg,#000 calc(100% - 56px),transparent)}
 .gnav .n{margin-left:7px;font-weight:500;opacity:.8}
@@ -337,6 +348,56 @@ section+section>h3:first-child{margin-top:34px}
 .gex[data-say].dn{background-color:var(--fill-dn);transform:scale(.985);transition-duration:.07s}
 .gex .play{width:32px;height:32px;right:8px;top:50%;margin-top:-16px;background:none}
 .gex .play .tri{width:13px;height:13px}
+
+/* 発音記号。上に、選んだ音の出し方と単語。下に、記号の台 */
+.sd{position:relative;display:grid;grid-template:1fr auto/minmax(0,1fr);gap:12px;padding:16px}
+.sh{display:flex;flex-wrap:wrap;align-items:center;align-content:center;gap:2px calc(var(--u)*.4);padding-left:2px}
+.sh .sy{flex:0 0 calc(var(--u)*3.6);font-size:calc(var(--u)*2.35);font-weight:500;line-height:1.15}
+.sh s{text-decoration:none;opacity:.56}
+.sh .sy{transition:transform .42s var(--spring);transform-origin:20% 50%}
+.sh.dn .sy{transform:scale(.88);transition-duration:.09s;transition-timing-function:ease-out}
+.how span{display:inline-block}
+.how{flex:1 1 calc(var(--u)*9);margin:0;font-size:var(--subh);line-height:1.55;word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance}
+.ws{display:flex;flex-wrap:wrap;gap:8px}
+.sw{flex:1 1 calc(var(--u)*7.2);min-width:0}
+.sw .en,.sw .ipa{display:block;white-space:nowrap}
+.sw .en{line-height:1.35}
+.gex.sw[data-say]{padding:9px 40px 10px min(12px,5vw - 8px)}
+/* 意味は再生の丸の下まで使う。せまい画面で「エレベータ／ー」と折れないように */
+.sw small{margin-right:-32px}
+@media (max-width:340px){.gex.sw .play{width:28px;height:28px;right:7px;margin-top:-14px}}
+.sd i,.sk i{font-style:normal;color:#b2e0f7}
+.sw i{font-weight:600}
+.snd{padding:8px}
+.sds{display:grid}
+.bed{grid-area:1/1;align-self:end;padding:8px 8px 14px}
+.bed>.sw{padding:9px 40px 10px min(12px,5vw - 8px);border-radius:14px;background:var(--well);box-shadow:var(--well-in)}
+.bed>.sw>*{visibility:hidden}
+.sds>.sd .sw:not(.dn){background-color:transparent;box-shadow:none}
+/* 記号を替えるときは、字だけを薄くして替える。枠と▶は、消さずに置いたままにする */
+.sds>.sd{grid-area:1/1;padding:8px 8px 14px;visibility:hidden;transition:visibility 0s .11s}
+.sds>.sd .sh,.sds>.sd .sw>:not(.play){opacity:0;transition:opacity .11s ease-in}
+.sds>.sd:not(.on) .play{visibility:hidden}
+.sds>.on{visibility:visible;transition:none}
+.sds>.on .sh,.sds>.on .sw>:not(.play){opacity:1;transition:opacity .28s ease-out .09s}
+.sks{position:relative;isolation:isolate;display:grid;grid-template-columns:repeat(var(--c),minmax(0,1fr));padding:3px;border-radius:18px;background:rgba(17,21,56,.32);box-shadow:inset 0 1px 2px rgba(8,10,34,.32),inset 0 -.5px 0 rgba(226,233,255,.2)}
+.sks .th{position:absolute;left:3px;top:3px;width:calc((100% - 6px)/var(--c));height:calc((100% - 6px)/var(--r));border-radius:15px;background:var(--sel);box-shadow:var(--sel-in);transform:translate(calc(var(--x)*100%),calc(var(--y)*100%));transition:transform .46s var(--spring)}
+.sk{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;height:calc(var(--u)*3.9);border-radius:15px}
+.sk>*{transition:transform .42s var(--spring),color .2s}
+.sk i{transition:color .2s}
+.sk .sy{font-size:calc(var(--u)*1.53);font-weight:500;line-height:1.28}
+.sk .en{font-family:var(--serif);font-size:calc(var(--u)*.86);line-height:1.3;color:var(--sub);white-space:nowrap}
+/* 説明と台が1画面に入らないとき、台を縮める。1段目は余白だけ。2段目は、単語を読み上げ用に残して見た目から省く */
+.snd[data-low="1"] .sk{height:calc(var(--u)*3.3)}
+.snd[data-low="2"] .sk{height:max(44px,calc(var(--u)*2.5))}
+.snd[data-low="2"] .sk .en{position:absolute;clip-path:inset(50%)}
+.snd[data-low="2"] .sd,.snd[data-low="2"] .bed{padding:4px 8px 8px;row-gap:8px}
+/* つまみの明るいガラスの上では、水色やうすい字が読みにくいので、白にそろえる */
+.sk.on .en{color:var(--ink)}
+.sk.on i{color:inherit}
+.sk.dn>*{transform:scale(.88);transition-duration:.09s;transition-timing-function:ease-out}
+/* 息だけの音と声の音の組を、うすい台でまとめる */
+.pair .sk:nth-of-type(odd)::before{content:"";position:absolute;z-index:-1;left:2px;top:2px;bottom:2px;width:calc(200% - 4px);border-radius:13px;background:rgba(212,221,255,.075)}
 
 /* ---------- 練習を選ぶ ---------- */
 .opt{position:relative;display:flex;align-items:center;gap:12px;min-height:52px;padding:0 16px;font-size:var(--body);transition:background-color .35s}
@@ -621,6 +682,8 @@ nav a.on .k{stroke:#4a5290}
   .fopts{--foot:13px;grid-column:2;width:auto;margin:0 16px 0 0;padding:11px 12px 10px 14px!important}.fo{gap:8px}.fo>span{width:64px;font-size:var(--foot)}.fopts .seg button{font-size:var(--foot)}
   .ph{height:48px}.pmid>.in{padding:4px 0 14px}.pctl{padding:4px 20px 14px}.wf{display:none}
   .cb{font-size:0;gap:0}.cb .cap{display:none}.pans{margin-top:8px}.t3 .pa{padding:7px 52px 8px 14px}.t3 .pq .psub{margin-top:2px}
+  .snd{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .sds>.sd,.bed{padding-bottom:6px}
   .stage.kid .pcard{flex-direction:row;align-items:center}.kpic{align-self:stretch;padding:18px 0 18px 12px}.kw{flex:1;height:auto;padding:0 20px 0 0}
 }
 /* 「コントラストを上げる」のときは、板の向こうを暗くして、字を際立たせる */

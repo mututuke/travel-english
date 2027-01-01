@@ -247,6 +247,8 @@ function cut(text) {
 }
 const fmt = en => esc(en).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
 const plain = en => en.replace(/\*\*/g, '');
+// 発音記号の例。その音の所だけ色を変える
+const lit = s => esc(s).replace(/\*\*(.+?)\*\*|\[(.+?)\]/g, '<i>$1$2</i>');
 // 文の終わりのカッコ書きは、途中で折らずに、まとめて次の行へ送る
 const jaCut = t => {
   const m = t.match(/^(.+?)(（[^）]{3,}）)$/);
@@ -296,7 +298,7 @@ const fadeIn = (el, ms = 200) => anim(el, [{ opacity: 0.35 }, { opacity: 1 }], {
 // 押した感じ。iOS の :active は反応が遅いので、触れた瞬間に自分で印を付ける。
 // 一覧の行はスクロールの始まりと区別がつくまで少し待ち、軽く触れただけでも沈んで見えるよう最低限の長さは保つ
 const PRESS = 'button,a,.gb,.srow,.card,.opt,.pa,.kpic,[data-say]';
-const SLOW = '.srow,.card,.opt,.mode,.ktile,.gnav>button,[data-say]:not(.pa,button)';
+const SLOW = '.srow,.card,.opt,.mode,.ktile,.sk,.gnav>button,[data-say]:not(.pa,button)';
 let press = null;
 function pressOn(p) { p.on = performance.now(); p.el.classList.add('dn'); }
 function pressOff(cancel) {
@@ -682,11 +684,12 @@ function tip(el, text) {
 
 // ---------- 画面 ----------
 // どの画面も「大きな見出し → 本文」の形にそろえる。スクロールすると見出しは上のバーに移る
-function page({ title, sub = '', back = '', right = '', search = false, html }) {
+function page({ title, sub = '', back = '', right = '', search = false, mini = '', html }) {
   main.classList.toggle('root', !back);
   main.classList.toggle('finding', search);
   $('#title').innerHTML = esc(title) + (sub ? `<small>${sub}</small>` : '');
-  $('#hdT').textContent = search ? '' : title;
+  $('#hdT').innerHTML = search ? '' : mini || esc(title);
+  $('#hd').classList.toggle('sw', !!mini);
   // 戻るボタンが続けて出るときは、押した感じが途切れないように同じものを使う
   const was = $('#hdL a');
   if (was && back) { was.setAttribute('href', back[0]); was.setAttribute('aria-label', back[1] + 'へ戻る'); }
@@ -696,11 +699,12 @@ function page({ title, sub = '', back = '', right = '', search = false, html }) 
   view.innerHTML = html;
   const nav = $('.gnav', view);
   if (nav) { moreChips(nav); nav.addEventListener('scroll', () => moreChips(nav), { passive: true }); nav.classList.add('snap'); requestAnimationFrame(() => requestAnimationFrame(() => nav.classList.remove('snap'))); }
+  slideSegs($('#hdT'));
   slideSegs(view);
   fitView();
 }
-const moreChips = nav => nav.classList.toggle('melt', !$('.gbs', nav) && nav.scrollWidth - nav.clientWidth - nav.scrollLeft > 6);
-window.addEventListener('resize', () => { const nav = $('.gnav', view); if (nav) moreChips(nav); });
+const moreChips = nav => nav.classList.toggle('melt', nav.scrollWidth - nav.clientWidth - nav.scrollLeft > 6);
+window.addEventListener('resize', () => { const nav = $('.gnav', view); if (nav) moreChips(nav); fitBoards(); });
 // 中身が同じなら作り直さない。押している途中のボタンが入れ替わって、ちらつくのを防ぐ
 const bars = {};
 function bar(id, html) {
@@ -780,7 +784,7 @@ function searchView() {
   const got = findAll(q, find.scope), n = got.reduce((sum, g) => sum + g.list.length, 0);
   const wide = n || find.scope === 'all' ? 0 : findAll(q, 'all').reduce((sum, g) => sum + g.list.length, 0);
   page({ title: '検索', search: true, html: segHTML('scope', 'scope', AREA_OPTS, find.scope)
-    + (n ? `<div class="gnav">${got.map(g => `<button data-act="jump" data-id="${g.id}">${g.name}<span class="n">${g.list.length}</span></button>`).join('')}${rankBar(sortBtn())}</div>` : '')
+    + (n ? `<div class="gnavs"><div class="gnav">${got.map(g => `<button data-act="jump" data-id="${g.id}">${g.name}<span class="n">${g.list.length}</span></button>`).join('')}</div>${rankBar(sortBtn())}</div>` : '')
     + (n ? got.map((g, i) => {
       const few = g.list.length > FEW + 3 && find.all !== g.id + q ? g.list.slice(0, FEW) : g.list;
       return `<section id="g-${g.id}">${i ? `<h3>${g.name}</h3>` : ''}${g.html(few)}${few === g.list ? '' :
@@ -793,14 +797,17 @@ function searchView() {
 function findAll(q, scope) {
   const has = t => t.toLowerCase().includes(q);
   const order = list => sortByRank ? byRank(list) : list;
+  // 記号で探したら、その記号を先頭に出す。発音記号の ɡ は、キーボードの g と別の字
+  const exact = ([sym]) => sym === q || (sym === 'ɡ' && q === 'g');
   const got = [
     { id: 's', name: '文', html: byScene, list: order((scope === 'all' ? UNIQ : ALL.filter(it => modeOf(it.sc) === scope)).filter(it => has(it.ja) || has(plain(it.en)))) },
     { id: 'w', name: '単語', html: wordRows, list: order(VOCAB.filter(g => scope === 'all' || g.group === scope).flatMap(g => g.items)
       .filter(([en, ja, , ex, exJa]) => has([en, ja, plain(ex), exJa].join(' '))).map(v => ({ en: v[0], v }))).map(x => x.v) },
     { id: 'g', name: '文法', html: termRows, list: scope === 'all' ? GRAMMAR.flatMap(sec => sec.items).filter(it => has(it.join(' ').replace(/\*\*/g, '').replace(SV_RE, '$2'))) : [] },
+    { id: 'p', name: '発音記号', html: soundRows, list: scope === 'all' ? SOUNDS.flatMap(sec => q === 'ipa' || '発音記号'.includes(q) ? sec.items : sec.items.filter(([sym, , ...words]) => has([sec.name, sec.find, sym, ...words.flat()].join(' ').replace(/\*\*|[[\]]/g, '')))).sort((a, b) => exact(b) - exact(a)) : [] },
   ].filter(g => g.list.length);
   // 単語や文法の画面から来たときは、その種類を先に出す
-  const first = { '#/words': 'w', '#/grammar': 'g' }[find.from];
+  const first = { '#/words': 'w', '#/grammar': gramTab === 'sound' ? 'p' : 'g' }[find.from];
   return got.sort((a, b) => (b.id === first) - (a.id === first));
 }
 
@@ -866,10 +873,39 @@ const termRows = list => `<div class="group">${list.map(([term, alias, mean, ex,
     <div class="gmean">${cut(mean)}</div>
     <div class="gex"><span class="en">${ex.includes('{') ? svo(ex) : fmt(ex)}</span>${exJa ? `<small>${cut(exJa)}</small>` : ''}</div></div>`).join('')}</div>`;
 // 帯は9つを見渡せるように短い名前にする。元の名前は見出しに出る
-const GRAM_CHIP = { parts: '部品', patterns: '5文型', svoc: 'SVOC', pos: '品詞', forms: '動詞の形', modal: '助動詞', tense: '時制', diff: '似た表現', more: 'その他' };
+const GRAM_CHIP = { parts: '部品', patterns: '5文型', svoc: 'SVOC', pos: '品詞', forms: '動詞の形', modal: '助動詞', tense: '時制', diff: '似た表現', more: 'その他',
+  rvowel: 'r の母音', pair: '子音の組', other: 'ほかの子音', marks: '<b>ˈ ː</b>の印' };
+// 強さと長さの印は、付く場所がわかるように、うすい a を添える
+const symbol = s => s.replace(/^[ˈˌ]$/, '$&<s>a</s>').replace(/^ː$/, '<s>a</s>$&');
+// 説明は、読点と句点のところで先に折り返す。「え」の、のように続く所では折らない
+const soundCard = ([sym, tip, ...words], on) => `<div class="sd${on ? ' on' : ''}"><div class="sh" data-say="${plain(words[0][0])}"><b class="sy">${symbol(sym)}</b><p class="how">${tip.match(/[^。、]+[。、]?/g).map(t => `<span>${cut(t).replace(/」(?=[ぁ-ん])/g, '」\u2060')}</span>`).join('')}</p></div><div class="ws">${words.map(([en, ipa, ja]) =>
+  `<div class="gex sw" data-say="${plain(en)}"><span class="en">${lit(en)}</span><span class="ipa">/${lit(ipa)}/</span><small>${cut(ja)}</small>${PLAY}</div>`).join('')}</div></div>`;
+const soundRows = list => `<div class="group">${list.map(it => soundCard(it)).join('')}</div>`;
+// 記号を並べた台。押した記号の出し方が、上に出る
+const soundAt = {};
+// 単語の枠は台に1組だけ敷き、記号を替えても消さない。字と一緒に薄くすると、枠がちらつく
+const BED = `<div class="ws bed" aria-hidden="true">${'<div class="gex sw"><span class="en">a</span><span class="ipa">a</span><small>a</small></div>'.repeat(2)}</div>`;
+const soundBoard = ({ id, items }) => {
+  const at = soundAt[id] || 0, c = items.length === 5 ? 5 : 4;
+  return `<div class="group snd"><div class="sds">${BED}${items.map((it, i) => soundCard(it, i === at)).join('')}</div>
+    <div class="sks ${id}" data-id="${id}" style="--c:${c};--r:${Math.ceil(items.length / c)};--x:${at % c};--y:${Math.floor(at / c)}"><span class="th"></span>${items.map(([sym, , [en]], i) =>
+      `<button class="sk${i === at ? ' on' : ''}" data-act="snd" data-say="${plain(en)}" aria-pressed="${i === at}"><b class="sy">${sym}</b> <span class="en">${lit(en)}</span></button>`).join('')}</div></div>`;
+};
+// 説明と台が、上の帯と下のタブのあいだに入るまで、台を縮める。押した記号と説明を、一度に見られるように
+function fitBoards() {
+  const all = $$('.snd', view), room = $('nav').getBoundingClientRect().top - $('#hd').offsetHeight - 51;
+  for (const low of [0, 1, 2]) {
+    all.forEach(d => { d.dataset.low = low; });
+    if (all.every(d => d.offsetHeight <= room)) return;
+  }
+}
+const GRAM_KEY = 'gram-v1', GRAM_OPTS = [['term', '文法'], ['sound', '発音記号']], gramY = {};
+let gramTab = localStorage.getItem(GRAM_KEY) || 'term';
 function grammarView() {
-  page({ title: '文法', right: rankBar(), html: `<div class="gnav">${GRAMMAR.map(sec => `<button data-act="jump" data-id="${sec.id}" aria-label="${esc(sec.name)}">${GRAM_CHIP[sec.id] || esc(sec.name)}</button>`).join('')}</div>`
-    + GRAMMAR.map(sec => `<section id="g-${sec.id}"><h3>${esc(sec.name)}</h3>${sec.legend ? SV_LEGEND : ''}${termRows(sec.items)}</section>`).join('') });
+  const sound = gramTab === 'sound', secs = sound ? SOUNDS : GRAMMAR;
+  page({ title: '文法', mini: segHTML('mini', 'gram', GRAM_OPTS, gramTab, 'glass'), right: rankBar(), html: segHTML('gram', 'gram', GRAM_OPTS, gramTab) + `<div class="gnav">${secs.map(sec => `<button data-act="jump" data-id="${sec.id}" aria-label="${esc(sec.name)}">${GRAM_CHIP[sec.id] || esc(sec.name)}</button>`).join('')}</div>`
+    + secs.map(sec => `<section id="g-${sec.id}"><h3>${esc(sec.name)}</h3>${sec.note ? `<p class="note">${cut(sec.note)}</p>` : ''}${sec.legend ? SV_LEGEND : ''}${(sound ? sec.id === 'marks' ? soundRows(sec.items) : soundBoard(sec) : termRows(sec.items))}</section>`).join('') });
+  fitBoards();
   markSection();
 }
 
@@ -930,6 +966,7 @@ function settings() {
     ${row('下の線', '文の中での役割', `<span class="svk">${SV_KEYS}</span>`)}
     ${row('線なし', '主語や動詞を省いた短い言い方')}
     ${row('<b>色つきの語</b>', '強く読む単語')}
+    ${row('/ / の中', '発音記号（アメリカ英語）', '「文法」の「発音記号」で、音を聞けます')}
     ${row('<span class="tag">聞かれる</span>', '相手に言われる文')}
     ${row('<span class="tag tag-w">単語</span>', '聞き取り用の単語')}</div>
     <h3>重要度</h3><div class="group">
@@ -1938,8 +1975,9 @@ window.addEventListener('hashchange', () => { if ((location.hash || '#/') !== he
 const edge = $('#edge');
 function onScroll() {
   const hd = $('#hd');
-  // 見出しが上の端に溶けきったら、小さい見出しに替える
-  hd.classList.toggle('titled', $('#title').getBoundingClientRect().bottom < hd.offsetHeight - (main.classList.contains('root') ? 36 : 8));
+  // 見出し（文法では切り替え）が上の端に溶けきったら、小さいものに替える
+  const mini = hd.classList.contains('sw');
+  hd.classList.toggle('titled', (mini ? $('.seg', view) : $('#title')).getBoundingClientRect().bottom < hd.offsetHeight - (mini ? -4 : main.classList.contains('root') ? 36 : 8));
   edge.style.setProperty('--o', Math.max(0, Math.min(1, window.scrollY / 40)));
   const nav = $('.gnav');
   edge.classList.toggle('tall', !!nav && nav.getBoundingClientRect().top < hd.offsetHeight);
@@ -2075,6 +2113,31 @@ const ACTS = {
     vocabTab = b.dataset.v;
     localStorage.setItem(VOCAB_KEY, vocabTab);
     wordsView();
+  },
+  gram(b) {
+    if (b.dataset.v === gramTab) return;
+    const high = b.closest('#hd');
+    gramY[gramTab] = window.scrollY;
+    gramTab = b.dataset.v;
+    localStorage.setItem(GRAM_KEY, gramTab);
+    grammarView();
+    if (!high) return;
+    // 上の帯で替えたときは、帯を動かさずに中身だけを替える。前に読んでいた所があれば、そこに戻す
+    backTo(Math.max(gramY[gramTab] || 0, $('.seg', view).getBoundingClientRect().bottom + window.scrollY + 20 - high.offsetHeight));
+    onScroll();
+  },
+  snd(b) {
+    const keys = b.parentNode, all = $$('.sk', keys), i = all.indexOf(b), c = Number(keys.style.getPropertyValue('--c'));
+    soundAt[keys.dataset.id] = i;
+    keys.style.setProperty('--x', i % c);
+    keys.style.setProperty('--y', Math.floor(i / c));
+    all.forEach((k, n) => { k.classList.toggle('on', n === i); k.setAttribute('aria-pressed', n === i); });
+    const tips = keys.previousElementSibling;
+    $$('.sd', tips).forEach((d, n) => d.classList.toggle('on', n === i));
+    // 説明が上の帯に隠れているときは、見える所まで送る
+    const up = $('.gnav').getBoundingClientRect().bottom + 20 - tips.getBoundingClientRect().top;
+    if (up > 4) window.scrollBy({ top: -up, behavior: calm.matches ? 'auto' : 'smooth' });
+    speak(b.dataset.say);
   },
   copy(b) {
     const n = rankTab;
