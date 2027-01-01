@@ -64,7 +64,7 @@ body{margin:0;color:var(--ink);color-scheme:dark;font-family:var(--sans);font-si
 body.lock{overflow:hidden}
 button,select,input{font:inherit;color:inherit;letter-spacing:inherit}
 button{border:0;background:none;padding:0;cursor:pointer}
-button,a,nav,.seg,.srow,.pcard,.stage{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button,a,nav,.seg,.srow,.sh,.pcard,.stage{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 svg{display:block;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 :focus-visible{outline:2px solid var(--tint-ink);outline-offset:2px}
 h1,h3,.nm,.hd-t,.btn,.mt{font-feature-settings:"palt"}
@@ -349,15 +349,26 @@ section+section>h3:first-child{margin-top:34px}
 .gex .play{width:32px;height:32px;right:8px;top:50%;margin-top:-16px;background:none}
 .gex .play .tri{width:13px;height:13px}
 
-/* 発音記号。上に、選んだ音の出し方と単語。下に、記号の台 */
+/* 発音記号。上に、選んだ音と出し方、参考の単語。下に、記号の台 */
 .sd{position:relative;display:grid;grid-template:1fr auto/minmax(0,1fr);gap:12px;padding:16px}
-.sh{display:flex;flex-wrap:wrap;align-items:center;align-content:center;gap:2px calc(var(--u)*.4);padding-left:2px}
-.sh .sy{flex:0 0 calc(var(--u)*3.6);font-size:calc(var(--u)*2.35);font-weight:500;line-height:1.15}
+.sh{display:flex;flex-wrap:wrap;align-items:flex-start;align-content:flex-start;gap:8px calc(var(--u)*.8)}
+.sh .sy{font-size:calc(var(--u)*2.35);font-weight:500;line-height:1.15}
+.sh>.sy{flex:0 0 calc(var(--u)*3.2);padding-left:2px}
+/* 押した記号を大きくしたキー。ここを押すと、1音だけが鳴る */
+.bk{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u)*.32);flex:none;width:min(var(--u)*4.8,21vw + 5px);height:calc(var(--u)*4.4);padding-bottom:calc(var(--u)*.15);border-radius:20px;background:var(--sel);box-shadow:var(--sel-in);transition:background-color .35s}
+.bk .sy{font-size:min(var(--u)*2.15,16vw)}
+.bk .play{position:relative;right:auto;top:auto;width:calc(var(--u)*1.4);height:calc(var(--u)*1.1);background:none;box-shadow:none;color:inherit}
+.bk .play .tri{width:13px;height:13px}
+/* 1音は一瞬で終わるので、進みぐあいの輪は出さない */
+.bk .play::after{content:none}
+.bk .ring{display:none}
+.bk::after{content:"";position:absolute;inset:0;border-radius:inherit;border:1.5px solid var(--rain);opacity:0;pointer-events:none}
 .sh s{text-decoration:none;opacity:.56}
-.sh .sy{transition:transform .42s var(--spring);transform-origin:20% 50%}
-.sh.dn .sy{transform:scale(.88);transition-duration:.09s;transition-timing-function:ease-out}
+.sh .sy,.bk .play{transition:transform .42s var(--spring)}
+.sh.dn .sy,.sh.dn .play,.sds>.on .sh.dn .sy{transform:scale(.88);transition-duration:.09s;transition-timing-function:ease-out}
+.sh.dn .bk{background-color:var(--fill-dn);transition-duration:.07s}
 .how span{display:inline-block}
-.how{flex:1 1 calc(var(--u)*9);margin:0;font-size:var(--subh);line-height:1.55;word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance}
+.how{flex:1 1 calc(var(--u)*9);align-self:center;margin:0;font-size:var(--subh);line-height:1.55;word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance}
 .ws{display:flex;flex-wrap:wrap;gap:8px}
 .sw{flex:1 1 calc(var(--u)*7.2);min-width:0}
 .sw .en,.sw .ipa{display:block;white-space:nowrap}
@@ -370,31 +381,41 @@ section+section>h3:first-child{margin-top:34px}
 .sw i{font-weight:600}
 .snd{padding:8px}
 .sds{display:grid}
-.bed{grid-area:1/1;align-self:end;padding:8px 8px 14px}
-.bed>.sw{padding:9px 40px 10px min(12px,5vw - 8px);border-radius:14px;background:var(--well);box-shadow:var(--well-in)}
-.bed>.sw>*{visibility:hidden}
+.bed{grid-area:1/1;display:grid;grid-template:1fr auto/minmax(0,1fr);gap:12px;padding:8px 8px 14px}
+.bed .sw{padding:9px 40px 10px min(12px,5vw - 8px);border-radius:14px;background:var(--well);box-shadow:var(--well-in)}
+.bed .sw>*{visibility:hidden}
 .sds>.sd .sw:not(.dn){background-color:transparent;box-shadow:none}
+.sds>.sd .bk{background-image:none;box-shadow:none}
 /* 記号を替えるときは、字だけを薄くして替える。枠と▶は、消さずに置いたままにする */
 .sds>.sd{grid-area:1/1;padding:8px 8px 14px;visibility:hidden;transition:visibility 0s .11s}
-.sds>.sd .sh,.sds>.sd .sw>:not(.play){opacity:0;transition:opacity .11s ease-in}
+.sds>.sd .sy,.sds>.sd .how,.sds>.sd .sw>:not(.play){opacity:0;transition:opacity .11s ease-in}
 .sds>.sd:not(.on) .play{visibility:hidden}
+.sds>.sd:not(.on) .play *{transition:none}
 .sds>.on{visibility:visible;transition:none}
-.sds>.on .sh,.sds>.on .sw>:not(.play){opacity:1;transition:opacity .28s ease-out .09s}
+.sds>.on .sy,.sds>.on .how,.sds>.on .sw>:not(.play){opacity:1;transition:opacity .28s ease-out .09s,transform .42s var(--spring)}
 .sks{position:relative;isolation:isolate;display:grid;grid-template-columns:repeat(var(--c),minmax(0,1fr));padding:3px;border-radius:18px;background:rgba(17,21,56,.32);box-shadow:inset 0 1px 2px rgba(8,10,34,.32),inset 0 -.5px 0 rgba(226,233,255,.2)}
 .sks .th{position:absolute;left:3px;top:3px;width:calc((100% - 6px)/var(--c));height:calc((100% - 6px)/var(--r));border-radius:15px;background:var(--sel);box-shadow:var(--sel-in);transform:translate(calc(var(--x)*100%),calc(var(--y)*100%));transition:transform .46s var(--spring)}
-.sk{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;height:calc(var(--u)*3.9);border-radius:15px}
+.sk{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;min-height:calc(var(--u)*3.9);border-radius:15px;transition:background-color .35s}
+.sk.dn{background-color:var(--fill);transition-duration:.07s}
 .sk>*{transition:transform .42s var(--spring),color .2s}
 .sk i{transition:color .2s}
 .sk .sy{font-size:calc(var(--u)*1.53);font-weight:500;line-height:1.28}
 .sk .en{font-family:var(--serif);font-size:calc(var(--u)*.86);line-height:1.3;color:var(--sub);white-space:nowrap}
 /* 説明と台が1画面に入らないとき、台を縮める。1段目は余白だけ。2段目は、単語を読み上げ用に残して見た目から省く */
-.snd[data-low="1"] .sk{height:calc(var(--u)*3.3)}
-.snd[data-low="2"] .sk{height:max(44px,calc(var(--u)*2.5))}
+.snd[data-low="1"] .sk{min-height:calc(var(--u)*3)}
+.snd[data-low="1"] .sk .sy{font-size:calc(var(--u)*1.42);line-height:1.2}
+.snd[data-low="1"] .sk .en{font-size:calc(var(--u)*.8);line-height:1.25}
+.snd[data-low="1"] .sd,.snd[data-low="1"] .bed{padding:6px 8px 8px;row-gap:8px}
+.snd[data-low="2"] .sk{min-height:max(44px,calc(var(--u)*2.5))}
 .snd[data-low="2"] .sk .en{position:absolute;clip-path:inset(50%)}
 .snd[data-low="2"] .sd,.snd[data-low="2"] .bed{padding:4px 8px 8px;row-gap:8px}
+.snd[data-low="1"] .bk{height:calc(var(--u)*4.1)}
+.snd[data-low="2"] .bk{width:min(var(--u)*3.7,18vw);height:calc(var(--u)*4);border-radius:17px}
+.snd[data-low="2"] .bk .sy{font-size:min(var(--u)*1.75,12.5vw)}
+.snd[data-low="2"] .how{flex-basis:calc(var(--u)*7.5)}
 /* つまみの明るいガラスの上では、水色やうすい字が読みにくいので、白にそろえる */
 .sk.on .en{color:var(--ink)}
-.sk.on i{color:inherit}
+.sk.on i,.bk .eq i{color:inherit}
 .sk.dn>*{transform:scale(.88);transition-duration:.09s;transition-timing-function:ease-out}
 /* 息だけの音と声の音の組を、うすい台でまとめる */
 .pair .sk:nth-of-type(odd)::before{content:"";position:absolute;z-index:-1;left:2px;top:2px;bottom:2px;width:calc(200% - 4px);border-radius:13px;background:rgba(212,221,255,.075)}
@@ -684,6 +705,7 @@ nav a.on .k{stroke:#4a5290}
   .cb{font-size:0;gap:0}.cb .cap{display:none}.pans{margin-top:8px}.t3 .pa{padding:7px 52px 8px 14px}.t3 .pq .psub{margin-top:2px}
   .snd{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
   .sds>.sd,.bed{padding-bottom:6px}
+  .sks{align-self:start}
   .stage.kid .pcard{flex-direction:row;align-items:center}.kpic{align-self:stretch;padding:18px 0 18px 12px}.kw{flex:1;height:auto;padding:0 20px 0 0}
 }
 /* 「コントラストを上げる」のときは、板の向こうを暗くして、字を際立たせる */

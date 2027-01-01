@@ -482,7 +482,8 @@ async function readClip(name) {
 }
 const clipOf = en => { const c = clips.get(audioName(en)); return c && c.url ? c : null; };
 function ttsSpeak(en, done) {
-  if (!synth) { done(); return; }
+  // 端末の読み上げは、発音記号を読めない
+  if (!synth || en[0] === '[') { done(); return; }
   synth.cancel();
   const u = new SpeechSynthesisUtterance(plain(en));
   u.lang = 'en-US';
@@ -496,6 +497,14 @@ function cutSound() {
   if (synth) synth.cancel();
   player.onended = player.onerror = player.onplaying = null;
   player.pause();
+  halo.forEach(a => { if (a.currentTime < a.effect.getTiming().delay) a.cancel(); });
+  halo = [];
+}
+// 大きいキーの光の輪。1音は短いので、録音の頭の無音（0.27秒）が終わって、音が出る瞬間に広げる
+let halo = [];
+function spread(en) {
+  if (calm.matches) return;
+  halo = $$('.sh').filter(c => c.dataset.say === en).map(c => $('.bk', c).animate([{ opacity: .75, transform: 'none' }, { opacity: 0, transform: 'scale(1.24)' }], { duration: 900, delay: 270 - player.currentTime * 1000, easing: 'cubic-bezier(.16,.7,.3,1)', pseudoElement: '::after' }));
 }
 function hush() {
   cutSound();
@@ -525,6 +534,7 @@ function speak(en) {
   player.onplaying = () => {
     const left = ((clip ? clip.end : player.duration) - player.currentTime) * 1000;
     mark('play', left);
+    if (en[0] === '[') spread(en);
     clearTimeout(endTimer);
     // 表示だけを声の終わりに合わせる。音はイヤホンなどで遅れて届くので、ここで止めると語尾が切れる
     if (clip) endTimer = setTimeout(done, left);
@@ -875,21 +885,22 @@ const termRows = list => `<div class="group">${list.map(([term, alias, mean, ex,
 // 帯は9つを見渡せるように短い名前にする。元の名前は見出しに出る
 const GRAM_CHIP = { parts: '部品', patterns: '5文型', svoc: 'SVOC', pos: '品詞', forms: '動詞の形', modal: '助動詞', tense: '時制', diff: '似た表現', more: 'その他',
   rvowel: 'r の母音', pair: '子音の組', other: 'ほかの子音', marks: '<b>ˈ ː</b>の印' };
-// 強さと長さの印は、付く場所がわかるように、うすい a を添える
+// 強さと長さの印は、付く場所がわかるように、うすい a を添える。1音だけの録音は無い
+const isMark = s => /^[ˈˌː]$/.test(s);
 const symbol = s => s.replace(/^[ˈˌ]$/, '$&<s>a</s>').replace(/^ː$/, '<s>a</s>$&');
 // 説明は、読点と句点のところで先に折り返す。「え」の、のように続く所では折らない
-const soundCard = ([sym, tip, ...words], on) => `<div class="sd${on ? ' on' : ''}"><div class="sh" data-say="${plain(words[0][0])}"><b class="sy">${symbol(sym)}</b><p class="how">${tip.match(/[^。、]+[。、]?/g).map(t => `<span>${cut(t).replace(/」(?=[ぁ-ん])/g, '」\u2060')}</span>`).join('')}</p></div><div class="ws">${words.map(([en, ipa, ja]) =>
+const soundCard = ([sym, tip, ...words], on) => `<div class="sd${on ? ' on' : ''}"><div class="sh" data-say="${isMark(sym) ? plain(words[0][0]) : `[${sym}]`}">${isMark(sym) ? `<b class="sy">${symbol(sym)}</b>` : `<span class="bk"><b class="sy">${sym}</b>${PLAY}</span>`}<p class="how">${tip.match(/[^。、]+[。、]?/g).map(t => `<span>${cut(t).replace(/」(?=[ぁ-ん])/g, '」\u2060')}</span>`).join('')}</p></div><div class="ws">${words.map(([en, ipa, ja]) =>
   `<div class="gex sw" data-say="${plain(en)}"><span class="en">${lit(en)}</span><span class="ipa">/${lit(ipa)}/</span><small>${cut(ja)}</small>${PLAY}</div>`).join('')}</div></div>`;
 const soundRows = list => `<div class="group">${list.map(it => soundCard(it)).join('')}</div>`;
 // 記号を並べた台。押した記号の出し方が、上に出る
 const soundAt = {};
-// 単語の枠は台に1組だけ敷き、記号を替えても消さない。字と一緒に薄くすると、枠がちらつく
-const BED = `<div class="ws bed" aria-hidden="true">${'<div class="gex sw"><span class="en">a</span><span class="ipa">a</span><small>a</small></div>'.repeat(2)}</div>`;
+// 記号と単語の枠は台に1組だけ敷き、記号を替えても消さない。字と一緒に薄くすると、枠がちらつく
+const BED = `<div class="bed" aria-hidden="true"><span class="bk"></span><div class="ws">${'<div class="gex sw"><span class="en">a</span><span class="ipa">a</span><small>a</small></div>'.repeat(2)}</div></div>`;
 const soundBoard = ({ id, items }) => {
   const at = soundAt[id] || 0, c = items.length === 5 ? 5 : 4;
   return `<div class="group snd"><div class="sds">${BED}${items.map((it, i) => soundCard(it, i === at)).join('')}</div>
     <div class="sks ${id}" data-id="${id}" style="--c:${c};--r:${Math.ceil(items.length / c)};--x:${at % c};--y:${Math.floor(at / c)}"><span class="th"></span>${items.map(([sym, , [en]], i) =>
-      `<button class="sk${i === at ? ' on' : ''}" data-act="snd" data-say="${plain(en)}" aria-pressed="${i === at}"><b class="sy">${sym}</b> <span class="en">${lit(en)}</span></button>`).join('')}</div></div>`;
+      `<button class="sk${i === at ? ' on' : ''}" data-act="snd" data-say="[${sym}]" aria-pressed="${i === at}"><b class="sy">${sym}</b> <span class="en">${lit(en)}</span></button>`).join('')}</div></div>`;
 };
 // 説明と台が、上の帯と下のタブのあいだに入るまで、台を縮める。押した記号と説明を、一度に見られるように
 function fitBoards() {
@@ -2132,7 +2143,9 @@ const ACTS = {
     keys.style.setProperty('--x', i % c);
     keys.style.setProperty('--y', Math.floor(i / c));
     all.forEach((k, n) => { k.classList.toggle('on', n === i); k.setAttribute('aria-pressed', n === i); });
-    const tips = keys.previousElementSibling;
+    const tips = keys.previousElementSibling, next = $$('.sh', tips)[i];
+    // 鳴っている途中で替えたら、棒のまま引きつぐ。▶ から始めると、2コマだけ ▶ に戻って見える
+    if ($('.on>.playing', tips)) { next.classList.add('playing'); next.offsetWidth; }
     $$('.sd', tips).forEach((d, n) => d.classList.toggle('on', n === i));
     // 説明が上の帯に隠れているときは、見える所まで送る
     const up = $('.gnav').getBoundingClientRect().bottom + 20 - tips.getBoundingClientRect().top;
