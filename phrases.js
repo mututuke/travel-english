@@ -239,7 +239,7 @@ const SCENES = [
     id: "intro", mode: "expo", icon: "🤝", name: "自己紹介・名刺交換",
     items: [
       ["s", "CGとAIの会社で働いています", "I work for a CG and **AI** company.", "aɪ wɝːk fɚ ə ˌsiː ˈdʒiː ən ˌeɪ ˈaɪ ˈkʌmpəni"],
-      ["s", "アバターとロボットのAIを作っています", "We make avatars and AI for **robots**.", "wi meɪk ˈævətɑːrz ən ˌeɪ ˈaɪ fɚ ˈroʊbɑːts"],
+      ["s", "アバターとロボットのAIを作っています", "We make avatars and AI for **robots**.", "wi meɪk ˈævəˌtɑːrz ən ˌeɪ ˈaɪ fɚ ˈroʊbɑːts"],
       ["s", "私もヒューマノイドの仕事をしています", "I work on **humanoids**, too.", "aɪ wɝːk ɑːn ˈhjuːmənɔɪdz, tuː"],
       ["s", "チームで来ています", "I'm here with my **team**.", "aɪm hɪr wɪð maɪ tiːm"],
       ["s", "名刺をどうぞ", "Here's my **card**.", "hɪrz maɪ kɑːrd"],
@@ -463,7 +463,7 @@ const SCENES = [
     items: [
       ["s", "一緒にお昼行かない？", "Do you wanna get **lunch** together?", "də ju ˈwɑːnə ɡɛt lʌntʃ təˈɡɛðɚ"],
       ["s", "何食べたい？", "What do you wanna **eat**?", "wʌt də ju ˈwɑːnə iːt"],
-      ["s", "これすごくおいしい", "This is really **good**.", "ðɪs ɪz ˈrɪəli ɡʊd"],
+      ["s", "これすごくおいしい", "This is really **good**.", "ðɪs ɪz ˈrɪli ɡʊd"],
       ["s", "イタリアの料理が恋しくなる？", "Do you miss Italian **food**?", "də ju mɪs ɪˈtæljən fuːd"],
     ],
   },
@@ -490,7 +490,7 @@ const SCENES = [
     items: [
       ["s", "時間があるときは何してるの？", "What do you do in your **free** time?", "wʌt də ju duː ɪn jɚ friː taɪm"],
       ["s", "最近ハマってるものは？", "What are you **into** these days?", "wʌt ɑːr ju ˈɪntuː ðiːz deɪz"],
-      ["s", "最近ゲームにハマってるよ", "I'm really into **games** these days.", "aɪm ˈrɪəli ˈɪntuː ɡeɪmz ðiːz deɪz"],
+      ["s", "最近ゲームにハマってるよ", "I'm really into **games** these days.", "aɪm ˈrɪli ˈɪntuː ɡeɪmz ðiːz deɪz"],
       ["s", "ハマったきっかけは？", "How did you get **into** it?", "haʊ dɪd ju ɡɛt ˈɪntuː ɪt"],
       ["s", "それ、自分もやってみたい", "I wanna **try** that too.", "aɪ ˈwɑːnə traɪ ðæt tuː"],
       ["s", "自由な時間があまりないんだ", "I don't have much **free** time.", "aɪ doʊnt hæv mʌtʃ friː taɪm"],
@@ -542,7 +542,7 @@ const SCENES = [
       ["s", "これは英語で何て言うの？", "How do you say this in **English**?", "haʊ də ju seɪ ðɪs ɪn ˈɪŋɡlɪʃ"],
       ["s", "これはどういう意味？", "What does this **mean**?", "wʌt dʌz ðɪs miːn"],
       ["s", "もっと簡単な言い方ある？", "Is there an **easier** way to say it?", "ɪz ðɛr ən ˈiːziɚ weɪ tə seɪ ɪt"],
-      ["s", "これって実際に使う？", "Do people really **say** this?", "də ˈpiːpəl ˈrɪəli seɪ ðɪs"],
+      ["s", "これって実際に使う？", "Do people really **say** this?", "də ˈpiːpəl ˈrɪli seɪ ðɪs"],
       ["s", "例文を1つ教えて", "Can you give me an **example**?", "kən ju ɡɪv mi ən ɪɡˈzæmpəl"],
       ["s", "間違ってたら直してね", "If I make a mistake, please **correct** me.", "ɪf aɪ meɪk ə mɪˈsteɪk, pliːz kəˈrɛkt mi"],
     ],
